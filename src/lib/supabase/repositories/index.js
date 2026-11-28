@@ -1,0 +1,12 @@
+export { readingProgressRepository } from './reading-progress.repository';
+export { readingHistoryRepository } from './reading-history.repository';
+export { highlightsRepository } from './highlights.repository';
+export { streaksRepository } from './streaks.repository';
+export { xpRepository } from './xp.repository';
+export { studyStatisticsRepository } from './study-statistics.repository';
+export { userSettingsRepository } from './user-settings.repository';
+export { ticketsRepository } from './tickets.repository';
+export { notificationsRepository } from './notifications.repository';
+export { usersRepository } from './users.repository';
+export { aiConversationsRepository } from './ai-conversations.repository';
+export { dailyMissionsRepository } from './daily-missions.repository';
