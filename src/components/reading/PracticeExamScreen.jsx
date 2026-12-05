@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Bot, ChevronDown, Flag, LogOut, Pause, Play, RotateCcw, Wrench } from "lucide-react";
 import ExamShell from "@/components/exam/ExamShell";
@@ -81,7 +81,7 @@ export default function PracticeExamScreen({
   const [reviewOpen, setReviewOpen] = useState(false);
   const [pickedHeading, setPickedHeading] = useState(null);
   const timerWarning = useTimerWarning(timerRunning ? remainingSeconds : null, settings.timerWarnings);
-  const questions = passage.questionGroups.flatMap((group) => group.questions);
+  const questions = useMemo(() => passage.questionGroups.flatMap((group) => group.questions), [passage]);
 
   const select = (number) => {
     const next = clampQuestion(number, questions.length);
@@ -114,7 +114,7 @@ export default function PracticeExamScreen({
     questions: questions.map((question, index) => ({ number: index + 1, answered: isAnswered(answers[question.id]), flagged: flags.includes(index + 1) })),
   }];
   const unanswered = questions.map((question, index) => (isAnswered(answers[question.id]) ? null : index + 1)).filter(Boolean);
-  const headingQuestions = passage.headingBank?.length ? questions.filter((question) => question.type === "matching-headings") : [];
+  const headingQuestions = useMemo(() => (passage.headingBank?.length ? questions.filter((question) => question.type === "matching-headings") : []), [passage, questions]);
   const headingTools = headingQuestions.length > 0 ? {
     picked: pickedHeading,
     usedIds: new Set(headingQuestions.map((question) => answers[question.id]).filter(Boolean)),
@@ -123,22 +123,27 @@ export default function PracticeExamScreen({
       if (id && window.matchMedia("(max-width: 1023px)").matches) setMobileTab("left");
     },
   } : undefined;
-  const renderDropZone = (paragraph) => {
+  const actions = useRef(null);
+  useEffect(() => {
+    actions.current = { onAnswer, select, goTo };
+  });
+  const headingBank = passage.headingBank;
+  const renderDropZone = useCallback((paragraph) => {
     const question = headingQuestions.find((item) => paragraphLetter(item) === String(paragraph.label || "").toUpperCase());
     if (!question) return null;
     const number = questions.indexOf(question) + 1;
     return (
       <HeadingDropZone
         number={number}
-        headingBank={passage.headingBank}
+        headingBank={headingBank}
         value={answers[question.id]}
         picked={pickedHeading}
-        onPlace={(headingId) => { onAnswer(question.id, headingId); setPickedHeading(null); select(number); }}
-        onClear={() => onAnswer(question.id, "")}
-        onFocusQuestion={() => goTo(number)}
+        onPlace={(headingId) => { actions.current.onAnswer(question.id, headingId); setPickedHeading(null); actions.current.select(number); }}
+        onClear={() => actions.current.onAnswer(question.id, "")}
+        onFocusQuestion={() => actions.current.goTo(number)}
       />
     );
-  };
+  }, [headingQuestions, questions, headingBank, answers, pickedHeading]);
   const answeredCount = questions.length - unanswered.length;
 
   return (

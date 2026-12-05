@@ -52,7 +52,7 @@ export default function HighlightableText({
                     }
                   : undefined
               }
-              className="cursor-text transition-colors duration-200 outline-none focus:ring-2 focus:ring-brand-500/50 focus:rounded"
+              className="passage-word"
             >
               {tok}
             </span>

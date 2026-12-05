@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   BookmarkCheck,
   BookmarkPlus,
@@ -55,6 +55,7 @@ function HighlightablePassage({
   const [notesOpen, setNotesOpen] = useState(false);
   const menuRef = useRef(null);
   const containerRef = useRef(null);
+  const hintId = useId();
   const noteDialogRef = useModalAccessibility(Boolean(noteDraft), () => setNoteDraft(null));
 
   const {
@@ -309,6 +310,8 @@ function HighlightablePassage({
           letterSpacing: "0.01em",
         }}
       >
+        <span id={`${hintId}-keys`} hidden>Passage word. Press Enter or Space to toggle highlight. Use the left and right arrow keys to move between words.</span>
+        <span id={`${hintId}-note`} hidden>Has a note.</span>
         {paragraphs.map((p, paragraphIndex) => {
           const paragraphKey = paragraphKeyFor(p, paragraphIndex);
           const paragraphHighlights = highlights[paragraphKey] || {};
@@ -381,7 +384,7 @@ function HighlightablePassage({
                       data-token-key={tokenKey}
                       role="button"
                       aria-pressed={Boolean(highlightColor)}
-                      aria-label={`Passage word ${tok.trim()}${noteId ? ", has a note" : ""}; press Enter or Space to toggle highlight`}
+                      aria-describedby={[i === firstWordIndex ? `${hintId}-keys` : "", noteId ? `${hintId}-note` : ""].filter(Boolean).join(" ") || undefined}
                       tabIndex={i === firstWordIndex ? 0 : -1}
                       style={
                         highlightColor
@@ -394,7 +397,7 @@ function HighlightablePassage({
                             }
                           : undefined
                       }
-                      className={`cursor-text transition-colors duration-200 outline-none focus:ring-2 focus:ring-brand-500/50 focus:rounded${noteId ? " passage-noted" : ""}`}
+                      className={noteId ? "passage-word passage-noted" : "passage-word"}
                     >
                       {tok}
                     </span>

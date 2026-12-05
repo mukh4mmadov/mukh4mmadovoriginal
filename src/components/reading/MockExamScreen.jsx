@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LogOut } from "lucide-react";
 import ExamShell from "@/components/exam/ExamShell";
 import ExamTopBar from "@/components/exam/ExamTopBar";
@@ -41,15 +41,16 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
     return { first, last: first + total - 1 };
   });
 
-  const goTo = (number, { scroll = true } = {}) => {
-    const next = clampQuestion(number, questions.length);
+  const questionCount = questions.length;
+  const goTo = useCallback((number, { scroll = true } = {}) => {
+    const next = clampQuestion(number, questionCount);
     setCurrent(next);
     if (!scroll) return;
     setMobileTab("right");
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       document.getElementById(`mock-q-${next}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }));
-  };
+  }, [questionCount]);
 
   useExamShortcuts({
     onNext: () => goTo(current + 1),
@@ -66,9 +67,9 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
       .map(({ item, number }) => ({ number, answered: isAnswered(answers[item.key]), flagged: flags.includes(number) })),
   }));
   const unanswered = questions.map((item, index) => (isAnswered(answers[item.key]) ? null : index + 1)).filter(Boolean);
-  const headingItems = passage?.headingBank?.length
+  const headingItems = useMemo(() => (passage?.headingBank?.length
     ? questions.map((item, index) => ({ ...item, number: index + 1 })).filter((item) => item.passageIndex === passageIndex && item.question.type === "matching-headings")
-    : [];
+    : []), [passage, passageIndex, questions]);
   const headingTools = headingItems.length > 0 ? {
     picked: pickedHeading,
     usedIds: new Set(headingItems.map((item) => answers[item.key]).filter(Boolean)),
@@ -77,7 +78,7 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
       if (id && window.matchMedia("(max-width: 1023px)").matches) setMobileTab("left");
     },
   } : undefined;
-  const renderDropZone = (paragraph) => {
+  const renderDropZone = useCallback((paragraph) => {
     const item = headingItems.find((candidate) => paragraphLetter(candidate.question) === String(paragraph.label || "").toUpperCase());
     if (!item) return null;
     return (
@@ -91,7 +92,7 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
         onFocusQuestion={() => goTo(item.number)}
       />
     );
-  };
+  }, [headingItems, passage, answers, pickedHeading, onAnswer, goTo]);
 
   return (
     <ExamShell settings={settings}>

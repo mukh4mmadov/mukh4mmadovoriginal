@@ -185,13 +185,13 @@ export default function FullMockPage() {
     });
   }
 
-  function setAnswer(key, value) {
+  const setAnswer = useCallback((key, value) => {
     setAnswers((current) => {
       const next = { ...current, [key]: value };
       answersRef.current = next;
       return next;
     });
-  }
+  }, []);
 
   async function begin(restore = false) {
     setStartError("");
