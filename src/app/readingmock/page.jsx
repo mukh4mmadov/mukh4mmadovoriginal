@@ -15,6 +15,7 @@ import MockResult from "@/components/reading/mock/MockResult";
 import { MockConsentDialog, MockRepeatDialog } from "@/components/reading/mock/MockDialogs";
 import { toggleFlag } from "@/lib/exam/exam-settings.mjs";
 import { fullMockFor, saveFullMockResult } from "@/lib/mock/full-mock.mjs";
+import { useXpSession } from "@/hooks/useXpSession";
 
 const DURATION = 60 * 60;
 const answerKey = (passage, question) => `${passage.slug}:${question.id}`;
@@ -40,6 +41,7 @@ export default function FullMockPage() {
   const positionRef = useRef(1);
   const [remaining, setRemaining] = useState(DURATION);
   const [result, setResult] = useState(null);
+  const awardXp = useXpSession("reading_mock", selectedVariant?.id || "reading-mock", started && !result);
   const [showConsent, setShowConsent] = useState(false);
   const [showRepeatConfirm, setShowRepeatConfirm] = useState(false);
   const [resumeAfterConsent, setResumeAfterConsent] = useState(false);
@@ -233,6 +235,7 @@ export default function FullMockPage() {
       correct: isAnswerCorrect(question, finalAnswers[key]),
     }));
     const score = checkedQuestions.filter((item) => item.correct).length;
+    void awardXp(questions.length ? (score / questions.length) * 100 : 0);
     const sections = passages.map((passage, index) => {
       const sectionQuestions = checkedQuestions.filter((item) => item.passageNumber === index + 1);
       return { title: passage.title, difficulty: passage.difficulty || ["easy", "medium", "hard"][index], correct: sectionQuestions.filter((item) => item.correct).length, total: sectionQuestions.length, answered: sectionQuestions.filter((item) => item.userAnswer !== "").length };

@@ -8,6 +8,7 @@ import { buildDrillPool, DRILL_TYPES, getDrillType, pickDrillRound } from "@/lib
 import { segmentParagraph } from "@/lib/reading/evidence-locator.mjs";
 import { formatAnswer, isAnswerCorrect } from "@/lib/reading/answer-review";
 import { recordDrillRound } from "@/lib/missions/daily-missions.mjs";
+import { useXpSession } from "@/hooks/useXpSession";
 
 const ROUND_SIZE = 10;
 const CHOICES = {
@@ -68,6 +69,7 @@ export default function QuestionDrill({ type }) {
   const finished = round && index >= round.length;
   const correctSoFar = results.filter((result) => result.correct).length;
   const isCorrect = checked && results[results.length - 1]?.correct;
+  const awardXp = useXpSession("drill_round", type, Boolean(round) && !finished);
 
   const check = () => {
     if (!item || !String(answer).trim()) return;
@@ -78,6 +80,7 @@ export default function QuestionDrill({ type }) {
   const next = () => {
     if (index + 1 >= round.length) {
       recordDrillRound(window.localStorage, { type, correct: results.filter((result) => result.correct).length, total: results.length, completedAt: new Date().toISOString() });
+      void awardXp(null);
     }
     setIndex((value) => value + 1);
     setAnswer("");

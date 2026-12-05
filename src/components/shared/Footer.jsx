@@ -21,6 +21,7 @@ const COLUMNS = [
       { href: "/review", label: "Review mistakes" },
       { href: "/vocabulary", label: "Vocabulary" },
       { href: "/statistics", label: "Statistics" },
+      { href: "/achievements", label: "Achievements" },
     ],
   },
   {

@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { ArrowRight, Award } from "lucide-react";
-import { useOverallEstimate } from "@/hooks/useOverallEstimate";
 
 const formatBand = (band) => Number(band).toFixed(1);
 const formatDate = (at) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-export default function OverallBandCard() {
-  const estimate = useOverallEstimate();
+export default function OverallBandCard({ estimate }) {
 
   const next = estimate.missing[0] || estimate.weakest;
 

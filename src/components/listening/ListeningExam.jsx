@@ -11,6 +11,7 @@ import ListeningTranscript from "@/components/listening/ListeningTranscript";
 import ShareResultButton from "@/components/shared/ShareResultButton";
 import { useExamSettings } from "@/hooks/useExamSettings";
 import { useExamShortcuts } from "@/hooks/useExamShortcuts";
+import { useXpSession } from "@/hooks/useXpSession";
 import { useSelectionMarks } from "@/hooks/useSelectionMarks";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAccountUserId } from "@/lib/auth/account";
@@ -168,6 +169,7 @@ export default function ListeningExam({ test, data, hasTranscript = false }) {
   const [noteText, setNoteText] = useState("");
   const [attempt, setAttempt] = useState(null);
   const [fullMock, setFullMock] = useState(null);
+  const awardXp = useXpSession("listening_test", test.slug, Boolean(mode) && !attempt);
   const marks = useSelectionMarks(contentRef, Boolean(mode) && !attempt);
 
   const numbers = useMemo(() => Object.keys(data.questions).map(Number).sort((a, b) => a - b), [data]);
@@ -270,6 +272,7 @@ export default function ListeningExam({ test, data, hasTranscript = false }) {
     try { window.localStorage.removeItem(draftKey(test.slug)); } catch {  }
     setAttempt(built);
     window.scrollTo({ top: 0 });
+    void awardXp(built.total ? (built.score / built.total) * 100 : 0);
     if (accountUserId) {
       saveListeningAttemptToAccount(accountUserId, built).catch((error) => console.error("Listening result could not be saved to the account:", error));
     }

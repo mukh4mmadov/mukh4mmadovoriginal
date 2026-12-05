@@ -12,6 +12,7 @@ import WritingExamScreen from "@/components/writing/WritingExamScreen";
 import WritingFeedback from "@/components/writing/WritingFeedback";
 import ShareResultButton from "@/components/shared/ShareResultButton";
 import { requestWritingFeedback } from "@/lib/writing/request-feedback";
+import { useXpSession } from "@/hooks/useXpSession";
 
 export default function WritingEditor({ task }) {
   const rules = WRITING_TASK_RULES[task.task];
@@ -22,6 +23,7 @@ export default function WritingEditor({ task }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const awardXp = useXpSession("writing_task", task.slug, status === "writing");
 
   useEffect(() => {
     let saved = null;
@@ -62,6 +64,7 @@ export default function WritingEditor({ task }) {
       window.localStorage.removeItem(writingDraftKey(task.slug));
       setResult({ ...saved, remainingToday: data.remainingToday });
       setStatus("done");
+      void awardXp(null);
       window.scrollTo({ top: 0 });
     } catch (cause) {
       setError(cause.message);

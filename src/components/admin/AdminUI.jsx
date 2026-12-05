@@ -28,6 +28,7 @@ export const ADMIN_NAV = [
     label: "Site",
     items: [
       { name: "Announcements", href: "/admin/announcements", icon: Megaphone },
+      { name: "Leaderboard", href: "/admin/leaderboard", icon: Trophy },
       { name: "Changelog", href: "/admin/changelog", icon: FileText },
       { name: "Roadmap", href: "/admin/roadmap", icon: Map },
     ],

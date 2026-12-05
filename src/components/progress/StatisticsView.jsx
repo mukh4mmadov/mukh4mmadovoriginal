@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { BarChart3, ArrowLeft, BookOpen, CalendarDays, Clock, Share2, Target, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAllProgress } from '@/lib/progressTracker';
-import { hasSupabaseConfig, loadSupabase } from '@/lib/supabase/lazy';
+import { loadSupabase } from '@/lib/supabase/lazy';
 import { getReviewedQuestionCount } from '@/lib/reading/answer-review';
 import { formatAggregateTime, getMyReadingMetrics } from '@/lib/reading/metrics.mjs';
 import { requestOpenMigrationPrompt } from '@/lib/reading/migration-prompt-events.mjs';
@@ -14,9 +14,10 @@ import DataLoadingStatus from '@/components/shared/DataLoadingStatus';
 import { ListeningStatsSection } from '@/components/listening/ListeningProgress';
 import OverallBandCard from '@/components/progress/OverallBandCard';
 import { WeakSpotsSection } from '@/components/progress/WeakSpots';
+import ExamPlanCard from '@/components/progress/ExamPlanCard';
+import { useStudyActivity } from '@/hooks/useStudyActivity';
+import { useStudyGoal } from '@/hooks/useStudyGoal';
 
-const LOCAL_STUDY_GOAL_KEY = 'ielts-reading-study-goal-v1';
-const DEFAULT_STUDY_GOAL = { target_band: '6.5', exam_date: '', study_days_per_week: 4 };
 
 export default function StatisticsView({ readingTests }) {
   const router = useRouter();
@@ -26,12 +27,9 @@ export default function StatisticsView({ readingTests }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [goal, setGoal] = useState({ target_band: '6.5', exam_date: '', study_days_per_week: 4 });
-  const [goalLoading, setGoalLoading] = useState(true);
-  const [initialGoalLoaded, setInitialGoalLoaded] = useState(false);
-  const [goalSaving, setGoalSaving] = useState(false);
-  const [goalMessage, setGoalMessage] = useState('');
   const [shareMessage, setShareMessage] = useState('');
+  const activity = useStudyActivity();
+  const { goal } = useStudyGoal(userId);
 
   useEffect(() => {
     if (isLoading) return;
@@ -133,116 +131,6 @@ export default function StatisticsView({ readingTests }) {
     };
   }, [userId, isLoading, loadAttempt, readingTests]);
 
-  useEffect(() => {
-    if (!userId) {
-      let localGoal = DEFAULT_STUDY_GOAL;
-      try {
-        const storedGoal = window.localStorage.getItem(LOCAL_STUDY_GOAL_KEY);
-        if (storedGoal) {
-          const parsedGoal = JSON.parse(storedGoal);
-          const targetBand = Number(parsedGoal?.target_band);
-          const studyDays = Number(parsedGoal?.study_days_per_week);
-          localGoal = {
-            target_band: Number.isFinite(targetBand) && targetBand >= 4 && targetBand <= 9
-              ? targetBand.toFixed(1)
-              : DEFAULT_STUDY_GOAL.target_band,
-            exam_date: typeof parsedGoal?.exam_date === 'string' ? parsedGoal.exam_date : '',
-            study_days_per_week: Number.isInteger(studyDays) && studyDays >= 2 && studyDays <= 7
-              ? studyDays
-              : DEFAULT_STUDY_GOAL.study_days_per_week,
-          };
-        }
-      } catch {
-        localGoal = DEFAULT_STUDY_GOAL;
-      }
-      setGoal(localGoal);
-      setGoalLoading(false);
-      setInitialGoalLoaded(true);
-      setGoalMessage('');
-      return;
-    }
-    setGoalLoading(true);
-    setInitialGoalLoaded(false);
-    if (!hasSupabaseConfig) {
-      setGoalMessage('Study goals are unavailable because the database is not configured.');
-      setInitialGoalLoaded(true);
-      setGoalLoading(false);
-      return;
-    }
-    let active = true;
-
-    loadSupabase()
-      .then((client) => client
-        .from('study_goals')
-        .select('target_band, exam_date, study_days_per_week')
-        .eq('user_id', userId)
-        .maybeSingle())
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          setGoalMessage('Could not load your saved study goal.');
-        } else if (data) {
-          setGoal({
-            target_band: Number(data.target_band || 6.5).toFixed(1),
-            exam_date: data.exam_date || '',
-            study_days_per_week: data.study_days_per_week || 4,
-          });
-        } else {
-          setGoal(DEFAULT_STUDY_GOAL);
-        }
-        setInitialGoalLoaded(true);
-        setGoalLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setGoalMessage('Could not load your saved study goal.');
-        setGoalLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [userId]);
-
-  const saveGoal = async (event) => {
-    event.preventDefault();
-    if (!initialGoalLoaded) {
-      setGoalMessage('Please wait for your saved goal to load before saving.');
-      return;
-    }
-    setGoalSaving(true);
-    setGoalMessage('');
-
-    try {
-      if (!userId) {
-        window.localStorage.setItem(LOCAL_STUDY_GOAL_KEY, JSON.stringify({
-          target_band: Number(goal.target_band),
-          exam_date: goal.exam_date || '',
-          study_days_per_week: Number(goal.study_days_per_week),
-        }));
-        setGoalMessage('Your study plan is saved on this device.');
-        return;
-      }
-      const supabase = await loadSupabase();
-      if (!supabase) {
-        setGoalMessage('Study goals are unavailable because the database is not configured.');
-        return;
-      }
-      const { error } = await supabase.from('study_goals').upsert({
-        user_id: userId,
-        target_band: Number(goal.target_band),
-        exam_date: goal.exam_date || null,
-        study_days_per_week: Number(goal.study_days_per_week),
-      }, { onConflict: 'user_id' });
-
-      setGoalMessage(error ? 'Could not save your study goal. Please try again.' : 'Your study plan is saved.');
-    } catch {
-      setGoalMessage('Could not save your study goal. Please try again.');
-    } finally {
-      setGoalSaving(false);
-    }
-  };
-
   const shareProgress = async () => {
     const report = [
       'My IELTS Reading progress',
@@ -253,8 +141,8 @@ export default function StatisticsView({ readingTests }) {
       `Correct responses across attempts: ${stats?.correct_responses || 0}`,
       `Mastered questions: ${stats?.mastered_questions || 0}`,
       `Reading time: ${formatAggregateTime(stats?.total_time_spent_seconds || 0)}`,
-      `Exam date: ${goal.exam_date || 'Not set'}`,
-      `Study days per week: ${goal.study_days_per_week}`,
+      `Exam date: ${goal?.exam_date || 'Not set'}`,
+      `Study days per week: ${goal?.study_days_per_week || 'Not set'}`,
     ].join('\n');
 
     try {
@@ -284,16 +172,6 @@ export default function StatisticsView({ readingTests }) {
   if (loadError) {
     return <main className="mx-auto min-h-[70vh] max-w-2xl px-4 py-16 text-center"><h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Statistics are unavailable</h1><p role="alert" className="mt-3 text-fg-muted">{loadError}</p><button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="mt-6 min-h-11 rounded-lg bg-brand-500 px-5 font-semibold text-white">Retry</button></main>;
   }
-
-  const daysUntilExam = (() => {
-    if (!goal.exam_date) return null;
-    const [year, month, day] = goal.exam_date.split('-').map(Number);
-    const examDay = new Date(year, month - 1, day);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return Math.ceil((examDay.getTime() - today.getTime()) / 86400000);
-  })();
-  const plannedStudyDays = Number(goal.study_days_per_week);
 
   return (
     <main className="min-h-screen bg-canvas">
@@ -354,9 +232,9 @@ export default function StatisticsView({ readingTests }) {
           </div>
         </div>
 
-        <OverallBandCard />
+        <OverallBandCard estimate={activity.estimate} />
 
-        <WeakSpotsSection />
+        <WeakSpotsSection stats={activity.ready ? activity.typeStats : null} />
 
         <section aria-labelledby="question-progress-title" className="mb-8 rounded-2xl border border-fg/10 bg-surface shadow-card p-6">
           <div className="mb-5">
@@ -389,91 +267,22 @@ export default function StatisticsView({ readingTests }) {
 
         <ListeningStatsSection />
 
-        <section aria-labelledby="study-plan-title" className="mb-8 rounded-2xl border border-brand-400/25 bg-brand-500/10 p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <CalendarDays className="text-ink-brand" size={22} aria-hidden="true" />
-            <div>
-              <h2 id="study-plan-title" className="text-xl font-bold text-fg">Your study plan</h2>
-              <p className="text-sm text-fg-muted">Set your target, exam date, and weekly reading routine.</p>
-            </div>
-          </div>
+        <div className="mb-8">
+          <ExamPlanCard activity={activity} />
+        </div>
 
-          <form onSubmit={saveGoal} className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
-            <div>
-              <label htmlFor="target-band" className="mb-2 block text-sm font-medium text-fg">Target IELTS band</label>
-              <select
-                id="target-band"
-                value={goal.target_band}
-                onChange={(event) => setGoal((current) => ({ ...current, target_band: event.target.value }))}
-                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
-                disabled={goalLoading || goalSaving}
-              >
-                {Array.from({ length: 11 }, (_, index) => (4 + index * 0.5).toFixed(1)).map((band) => <option key={band} value={band}>{band}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="exam-date" className="mb-2 block text-sm font-medium text-fg">Exam date (optional)</label>
-              <input
-                id="exam-date"
-                type="date"
-                min={new Date().toISOString().slice(0, 10)}
-                value={goal.exam_date}
-                onChange={(event) => setGoal((current) => ({ ...current, exam_date: event.target.value }))}
-                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
-                disabled={goalLoading || goalSaving}
-              />
-            </div>
-            <div>
-              <label htmlFor="study-days" className="mb-2 block text-sm font-medium text-fg">Study days per week</label>
-              <select
-                id="study-days"
-                value={goal.study_days_per_week}
-                onChange={(event) => setGoal((current) => ({ ...current, study_days_per_week: Number(event.target.value) }))}
-                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
-                disabled={goalLoading || goalSaving}
-              >
-                {[2, 3, 4, 5, 6, 7].map((days) => <option key={days} value={days}>{days} days</option>)}
-              </select>
-            </div>
-            <button
-              type="submit"
-              disabled={goalLoading || goalSaving}
-              className="min-h-11 rounded-xl bg-brand-500 px-4 py-2 font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start"
-            >
-              {goalSaving ? 'Saving…' : 'Save study plan'}
-            </button>
-          </form>
-
-          <p className="mb-6 text-xs text-fg-subtle">
-            {userId ? 'Your plan is saved to your account.' : 'You can use this for free without an account. Your plan stays in this browser on this device.'}
-          </p>
-
-          {goalMessage && <p role="status" className="mb-4 text-sm text-fg">{goalMessage}</p>}
-
-          {goalLoading ? (
-            <p role="status" className="text-sm text-fg-muted">Loading your saved study goal…</p>
-          ) : daysUntilExam !== null && daysUntilExam < 0 ? (
-            <p role="status" className="text-sm text-ink-warning">That exam date has passed. Choose a future date to get a countdown.</p>
-          ) : (
-            <div className="rounded-xl border border-fg/10 bg-canvas/40 p-4">
-              <p className="text-sm leading-6 text-fg-muted">
-                Work toward band {goal.target_band}. Aim for {plannedStudyDays} reading practice {plannedStudyDays === 1 ? 'session' : 'sessions'} each week. For each session, complete one timed passage, then review the answers and explanations. {daysUntilExam !== null ? `Your exam is in ${daysUntilExam} days.` : 'Add an exam date to see your countdown.'}
-                {daysUntilExam !== null && daysUntilExam > 0 && daysUntilExam <= 14 ? ' With less than two weeks left, consider adding practice days if your schedule allows.' : ''}
-              </p>
-              <div className="mt-5 border-t border-fg/10 pt-4">
-                <p className="mb-3 text-sm text-fg-muted">Share a summary with a teacher or tutor when you choose. Nothing is shared until you press the button.</p>
-                <button
-                  type="button"
-                  onClick={shareProgress}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-fg/15 bg-fg/5 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
-                >
-                  <Share2 size={16} aria-hidden="true" />
-                  Share progress report
-                </button>
-                {shareMessage && <p role="status" className="mt-3 text-sm text-fg-muted">{shareMessage}</p>}
-              </div>
-            </div>
-          )}
+        <section aria-labelledby="share-progress-title" className="mb-8 rounded-2xl border border-fg/10 bg-surface p-6 shadow-card">
+          <h2 id="share-progress-title" className="text-xl font-bold text-fg">Share your progress</h2>
+          <p className="mb-4 mt-1 text-sm text-fg-muted">Send a summary to a teacher or tutor when you choose. Nothing is shared until you press the button.</p>
+          <button
+            type="button"
+            onClick={shareProgress}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-fg/15 bg-fg/5 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
+          >
+            <Share2 size={16} aria-hidden="true" />
+            Share progress report
+          </button>
+          {shareMessage && <p role="status" className="mt-3 text-sm text-fg-muted">{shareMessage}</p>}
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

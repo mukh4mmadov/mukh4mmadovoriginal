@@ -19,6 +19,7 @@ export default function robots() {
         "/signup",
         "/settings",
         "/statistics",
+        "/achievements",
       ],
     },
     sitemap: `${siteUrl.replace(/\/$/, "")}/sitemap.xml`,

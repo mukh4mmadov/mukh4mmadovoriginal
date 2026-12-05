@@ -12,6 +12,7 @@ import PushActivityTracker from "@/components/shared/PushActivityTracker";
 import AdminAccessNotice from "@/components/shared/AdminAccessNotice";
 import ReadingAttemptOutboxSync from "@/components/shared/ReadingAttemptOutboxSync";
 import MobileTabBar from "@/components/shared/MobileTabBar";
+import XpToaster from "@/components/gamification/XpToaster";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { MotionProvider } from "@/components/motion/Motion";
 
@@ -102,6 +103,7 @@ export default function RootLayout({
           <AdminAccessNotice />
           <ReportIssueButton />
           <MobileTabBar />
+          <XpToaster />
         </AuthProvider>
         </MotionProvider>
         </ThemeProvider>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAccountUserId } from "@/lib/auth/account";
 import { vocabularyRepository } from "@/lib/supabase/repositories/vocabulary.repository";
+import { awardXpAction } from "@/lib/gamification/xp-client";
 import {
   addVocabularyItem,
   makeVocabularyItem,

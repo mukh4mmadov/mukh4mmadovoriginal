@@ -10,6 +10,7 @@ import ReadingTestResults from "@/components/reading/ReadingTestResults";
 import AIChatPanel from "@/components/ai/AIChatPanel";
 import { saveAttemptLocally, saveProgress } from "@/lib/progressTracker";
 import { useAuth } from "@/contexts/AuthContext";
+import { useXpSession } from "@/hooks/useXpSession";
 import { analyticsService } from "@/lib/analytics/analytics.service";
 import { isAnswerCorrect } from "@/lib/reading/answer-review";
 import { enqueueReadingAttempt, makeAttemptUuid } from "@/lib/reading/reading-attempt-outbox.mjs";
@@ -40,6 +41,7 @@ export default function ReadingTestPlayer({ passage }) {
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [timerRunning, setTimerRunning] = useState(true);
+  const awardXp = useXpSession("reading_passage", passage.slug, !submitted);
   const [remainingSeconds, setRemainingSeconds] = useState(TIMER_DURATION_SECONDS);
   const [activeQ, setActiveQ] = useState(null);
   const [timeSpent, setTimeSpent] = useState(0);
@@ -419,6 +421,7 @@ export default function ReadingTestPlayer({ passage }) {
       isAnswerCorrect(q, answers[q.id]),
     ).length;
     const score = (correctCount / questions.length) * 100;
+    void awardXp(score);
     const attemptTimestamp = Date.now();
     const attemptId = makeAttemptUuid();
     const questionResults = questions.map((question) => ({

@@ -21,6 +21,7 @@ import {
   readDrillRounds,
 } from "@/lib/missions/daily-missions.mjs";
 import { dailyMissionsRepository } from "@/lib/supabase/repositories/daily-missions.repository";
+import { awardXpAction } from "@/lib/gamification/xp-client";
 
 function readRecord(userId) {
   try {
@@ -43,6 +44,7 @@ export default function DailyMissionsCard() {
   const accountUserId = getAccountUserId(user, profile, isLoading);
   const [state, setState] = useState(null);
   const lastSynced = useRef("");
+  const xpClaimRef = useRef("");
 
   const refresh = useCallback(async () => {
     const progress = await getAllProgress(userId).catch(() => []);
@@ -69,6 +71,10 @@ export default function DailyMissionsCard() {
     });
     const allDone = missions.every((mission) => mission.done);
     if (allDone) record = markDayComplete(record);
+    if (allDone && accountUserId && xpClaimRef.current !== today) {
+      xpClaimRef.current = today;
+      void awardXpAction(accountUserId, "missions_day");
+    }
     writeRecord(userId, record);
     setState({ missions, allDone, streak: missionStreak(record.completedDays, today) });
 

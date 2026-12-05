@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ArrowRight, Crosshair } from "lucide-react";
-import { useReadingTypeStats } from "@/hooks/useReadingTypeStats";
 import { MIN_TYPE_SAMPLE, pickFocusType } from "@/lib/progress/weak-spots.mjs";
 
 const percent = (accuracy) => `${Math.round(accuracy * 100)}%`;
@@ -50,8 +49,7 @@ function FocusCallout({ focus }) {
   );
 }
 
-export function WeakSpotsSection() {
-  const stats = useReadingTypeStats();
+export function WeakSpotsSection({ stats }) {
   const focus = pickFocusType(stats);
 
   return (

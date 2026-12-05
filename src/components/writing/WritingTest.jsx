@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getAccountUserId } from "@/lib/auth/account";
 import { combinedWritingBand, pickWritingTestPair } from "@/lib/writing/writing-feedback.mjs";
 import { requestWritingFeedback } from "@/lib/writing/request-feedback";
+import { useXpSession } from "@/hooks/useXpSession";
 import { saveWritingResultLocally } from "@/lib/writing/writing-history.mjs";
 import { makeAttemptUuid } from "@/lib/reading/reading-attempt-outbox.mjs";
 import WritingExamScreen from "@/components/writing/WritingExamScreen";
@@ -43,6 +44,7 @@ export default function WritingTest() {
   const [results, setResults] = useState([]);
   const [fullMock, setFullMock] = useState(null);
   const [fullMockDone, setFullMockDone] = useState(false);
+  const awardXp = useXpSession("writing_task", pair ? `test:${pair.map((task) => task.slug).join("+")}` : null, stage === "writing");
 
   useEffect(() => {
     const draft = readDraft();
@@ -132,6 +134,7 @@ export default function WritingTest() {
     });
     setResults(marked);
     setStage("done");
+    void awardXp(null);
     window.scrollTo({ top: 0 });
   };
 

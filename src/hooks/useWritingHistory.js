@@ -11,11 +11,13 @@ export function useWritingHistory() {
   const accountUserId = getAccountUserId(user, profile, isLoading);
   const [localHistory, setLocalHistory] = useState([]);
   const [accountHistory, setAccountHistory] = useState([]);
+  const [loadedFor, setLoadedFor] = useState(undefined);
 
   const refresh = useCallback(async () => {
     setLocalHistory(readWritingHistory(window.localStorage));
     if (!accountUserId) {
       setAccountHistory([]);
+      setLoadedFor(accountUserId);
       return;
     }
     try {
@@ -23,6 +25,7 @@ export function useWritingHistory() {
     } catch {
       setAccountHistory([]);
     }
+    setLoadedFor(accountUserId);
   }, [accountUserId]);
 
   useEffect(() => {
@@ -30,5 +33,5 @@ export function useWritingHistory() {
   }, [refresh]);
 
   const history = useMemo(() => mergeWritingHistory(localHistory, accountHistory), [localHistory, accountHistory]);
-  return { history, accountUserId, authLoading: isLoading, refresh };
+  return { history, accountUserId, authLoading: isLoading, loaded: !isLoading && loadedFor === accountUserId, refresh };
 }

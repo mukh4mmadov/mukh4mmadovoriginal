@@ -14,6 +14,7 @@ import { findFullMockVariants, hasUsedFullMockVariant, MOCK_STORAGE_KEY } from "
 import { readListeningHistory } from "@/lib/listening/listening-results.mjs";
 import { pickWritingTestPair } from "@/lib/writing/writing-feedback.mjs";
 import { hasSupabaseConfig, loadSupabase } from "@/lib/supabase/lazy";
+import { awardXpSession, startXpSession } from "@/lib/gamification/xp-client";
 import {
   createFullMock, FULL_MOCK_KEY, FULL_MOCK_PARTS, fullMockOverall, readFullMock, recordPartResult, writeFullMock,
 } from "@/lib/mock/full-mock.mjs";
@@ -100,6 +101,13 @@ export default function FullMockHub() {
   useEffect(() => { refresh(); }, [refresh]);
 
   useEffect(() => {
+    if (!accountUserId || !state?.history.length) return;
+    state.history
+      .filter((session) => session.completedAt && Date.now() - Date.parse(session.completedAt) < 24 * 60 * 60 * 1000 && FULL_MOCK_PARTS.every((part) => session.results[part.id] && !session.results[part.id].skipped))
+      .forEach((session) => { void awardXpSession(accountUserId, "full_mock", session.id); });
+  }, [accountUserId, state]);
+
+  useEffect(() => {
     if (!accountUserId || !hasSupabaseConfig || !state?.history.length) return;
     const band = (value) => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
     const rows = state.history.map((session) => ({
@@ -129,6 +137,7 @@ export default function FullMockHub() {
     const session = createFullMock(chooseTests());
     if (!session) return;
     writeFullMock(window.localStorage, session);
+    if (accountUserId) void startXpSession(accountUserId, "full_mock", session.id);
     router.push(fullMockPartHref(session, "listening"));
   };
   const abandon = () => {

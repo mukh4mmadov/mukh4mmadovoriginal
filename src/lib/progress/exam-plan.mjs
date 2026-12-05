@@ -15,28 +15,28 @@ export function examPhase(daysLeft) {
 }
 
 const SKILL_TASKS = {
-  reading: { id: "skill-reading", title: "Practise a Reading passage", href: "/reading" },
-  listening: { id: "skill-listening", title: "Take a Listening test", href: "/listening" },
-  writing: { id: "skill-writing", title: "Write a Task 2 essay for feedback", href: "/writing" },
+  reading: { id: "skill-reading", title: "Practise a Reading passage", href: "/reading", track: { kind: "reading-passage" } },
+  listening: { id: "skill-listening", title: "Take a Listening test", href: "/listening", track: { kind: "listening-test" } },
+  writing: { id: "skill-writing", title: "Write a Task 2 essay for feedback", href: "/writing", track: { kind: "writing-feedback" } },
 };
 const FIRST_BAND_TASKS = {
-  reading: { id: "skill-reading", title: "Take the Reading mock to get a band", href: "/readingmock" },
-  listening: { id: "skill-listening", title: "Take a Listening test", href: "/listening" },
-  writing: { id: "skill-writing", title: "Take a full Writing test", href: "/writing/test" },
+  reading: { id: "skill-reading", title: "Take the Reading mock to get a band", href: "/readingmock", track: { kind: "reading-mock" } },
+  listening: { id: "skill-listening", title: "Take a Listening test", href: "/listening", track: { kind: "listening-test" } },
+  writing: { id: "skill-writing", title: "Take a full Writing test", href: "/writing/test", track: { kind: "writing-feedback" } },
 };
 const typeLabel = (type) => String(type).replace(/-/g, " ");
 
-export function buildExamPlan({ daysLeft, targetBand, estimate, weakestQuestionType, daysSinceFullMock, savedWords = 0, dueWords = 0 }) {
+export function buildExamPlan({ daysLeft, targetBand, estimate, weakestQuestionType, daysSinceFullMock, savedWords = 0, dueWords = 0, weekGoalMet = false }) {
   const phase = examPhase(daysLeft);
   const overall = estimate?.overall ?? null;
   const gap = overall != null && targetBand != null ? Math.round((Number(targetBand) - overall) * 2) / 2 : null;
   const tasks = [];
-  if (!phase || phase.id === "passed") return { phase, gap, tasks };
+  if (!phase || phase.id === "passed") return { phase, gap, tasks, light: false };
 
   if (phase.id === "rest") {
-    tasks.push({ id: "rest-mistakes", title: "Look over your saved mistakes", why: "Remind yourself of traps without tiring yourself.", href: "/review" });
-    if (savedWords > 0) tasks.push({ id: "rest-words", title: "Read through your saved words", why: `${savedWords} words in your notebook.`, href: "/vocabulary" });
-    return { phase, gap, tasks };
+    tasks.push({ id: "rest-mistakes", title: "Look over your saved mistakes", why: "Remind yourself of traps without tiring yourself.", href: "/review", track: { kind: "mistake-reviewed" } });
+    if (savedWords > 0) tasks.push({ id: "rest-words", title: "Read through your saved words", why: `${savedWords} words in your notebook.`, href: "/vocabulary", track: { kind: "word-reviewed" } });
+    return { phase, gap, tasks, light: false };
   }
 
   const mockEvery = phase.id === "sprint" ? 3 : phase.id === "exam-practice" ? 7 : 21;
@@ -46,6 +46,7 @@ export function buildExamPlan({ daysLeft, targetBand, estimate, weakestQuestionT
       title: "Take a full mock test",
       why: daysSinceFullMock == null ? "See your band in all three parts." : `Your last full mock was ${daysSinceFullMock} days ago.`,
       href: "/full-mock",
+      track: { kind: "full-mock" },
     });
   }
 
@@ -64,17 +65,20 @@ export function buildExamPlan({ daysLeft, targetBand, estimate, weakestQuestionT
   if (weakestQuestionType) {
     tasks.push({
       id: "drill",
-      title: `Drill 10 ${typeLabel(weakestQuestionType.type)} questions`,
+      title: `Drill 10 ${weakestQuestionType.label || typeLabel(weakestQuestionType.type)} questions`,
       why: `Your accuracy on this type is ${Math.round(weakestQuestionType.accuracy * 100)}%.`,
       href: `/reading/practice/${weakestQuestionType.type}`,
+      track: { kind: "drill-round", type: weakestQuestionType.type },
     });
   }
 
+  const reviewCount = Math.min(dueWords, 10);
   tasks.push(dueWords > 0
-    ? { id: "words", title: `Review ${dueWords} ${dueWords === 1 ? "word" : "words"} due today`, why: "Spaced review fixes words in long-term memory.", href: "/vocabulary" }
+    ? { id: "words", title: `Review ${reviewCount} ${reviewCount === 1 ? "word" : "words"} due today`, why: dueWords > reviewCount ? `${dueWords} words are due; start with 10.` : "Spaced review fixes words in long-term memory.", href: "/vocabulary", track: { kind: "word-reviewed", count: reviewCount } }
     : savedWords > 0
-    ? { id: "words", title: "Quiz yourself on your saved words", why: `${savedWords} words in your notebook, none due today.`, href: "/vocabulary" }
-    : { id: "words", title: "Save 3 new words while reading", why: "A wider vocabulary lifts every skill.", href: "/reading" });
+    ? { id: "words", title: "Quiz yourself on your saved words", why: `${savedWords} words in your notebook, none due today.`, href: "/vocabulary", track: { kind: "word-reviewed", count: Math.min(5, savedWords) } }
+    : { id: "words", title: "Save 3 new words while reading", why: "A wider vocabulary lifts every skill.", href: "/reading", track: { kind: "word-saved", count: 3 } });
 
-  return { phase, gap, tasks: tasks.slice(0, 4) };
+  const light = weekGoalMet && phase.id !== "sprint";
+  return { phase, gap, tasks: tasks.slice(0, light ? 2 : 4), light };
 }
