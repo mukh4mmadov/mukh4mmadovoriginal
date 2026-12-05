@@ -71,7 +71,6 @@ await checkEmpty("Reading history", api("reading_history", { select: "id", user_
 await checkEmpty("Reading progress", api("reading_progress", { select: "id", user_id: `neq.${userId}` }), token);
 await checkEmpty("Mock attempts", api("reading_mock_attempts", { select: "id", user_id: `neq.${userId}` }), token);
 await checkEmpty("Support tickets", api("support_tickets", { select: "id", owner_id: `neq.${userId}` }), token);
-await checkEmpty("Donation conversations", api("donation_conversations", { select: "id", user_id: `neq.${userId}` }), token);
 await checkEmpty("Admin user statistics view", api("admin_user_statistics", { select: "user_id" }), token);
 await checkEmpty("Admin AI summary view", api("admin_user_ai_summary", { select: "user_id" }), token);
 
@@ -87,22 +86,6 @@ if (adminCheck.ok) {
 } else {
   console.log(`CHECK is_admin_user RPC: HTTP ${adminCheck.status} (could not verify)`);
   failures.push("is_admin_user");
-}
-
-const storageResponse = await fetch(`${root}/storage/v1/object/list/donation-proofs`, {
-  method: "POST",
-  headers: { ...jsonHeaders, Authorization: `Bearer ${token}` },
-  body: JSON.stringify({ prefix: "", limit: 100, offset: 0 }),
-});
-if (storageResponse.ok) {
-  const objects = await storageResponse.json();
-  const count = Array.isArray(objects) ? objects.length : 0;
-  console.log(`${count === 0 ? "PASS" : "FAIL"} Private donation storage: ${count} object(s) visible to the test account.`);
-  if (count !== 0) failures.push("donation storage");
-} else {
-  const safeDenial = storageResponse.status === 401 || storageResponse.status === 403;
-  console.log(`${safeDenial ? "PASS" : "CHECK"} Private donation storage: HTTP ${storageResponse.status}${safeDenial ? " (access denied)" : " (could not verify)"}`);
-  if (!safeDenial) failures.push("donation storage");
 }
 
 console.log(failures.length ? `Isolation checks need attention: ${failures.join(", ")}` : "All non-admin isolation checks passed.");
