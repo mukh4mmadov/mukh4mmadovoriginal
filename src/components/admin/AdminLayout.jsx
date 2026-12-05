@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ExternalLink, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
@@ -14,6 +14,8 @@ import { AdminPageError } from './AdminPageStatus';
 export default function AdminLayout({ children }) {
   const { user, signOut, isLoading: authLoading } = useAuth();
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  useEffect(() => { pathnameRef.current = pathname; });
   const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAdminUser, setIsAdminUser] = useState(null);
@@ -69,7 +71,7 @@ export default function AdminLayout({ children }) {
 
       if (!user || user.is_anonymous) {
         setIsAdminUser(false);
-        router.replace(`/login?next=${encodeURIComponent(pathname || '/admin')}`);
+        router.replace(`/login?next=${encodeURIComponent(pathnameRef.current || '/admin')}`);
         return;
       }
 

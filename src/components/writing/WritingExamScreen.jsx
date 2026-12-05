@@ -133,7 +133,7 @@ export default function WritingExamScreen({
         onMobileTabChange={setMobileTab}
         left={(
           <div className="exam-questions space-y-4">
-            <p className="text-lg font-bold">{task.title}</p>
+            <h1 className="text-lg font-bold">{task.title}</h1>
             <p>{task.prompt}</p>
             <p style={{ color: "var(--exam-muted)" }}>{task.instructions}</p>
             {task.chart && <WritingChart chart={task.chart} />}

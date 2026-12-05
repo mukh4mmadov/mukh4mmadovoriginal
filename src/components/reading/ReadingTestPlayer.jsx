@@ -62,25 +62,25 @@ export default function ReadingTestPlayer({ passage }) {
     analyticsService.trackReadingStarted(user?.id ?? null, passage.slug);
   }, [user?.id, passage.slug]);
 
-  const getRemainingSeconds = (now = Date.now()) => {
-    return Math.ceil(getRemainingMilliseconds(now) / 1000);
-  };
-
-  const getRemainingMilliseconds = (now = Date.now()) => {
+  const getRemainingMilliseconds = useCallback((now = Date.now()) => {
     if (!timerRunningRef.current || timerDeadlineRef.current === null) {
       return remainingMillisecondsRef.current;
     }
     return Math.max(0, Math.min(TIMER_DURATION_MS, timerDeadlineRef.current - now));
-  };
+  }, []);
 
-  const syncTimerDisplay = (remainingMs = getRemainingMilliseconds()) => {
+  const getRemainingSeconds = useCallback((now = Date.now()) => {
+    return Math.ceil(getRemainingMilliseconds(now) / 1000);
+  }, [getRemainingMilliseconds]);
+
+  const syncTimerDisplay = useCallback((remainingMs = getRemainingMilliseconds()) => {
     const safeMs = Math.max(0, Math.min(TIMER_DURATION_MS, remainingMs));
     remainingMillisecondsRef.current = safeMs;
     const seconds = Math.ceil(safeMs / 1000);
     remainingSecondsRef.current = seconds;
     setRemainingSeconds(seconds);
     setTimeSpent(TIMER_DURATION_SECONDS - seconds);
-  };
+  }, [getRemainingMilliseconds]);
 
   const buildAIContext = () => {
     const currentQuestion = activeQ
@@ -265,7 +265,7 @@ export default function ReadingTestPlayer({ passage }) {
     } catch (e) {
       setDraftSaveStatus("Draft could not be saved on this device");
     }
-  }, [answers, flags, activeQ, timeSpent, timerRunning, submitted, passage.slug, draftRestored]);
+  }, [answers, flags, activeQ, timeSpent, timerRunning, submitted, passage.slug, draftRestored, getRemainingSeconds, getRemainingMilliseconds]);
 
   useEffect(() => {
     if (!draftRestored || !timerRunning || typeof window === "undefined") return;
@@ -294,7 +294,7 @@ export default function ReadingTestPlayer({ passage }) {
       window.removeEventListener("focus", handleVisible);
       window.removeEventListener("pageshow", handleVisible);
     };
-  }, [draftRestored, timerRunning]);
+  }, [draftRestored, timerRunning, getRemainingMilliseconds, syncTimerDisplay]);
 
   const handleTimerPause = () => {
     const remainingMs = getRemainingMilliseconds();

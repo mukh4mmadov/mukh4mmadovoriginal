@@ -1,22 +1,63 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Calendar, Tag, AlertCircle } from "lucide-react";
 import { loadSupabase } from "@/lib/supabase/lazy";
 import { normalizeChangelogEntry } from "@/lib/changelog";
 import DataLoadingStatus from "@/components/shared/DataLoadingStatus";
 
+function getDemoChangelog() {
+  return [
+    {
+      id: 1,
+      version: "1.1.0",
+      title: "Production Stability Update",
+      description:
+        "The application has been hardened for real-world usage with clearer configuration states, safer database handling, and more reliable user feedback flows.",
+      published_at: "2026-09-24",
+      features: [
+        "AI Coach now reports the real missing-API-key state instead of misleading development messaging",
+        "Reading progress hook uses validated repository logic instead of broken imports",
+        "Feedback and contact form errors now fail gracefully with actionable messages",
+        "Supabase client remains safe when environment variables are not configured",
+      ],
+      fixes: [
+        "Removed stale demo-level claims and misleading beta wording from public pages",
+        "Fixed invalid infrastructure assumptions in feature fallback states",
+        "Improved handling for missing config before a user submits AI or contact requests",
+      ],
+      breaking_changes: [],
+    },
+    {
+      id: 2,
+      version: "1.0.0",
+      title: "IELTS Reading Platform Launch",
+      description:
+        "Core reading practice experience is live with passages, timed testing, scoring, highlighting, and user tracking.",
+      published_at: "2026-06-01",
+      features: [
+        "Full IELTS reading passage library with answer checking and band scoring",
+        "Real-time timer, highlight tools, and review flow for practice sessions",
+        "Auth-aware progress tracking and statistics dashboard",
+        "Admin feedback, roadmap, and changelog management pages",
+      ],
+      fixes: [
+        "Improved navigation and layout consistency across app pages",
+        "Hardened rendering for reading results and analytics screens",
+        "Polished authentication and profile-related flows",
+      ],
+      breaking_changes: [],
+    },
+  ];
+}
+
 export default function ChangelogPage() {
   const [entries, setEntries] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [usingDemoData, setUsingDemoData] = useState(false);
 
-  useEffect(() => {
-    loadChangelog();
-  }, []);
-
-  async function loadChangelog() {
+  const loadChangelog = useCallback(async () => {
     setIsLoading(true);
     const supabase = await loadSupabase();
     if (!supabase) {
@@ -40,52 +81,11 @@ export default function ChangelogPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, []);
 
-  function getDemoChangelog() {
-    return [
-      {
-        id: 1,
-        version: "1.1.0",
-        title: "Production Stability Update",
-        description:
-          "The application has been hardened for real-world usage with clearer configuration states, safer database handling, and more reliable user feedback flows.",
-        published_at: "2026-09-24",
-        features: [
-          "AI Coach now reports the real missing-API-key state instead of misleading development messaging",
-          "Reading progress hook uses validated repository logic instead of broken imports",
-          "Feedback and contact form errors now fail gracefully with actionable messages",
-          "Supabase client remains safe when environment variables are not configured",
-        ],
-        fixes: [
-          "Removed stale demo-level claims and misleading beta wording from public pages",
-          "Fixed invalid infrastructure assumptions in feature fallback states",
-          "Improved handling for missing config before a user submits AI or contact requests",
-        ],
-        breaking_changes: [],
-      },
-      {
-        id: 2,
-        version: "1.0.0",
-        title: "IELTS Reading Platform Launch",
-        description:
-          "Core reading practice experience is live with passages, timed testing, scoring, highlighting, and user tracking.",
-        published_at: "2026-06-01",
-        features: [
-          "Full IELTS reading passage library with answer checking and band scoring",
-          "Real-time timer, highlight tools, and review flow for practice sessions",
-          "Auth-aware progress tracking and statistics dashboard",
-          "Admin feedback, roadmap, and changelog management pages",
-        ],
-        fixes: [
-          "Improved navigation and layout consistency across app pages",
-          "Hardened rendering for reading results and analytics screens",
-          "Polished authentication and profile-related flows",
-        ],
-        breaking_changes: [],
-      },
-    ];
-  }
+  useEffect(() => {
+    loadChangelog();
+  }, [loadChangelog]);
 
   if (isLoading) { return <DataLoadingStatus label="Changelog" onRetry={loadChangelog} />; }
 

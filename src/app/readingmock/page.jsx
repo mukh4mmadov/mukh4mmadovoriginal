@@ -46,6 +46,7 @@ export default function FullMockPage() {
   const [startError, setStartError] = useState("");
   const [focusWarning, setFocusWarning] = useState(false);
   const finishedRef = useRef(false);
+  const finishRef = useRef(null);
   const [saved, setSaved] = useState(null);
   const [cloudResults, setCloudResults] = useState([]);
   const [cloudLoaded, setCloudLoaded] = useState(false);
@@ -126,7 +127,7 @@ export default function FullMockPage() {
     const sync = () => {
       const next = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000));
       setRemaining(next);
-      if (next <= 0) finish(true);
+      if (next <= 0) finishRef.current?.(true);
     };
     const onVisibility = () => {
       if (document.hidden) {
@@ -168,7 +169,7 @@ export default function FullMockPage() {
       localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(next));
       setSaved(next);
     } catch {  }
-  }, [started, result, answers, flags, position, remaining]);
+  }, [started, result, answers, flags, position, remaining, selectedVariant?.id]);
 
   const questions = useMemo(() => passages?.flatMap((passage, passageIndex) => passage.questionGroups.flatMap((group) => group.questions.map((question) => ({ passage, passageIndex, group, question, key: answerKey(passage, question) })))) || [], [passages]);
 
@@ -214,6 +215,8 @@ export default function FullMockPage() {
     finishedRef.current = false;
     setFocusWarning(false);
   }
+
+  useEffect(() => { finishRef.current = finish; });
 
   async function finish(autoSubmit = false, autoSubmitReason = null) {
     if (!started || finishedRef.current || !passages) return;
