@@ -22,6 +22,7 @@ const COLUMNS = [
       { href: "/vocabulary", label: "Vocabulary" },
       { href: "/statistics", label: "Statistics" },
       { href: "/achievements", label: "Achievements" },
+      { href: "/band-calculator", label: "Band calculator" },
     ],
   },
   {
