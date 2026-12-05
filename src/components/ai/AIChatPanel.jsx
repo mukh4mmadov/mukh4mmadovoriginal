@@ -1,18 +1,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import {
-  MessageSquare,
-  X,
-  Send,
-  Bot,
-  User,
-  Sparkles,
-  Copy,
-  RotateCcw,
-} from "lucide-react";
+import { Bot, X } from "lucide-react";
 import { parseAIResponse, formatParsedResponse } from "@/lib/ai/parseResponse";
 import { useAuth } from "@/contexts/AuthContext";
+import { ChatComposer, ChatError, ChatMessage, ChatWelcome, PersonalityPicker } from "@/components/ai/ChatParts";
 import { analyticsService } from "@/lib/analytics/analytics.service";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 import { aiConversationsRepository } from "@/lib/supabase/repositories/ai-conversations.repository";
@@ -454,10 +446,12 @@ export default function AIChatPanel({
 
   if (!isOpen) return null;
 
+  const suggestions = SUGGESTED_PROMPTS.filter((p) => !p.personality || p.personality === personality).slice(0, 4);
+
   return (
     <>
       <div
-        className="hidden sm:block fixed top-0 h-full w-1.5 -ml-1.5 cursor-col-resize hover:bg-brand-500/30 transition-colors z-[61]"
+        className="fixed top-0 z-[61] -ml-1.5 hidden h-full w-1.5 cursor-col-resize transition-colors hover:bg-brand-500/30 sm:block"
         onMouseDown={() => setIsResizing(true)}
         style={{ left: `calc(100% - ${panelWidth}px)` }}
         role="separator"
@@ -466,451 +460,51 @@ export default function AIChatPanel({
       />
       <div
         ref={modalRef}
-        className="hidden sm:flex fixed right-0 inset-y-0 min-h-0 overflow-hidden overscroll-y-contain bg-surface border-l border-fg/10 shadow-2xl z-[60] flex-col"
-        style={{ width: `${panelWidth}px` }}
+        className="fixed inset-0 z-[60] flex min-h-0 animate-slide-in-right flex-col overflow-hidden overscroll-y-contain bg-surface shadow-lift sm:left-auto sm:w-[var(--panel-w)] sm:border-l sm:border-fg/10"
+        style={{ "--panel-w": `${panelWidth}px` }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-reading-coach-title"
         data-modal-focus-scope="ai-reading-coach"
         tabIndex={-1}
       >
-        <div className="flex items-center justify-between p-4 border-b border-fg/10 bg-gradient-to-r from-brand-500/5 via-transparent to-transparent">
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <div className="absolute inset-0 bg-brand-500/20 blur-lg rounded-full" />
-              <Bot className="text-ink-brand relative" size={18} />
-            </div>
+        <div className="flex items-center justify-between border-b border-fg/10 bg-gradient-to-r from-brand-500/10 via-transparent to-transparent p-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/15 text-ink-brand">
+              <Bot size={18} aria-hidden="true" />
+            </span>
             <div>
-              <h2 id="ai-reading-coach-title" className="font-semibold text-fg text-sm">
-                AI Reading Coach
-              </h2>
-              <p className="text-[10px] text-fg-subtle">
-                Think like an examiner
-              </p>
+              <h2 id="ai-reading-coach-title" className="text-sm font-semibold text-fg">AI Reading Coach</h2>
+              <p className="text-[11px] text-fg-subtle">Think like an examiner</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-fg/10 transition-all duration-200 text-fg-subtle hover:text-fg"
-            aria-label="Close chat"
-          >
-            <X size={18} />
+          <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-xl text-fg-subtle transition hover:bg-fg/10 hover:text-fg" aria-label="Close chat">
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-3 border-b border-fg/10 bg-gradient-to-b from-fg/[0.02] to-transparent">
-          <label className="text-[10px] font-medium text-fg-subtle mb-1.5 block uppercase tracking-wider">
-            Coach Personality
-          </label>
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => onPersonalityChange("friendly")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "friendly"
-                  ? "bg-emerald-500/20 border border-emerald-500/50 text-ink-success shadow-lg shadow-emerald-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              😊 Friendly
-            </button>
-            <button
-              onClick={() => onPersonalityChange("strict")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "strict"
-                  ? "bg-blue-500/20 border border-blue-500/50 text-ink-info shadow-lg shadow-blue-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              📋 Strict
-            </button>
-            <button
-              onClick={() => onPersonalityChange("savage")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "savage"
-                  ? "bg-brand-500/20 border border-brand-500/50 text-ink-brand shadow-lg shadow-brand-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              😈 Savage
-            </button>
-          </div>
-        </div>
+        <PersonalityPicker value={personality} onChange={onPersonalityChange} />
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-4">
-          {messages.length === 0 && (
-            <div className="text-center py-6">
-              <div className="relative inline-block mb-4">
-                <div className="absolute inset-0 bg-brand-500/20 blur-2xl rounded-full" />
-                <Sparkles className="text-ink-brand relative" size={32} />
-              </div>
-              <h3 className="text-fg font-semibold text-base mb-2">
-                Welcome to AI Reading Coach
-              </h3>
-              <p className="text-fg-subtle text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
-                Ask me anything about the passage, questions, or IELTS
-                strategies.
-              </p>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-fg-faint uppercase tracking-wider mb-3">
-                  Try asking:
-                </p>
-                {SUGGESTED_PROMPTS.filter(
-                  (p) => !p.personality || p.personality === personality,
-                )
-                  .slice(0, 4)
-                  .map((suggestion) => (
-                    <button
-                      key={suggestion.label}
-                      onClick={() => handleSend(suggestion.prompt)}
-                      disabled={isLoading}
-                      className="w-full text-left px-4 py-3 rounded-xl bg-fg/5 hover:bg-fg/10 border border-fg/10 hover:border-brand-500/30 text-sm text-fg-muted hover:text-fg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
-                    >
-                      <span className="mr-2 text-lg">{suggestion.icon}</span>
-                      <span className="group-hover:translate-x-1 transition-transform inline-block">
-                        {suggestion.label}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
-
+        <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-y-contain p-4">
+          {messages.length === 0 && <ChatWelcome suggestions={suggestions} onPick={handleSend} disabled={isLoading} />}
           {messages.map((message) => (
-            <div
+            <ChatMessage
               key={message.id}
-              className={`flex gap-3 ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              {message.role === "assistant" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                  <Bot size={16} className="text-ink-brand" />
-                </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                  message.role === "user"
-                    ? "bg-brand-500/20 text-ink-brand"
-                    : "bg-fg/5 text-fg"
-                }`}
-              >
-                <div
-                  className="text-sm leading-relaxed"
-                  dangerouslySetInnerHTML={{
-                    __html: formatMessage(message.content),
-                  }}
-                />
-                {message.role === "assistant" && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-fg/10">
-                    <button
-                      onClick={() => handleCopy(message.content, message.id)}
-                      className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
-                      title="Copy message"
-                    >
-                      <Copy size={12} />
-                      {copiedMessageId === message.id ? "Copied!" : "Copy"}
-                    </button>
-                    {!isLoading && (
-                      <button
-                        onClick={handleRegenerate}
-                        className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
-                        title="Regenerate response"
-                      >
-                        <RotateCcw size={12} />
-                        Regenerate
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {message.role === "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-fg/10 flex items-center justify-center">
-                  <User size={16} className="text-fg-subtle" />
-                </div>
-              )}
-            </div>
+              message={message}
+              html={formatMessage(message.content)}
+              copied={copiedMessageId === message.id}
+              onCopy={() => handleCopy(message.content, message.id)}
+              onRegenerate={isLoading ? null : handleRegenerate}
+            />
           ))}
-
           {isLoading && streamingContent && (
-            <div className="flex gap-3 justify-start">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                <Bot size={16} className="text-ink-brand" />
-              </div>
-              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-fg/5 text-fg">
-                <div
-                  className="text-sm leading-relaxed"
-                  dangerouslySetInnerHTML={{
-                    __html: formatMessage(streamingContent),
-                  }}
-                />
-                <span className="inline-block w-0.5 h-5 bg-brand-400 ml-1 animate-blink" />
-              </div>
-            </div>
+            <ChatMessage message={{ role: "assistant" }} html={formatMessage(streamingContent)} streaming />
           )}
-
-          {error && (
-            <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg px-4 py-3">
-              <p className="text-ink-danger text-sm mb-2">{error}</p>
-              {needsSignIn ? (
-                <a href="/login" className="text-xs font-semibold text-ink-brand underline">Sign in with Google</a>
-              ) : retryCount < 3 && (
-                <button
-                  onClick={handleRetry}
-                  className="text-xs text-ink-danger hover:text-ink-danger underline"
-                >
-                  Retry (Attempt {retryCount + 1}/3)
-                </button>
-              )}
-            </div>
-          )}
-
+          <ChatError message={error} needsSignIn={needsSignIn} canRetry={retryCount < 3} attempt={retryCount + 1} onRetry={handleRetry} />
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="shrink-0 p-4 border-t border-fg/10">
-          <div className="flex gap-2">
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about this passage…"
-              aria-label="Ask the AI Reading Coach about this passage"
-              disabled={isLoading}
-              rows={1}
-              className="flex-1 bg-fg/5 border border-fg/10 rounded-xl px-4 py-3 text-sm text-fg placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
-              style={{ minHeight: "48px", maxHeight: "120px" }}
-            />
-            <button
-              onClick={() => handleSend(input)}
-              disabled={!input.trim() || isLoading}
-              className="px-4 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              aria-label="Send message"
-            >
-              <Send size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div
-        ref={modalRef}
-        className="sm:hidden fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden overscroll-y-contain bg-surface"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ai-reading-coach-title-mobile"
-        data-modal-focus-scope="ai-reading-coach"
-        tabIndex={-1}
-      >
-        <div className="flex items-center justify-between p-4 border-b border-fg/10">
-          <div className="flex items-center gap-2">
-            <Bot className="text-ink-brand" size={20} />
-            <h2 id="ai-reading-coach-title-mobile" className="font-semibold text-fg">AI Reading Coach</h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-fg/10 transition-colors text-fg-subtle hover:text-fg"
-            aria-label="Close chat"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="p-3 border-b border-fg/10 bg-gradient-to-b from-fg/[0.02] to-transparent">
-          <label className="text-[10px] font-medium text-fg-subtle mb-1.5 block uppercase tracking-wider">
-            Coach Personality
-          </label>
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => onPersonalityChange("friendly")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "friendly"
-                  ? "bg-emerald-500/20 border border-emerald-500/50 text-ink-success shadow-lg shadow-emerald-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              😊 Friendly
-            </button>
-            <button
-              onClick={() => onPersonalityChange("strict")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "strict"
-                  ? "bg-blue-500/20 border border-blue-500/50 text-ink-info shadow-lg shadow-blue-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              📋 Strict
-            </button>
-            <button
-              onClick={() => onPersonalityChange("savage")}
-              className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
-                personality === "savage"
-                  ? "bg-brand-500/20 border border-brand-500/50 text-ink-brand shadow-lg shadow-brand-500/10"
-                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
-              }`}
-            >
-              😈 Savage
-            </button>
-          </div>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y p-4 space-y-4">
-          {messages.length === 0 && (
-            <div className="text-center py-6">
-              <div className="relative inline-block mb-4">
-                <div className="absolute inset-0 bg-brand-500/20 blur-2xl rounded-full" />
-                <Sparkles className="text-ink-brand relative" size={32} />
-              </div>
-              <h3 className="text-fg font-semibold text-base mb-2">
-                Welcome to AI Reading Coach
-              </h3>
-              <p className="text-fg-subtle text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
-                Ask me anything about the passage, questions, or IELTS
-                strategies.
-              </p>
-
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-fg-faint uppercase tracking-wider mb-3">
-                  Try asking:
-                </p>
-                {SUGGESTED_PROMPTS.filter(
-                  (p) => !p.personality || p.personality === personality,
-                )
-                  .slice(0, 4)
-                  .map((suggestion) => (
-                    <button
-                      key={suggestion.label}
-                      onClick={() => handleSend(suggestion.prompt)}
-                      disabled={isLoading}
-                      className="w-full text-left px-4 py-3 rounded-xl bg-fg/5 hover:bg-fg/10 border border-fg/10 hover:border-brand-500/30 text-sm text-fg-muted hover:text-fg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
-                    >
-                      <span className="mr-2 text-lg">{suggestion.icon}</span>
-                      <span className="group-hover:translate-x-1 transition-transform inline-block">
-                        {suggestion.label}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`flex gap-3 ${
-                message.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
-              {message.role === "assistant" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                  <Bot size={16} className="text-ink-brand" />
-                </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                  message.role === "user"
-                    ? "bg-brand-500/20 text-ink-brand"
-                    : "bg-fg/5 text-fg"
-                }`}
-              >
-                <div
-                  className="text-sm leading-relaxed"
-                  dangerouslySetInnerHTML={{
-                    __html: formatMessage(message.content),
-                  }}
-                />
-                {message.role === "assistant" && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-fg/10">
-                    <button
-                      onClick={() => handleCopy(message.content, message.id)}
-                      className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
-                      title="Copy message"
-                    >
-                      <Copy size={12} />
-                      {copiedMessageId === message.id ? "Copied!" : "Copy"}
-                    </button>
-                    {!isLoading && (
-                      <button
-                        onClick={handleRegenerate}
-                        className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
-                        title="Regenerate response"
-                      >
-                        <RotateCcw size={12} />
-                        Regenerate
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-              {message.role === "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-fg/10 flex items-center justify-center">
-                  <User size={16} className="text-fg-subtle" />
-                </div>
-              )}
-            </div>
-          ))}
-
-          {isLoading && streamingContent && (
-            <div className="flex gap-3 justify-start">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                <Bot size={16} className="text-ink-brand" />
-              </div>
-              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-fg/5 text-fg">
-                <div
-                  className="text-sm leading-relaxed"
-                  dangerouslySetInnerHTML={{
-                    __html: formatMessage(streamingContent),
-                  }}
-                />
-                <span className="inline-block w-0.5 h-5 bg-brand-400 ml-1 animate-blink" />
-              </div>
-            </div>
-          )}
-
-          {error && (
-            <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg px-4 py-3">
-              <p className="text-ink-danger text-sm mb-2">{error}</p>
-              {needsSignIn ? (
-                <a href="/login" className="text-xs font-semibold text-ink-brand underline">Sign in with Google</a>
-              ) : retryCount < 3 && (
-                <button
-                  onClick={handleRetry}
-                  className="text-xs text-ink-danger hover:text-ink-danger underline"
-                >
-                  Retry (Attempt {retryCount + 1}/3)
-                </button>
-              )}
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        <div className="shrink-0 p-4 border-t border-fg/10">
-          <div className="flex gap-2">
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about this passage…"
-              aria-label="Ask the AI Reading Coach about this passage"
-              disabled={isLoading}
-              rows={1}
-              className="flex-1 bg-fg/5 border border-fg/10 rounded-xl px-4 py-3 text-sm text-fg placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
-              style={{ minHeight: "48px", maxHeight: "120px" }}
-            />
-            <button
-              onClick={() => handleSend(input)}
-              disabled={!input.trim() || isLoading}
-              className="px-4 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              aria-label="Send message"
-            >
-              <Send size={18} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <ChatComposer inputRef={inputRef} value={input} onChange={setInput} onKeyDown={handleKeyDown} onSend={() => handleSend(input)} disabled={isLoading} />
       </div>
       {showAIDataConsent && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4" role="presentation">
