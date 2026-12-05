@@ -1,3 +1,3 @@
 export default function Template({ children }) {
-  return <div className="animate-fade-in">{children}</div>;
+  return <div className="motion-safe:animate-page-in">{children}</div>;
 }

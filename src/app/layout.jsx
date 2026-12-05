@@ -70,6 +70,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+      {process.env.NEXT_PUBLIC_SUPABASE_URL && (
+        <head>
+          <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />
+        </head>
+      )}
       <body>
         <Script id="offline-navigation-guard" strategy="beforeInteractive">
           {'if (navigator.onLine === false && location.pathname !== "/offline.html") location.replace("/offline.html");'}

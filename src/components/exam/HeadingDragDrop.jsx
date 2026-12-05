@@ -61,14 +61,14 @@ export function HeadingDropZone({ number, headingBank, value, picked, onPlace, o
         type="button"
         className="heading-drop-target"
         onClick={() => { if (picked) place(picked); else onFocusQuestion?.(); }}
-        aria-label={placed
-          ? `Question ${number}: heading ${placed.id}, ${placed.text}.${picked ? " Press to replace it with the picked heading." : ""}`
-          : `Question ${number}: no heading yet.${picked ? " Press to place the picked heading here." : " Pick a heading from the list first."}`}
       >
-        <span className="exam-qnum" aria-hidden="true">{number}</span>
+        <span className="sr-only">Question </span>
+        <span className="exam-qnum">{number}</span>
         {placed
-          ? <span><b>{placed.id}</b> {placed.text}</span>
+          ? <span><span className="sr-only">heading </span><b>{placed.id}</b> {placed.text}</span>
           : <span className="opacity-70">{picked ? "Tap to place the heading here" : "Drop a heading here"}</span>}
+        {placed && picked && <span className="sr-only">. Press to replace it with the picked heading.</span>}
+        {!placed && !picked && <span className="sr-only">. Pick a heading from the list first.</span>}
       </button>
       {placed && (
         <button type="button" className="exam-btn heading-drop-clear" onClick={onClear} aria-label={`Remove the heading from question ${number}`}>

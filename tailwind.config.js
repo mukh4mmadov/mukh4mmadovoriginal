@@ -65,6 +65,10 @@ const config = {
         "4xl": "2rem",
       },
       keyframes: {
+        pageIn: {
+          "0%": { transform: "translateY(6px)" },
+          "100%": { transform: "translateY(0)" },
+        },
         fadeIn: {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
@@ -94,6 +98,7 @@ const config = {
         },
       },
       animation: {
+        "page-in": "pageIn 0.3s ease-out",
         "fade-in": "fadeIn 0.3s ease-out",
         "slide-up": "slideUp 0.4s ease-out both",
         "scale-in": "scaleIn 0.18s ease-out",
