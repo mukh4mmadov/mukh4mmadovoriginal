@@ -8,6 +8,7 @@ const compat = new FlatCompat({
 
 const config = [
   { ignores: [".next/**", "node_modules/**", "public/**", ".kilo/**", "supabase/**"] },
+  { files: ["**/*.{js,jsx,mjs,cjs}"] },
   ...compat.extends("next/core-web-vitals"),
 ];
 

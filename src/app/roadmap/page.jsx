@@ -121,7 +121,7 @@ export default function RoadmapPage() {
             Product Roadmap
           </h1>
           <p className="text-fg-subtle text-lg">
-            See what we're working on and what's coming next
+            See what we&apos;re working on and what&apos;s coming next
           </p>
         </div>
 
