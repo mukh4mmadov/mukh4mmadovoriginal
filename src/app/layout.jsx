@@ -28,7 +28,7 @@ export const metadata = {
   },
   description:
     "Prepare for IELTS with focused practice, coaching, and progress tracking.",
-  keywords: ["IELTS", "listening", "reading", "writing", "speaking", "practice"],
+  keywords: ["IELTS", "IELTS Academic", "listening", "reading", "writing", "practice"],
   robots: {
     index: true,
     follow: true,
@@ -46,13 +46,11 @@ export const metadata = {
     siteName: "Mukh4mmadov IELTS",
     title: "Mukh4mmadov IELTS | Complete IELTS Practice",
     description: "Prepare for IELTS with focused practice, coaching, and progress tracking.",
-    images: [{ url: "/og-reading.svg", width: 1200, height: 630, alt: "IELTS Reading Practice" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Mukh4mmadov IELTS | Complete IELTS Practice",
     description: "Prepare for IELTS with focused practice, coaching, and progress tracking.",
-    images: ["/og-reading.svg"],
   },
 };
 

@@ -6,8 +6,7 @@ import { ArrowRight, CalendarClock, Target } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStudyGoal } from "@/hooks/useStudyGoal";
 import { useOverallEstimate } from "@/hooks/useOverallEstimate";
-import { getAllProgress } from "@/lib/progressTracker";
-import { getQuestionTypeAccuracy } from "@/lib/reading/practice-summary";
+import { pickFocusType } from "@/lib/progress/weak-spots.mjs";
 import { readVocabulary } from "@/lib/vocabulary/vocabulary-notebook.mjs";
 import { dueItems } from "@/lib/vocabulary/spaced-review.mjs";
 import { readFullMock } from "@/lib/mock/full-mock.mjs";
@@ -53,7 +52,7 @@ function GoalForm({ goal, onSave, onCancel }) {
   );
 }
 
-export default function ExamPlanCard() {
+export default function ExamPlanCard({ typeStats }) {
   const { user } = useAuth();
   const userId = user?.id;
   const { goal, saveGoal } = useStudyGoal(userId);
@@ -62,35 +61,31 @@ export default function ExamPlanCard() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    getAllProgress(userId).catch(() => []).then((progress) => {
-      if (!active) return;
-      let savedWords = 0;
-      let dueWords = 0;
-      let daysSinceFullMock = null;
-      try {
-        const words = readVocabulary(window.localStorage, userId);
-        savedWords = words.length;
-        dueWords = dueItems(words).length;
-        const lastMock = readFullMock(window.localStorage).history[0];
-        const finished = Date.parse(lastMock?.completedAt || "");
-        if (Number.isFinite(finished)) daysSinceFullMock = Math.floor((Date.now() - finished) / (24 * 60 * 60 * 1000));
-      } catch {
-      }
-      setSignals({ weakestQuestionType: getQuestionTypeAccuracy(progress || [])[0] || null, savedWords, dueWords, daysSinceFullMock });
-    });
-    return () => { active = false; };
+    let savedWords = 0;
+    let dueWords = 0;
+    let daysSinceFullMock = null;
+    try {
+      const words = readVocabulary(window.localStorage, userId);
+      savedWords = words.length;
+      dueWords = dueItems(words).length;
+      const lastMock = readFullMock(window.localStorage).history[0];
+      const finished = Date.parse(lastMock?.completedAt || "");
+      if (Number.isFinite(finished)) daysSinceFullMock = Math.floor((Date.now() - finished) / (24 * 60 * 60 * 1000));
+    } catch {
+    }
+    setSignals({ savedWords, dueWords, daysSinceFullMock });
   }, [userId]);
 
   const daysLeft = daysUntil(goal?.exam_date, localDayKey());
-  const plan = useMemo(() => (signals && daysLeft != null ? buildExamPlan({
+  const plan = useMemo(() => (signals && typeStats && daysLeft != null ? buildExamPlan({
     daysLeft,
     targetBand: Number(goal.target_band),
     estimate,
+    weakestQuestionType: pickFocusType(typeStats),
     ...signals,
-  }) : null), [signals, daysLeft, goal?.target_band, estimate]);
+  }) : null), [signals, typeStats, daysLeft, goal?.target_band, estimate]);
 
-  if (!goal || !signals) return null;
+  if (!goal || !signals || !typeStats) return null;
   const save = async (next) => { await saveGoal(next); setEditing(false); };
 
   return (

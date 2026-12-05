@@ -21,6 +21,8 @@ import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import DailyInspiration from "@/components/shared/DailyInspiration";
 import DailyMissionsCard from "@/components/shared/DailyMissionsCard";
 import ExamPlanCard from "@/components/progress/ExamPlanCard";
+import { WeakSpotCard } from "@/components/progress/WeakSpots";
+import { useReadingTypeStats } from "@/hooks/useReadingTypeStats";
 import { getAllProgress } from "@/lib/progressTracker";
 import { useAuth } from "@/contexts/AuthContext";
 import { loadSupabase } from '@/lib/supabase/lazy';
@@ -51,6 +53,7 @@ export default function HomeDashboard({ readingTests }) {
   const [greeting, setGreeting] = useState({ hello: "Welcome back", date: "" });
   const userId = user?.id;
   const [resumeDraft, setResumeDraft] = useState(null);
+  const typeStats = useReadingTypeStats();
   const [todayStats, setTodayStats] = useState({
     readingTimeSeconds: 0,
     testsCompleted: 0,
@@ -232,8 +235,11 @@ export default function HomeDashboard({ readingTests }) {
       </section>
 
       <div className="mb-10 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <ExamPlanCard />
-        <DailyMissionsCard />
+        <ExamPlanCard typeStats={typeStats} />
+        <div className="grid gap-6">
+          <DailyMissionsCard />
+          <WeakSpotCard stats={typeStats} />
+        </div>
       </div>
 
       <section aria-labelledby="practice-modes-title" className="mb-10">
