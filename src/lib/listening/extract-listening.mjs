@@ -128,3 +128,71 @@ export function extractListeningTest(html, { imageSrc } = {}) {
   }
   return { parts, questions, groups };
 }
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+function decodeEntities(text) {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code) => {
+    if (code[0] !== "#") return ENTITIES[code.toLowerCase()] ?? whole;
+    return String.fromCodePoint(code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1)));
+  });
+}
+
+const squash = (html) => decodeEntities(html.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
+
+function transcriptSegments(html) {
+  const source = html.replace(/<sup class="transcript-q-tag">[\s\S]*?<\/sup>/g, "");
+  const segments = [];
+  let last = 0;
+  for (const match of source.matchAll(/<mark class="transcript-answer-hit" data-questions="([^"]*)">([\s\S]*?)<\/mark>/g)) {
+    segments.push({ text: squash(source.slice(last, match.index)) });
+    segments.push({ text: squash(match[2]), questions: match[1].split(/[^0-9]+/).filter(Boolean).map(Number) });
+    last = match.index + match[0].length;
+  }
+  segments.push({ text: squash(source.slice(last)) });
+  if (segments.length) {
+    segments[0].text = segments[0].text.trimStart();
+    segments[segments.length - 1].text = segments[segments.length - 1].text.trimEnd();
+  }
+  return segments.filter((segment) => segment.text);
+}
+
+function timedSections(html) {
+  const start = html.indexOf('id="transcriptOverlay"');
+  if (start === -1) return [];
+  const body = html.slice(start);
+  const heads = [...body.matchAll(/<h4 class="t-sec">\s*Section (\d)\s*<\/h4>/g)];
+  return heads.map((head, index) => {
+    const chunk = body.slice(head.index, heads[index + 1]?.index);
+    const lines = [...chunk.matchAll(/<div class="t-line"><span class="t-time">([\s\S]*?)<\/span><span class="t-text">([\s\S]*?)<\/span><\/div>/g)]
+      .map((line) => ({ time: squash(line[1]).trim(), speaker: "", segments: transcriptSegments(line[2]) }));
+    return { part: Number(head[1]), lines };
+  });
+}
+
+function speakerSections(html) {
+  const sections = [];
+  for (const match of html.matchAll(/<article class="transcript-section" data-section="(\d)"/g)) {
+    const element = balancedElement(html, match.index, "article");
+    if (!element) continue;
+    const lines = [...innerOf(element).matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((paragraph) => {
+      const label = paragraph[1].match(/^\s*<span class="speaker">([\s\S]*?)<\/span>/);
+      const named = label ? squash(label[1]).trim().replace(/:$/, "").match(/^(\d+:\d{2})?\s*(.*)$/) : null;
+      return {
+        time: named?.[1] || "",
+        speaker: named?.[2] || "",
+        segments: transcriptSegments(label ? paragraph[1].slice(label[0].length) : paragraph[1]),
+      };
+    });
+    sections.push({ part: Number(match[1]), lines });
+  }
+  return sections;
+}
+
+export function extractListeningTranscript(html) {
+  const sections = html.includes('class="transcript-section"') ? speakerSections(html) : timedSections(html);
+  const parts = sections
+    .map((section) => ({ ...section, lines: section.lines.filter((line) => line.segments.length) }))
+    .filter((section) => section.lines.length);
+  return parts.length === 4 && parts.every((section, index) => section.part === index + 1) ? parts : null;
+}

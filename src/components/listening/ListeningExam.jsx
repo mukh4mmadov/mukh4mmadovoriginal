@@ -7,6 +7,7 @@ import ExamShell from "@/components/exam/ExamShell";
 import ExamTopBar from "@/components/exam/ExamTopBar";
 import ExamQuestionBar from "@/components/exam/ExamQuestionBar";
 import ExamReviewDialog from "@/components/exam/ExamReviewDialog";
+import ListeningTranscript from "@/components/listening/ListeningTranscript";
 import ShareResultButton from "@/components/shared/ShareResultButton";
 import { useExamSettings } from "@/hooks/useExamSettings";
 import { useExamShortcuts } from "@/hooks/useExamShortcuts";
@@ -85,7 +86,7 @@ function ModePicker({ test, draft, onStart, volume, onVolume }) {
   );
 }
 
-function Results({ test, attempt, onRetry, fullMockNext }) {
+function Results({ test, attempt, onRetry, fullMockNext, hasTranscript }) {
   const [filter, setFilter] = useState("all");
   const shown = attempt.answers.filter((answer) => filter === "all" || (filter === "wrong" ? answer.score < answer.max : answer.score === answer.max));
   return (
@@ -137,11 +138,12 @@ function Results({ test, attempt, onRetry, fullMockNext }) {
           );
         })}
       </ul>
+      {hasTranscript && <ListeningTranscript slug={test.slug} missed={attempt.answers.filter((answer) => answer.score < answer.max).map((answer) => answer.number)} />}
     </main>
   );
 }
 
-export default function ListeningExam({ test, data }) {
+export default function ListeningExam({ test, data, hasTranscript = false }) {
   const [settings, updateSettings] = useExamSettings();
   const { user, profile, isLoading } = useAuth();
   const accountUserId = getAccountUserId(user, profile, isLoading);
@@ -293,7 +295,7 @@ export default function ListeningExam({ test, data }) {
     />
   );
 
-  if (attempt) return <>{audioElement}<Results test={test} attempt={attempt} onRetry={retry} fullMockNext={Boolean(fullMock)} /></>;
+  if (attempt) return <>{audioElement}<Results test={test} attempt={attempt} onRetry={retry} fullMockNext={Boolean(fullMock)} hasTranscript={hasTranscript} /></>;
   if (!mode) return <>{audioElement}<ModePicker test={test} draft={draft} onStart={start} volume={volume} onVolume={setVolume} /></>;
 
   const answered = numbers.filter((number) => isAnswered(data, responses, number));

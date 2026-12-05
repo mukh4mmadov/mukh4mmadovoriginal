@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import ListeningExam from "@/components/listening/ListeningExam";
 import listeningTests, { getListeningTest } from "@/data/listeningTests";
-import { extractListeningTest } from "@/lib/listening/extract-listening.mjs";
+import { extractListeningTest, extractListeningTranscript } from "@/lib/listening/extract-listening.mjs";
 import { readListeningHtml } from "@/lib/listening/load-listening";
 
 export function generateStaticParams() {
@@ -26,12 +26,15 @@ export default async function ListeningTestPage({ params }) {
   const test = getListeningTest(slug);
   if (!test) notFound();
   let data;
+  let hasTranscript = false;
   try {
-    data = extractListeningTest(await readListeningHtml(test), { imageSrc: (index) => `/listening/${test.slug}/image/${index}` });
+    const html = await readListeningHtml(test);
+    data = extractListeningTest(html, { imageSrc: (index) => `/listening/${test.slug}/image/${index}` });
+    hasTranscript = Boolean(extractListeningTranscript(html));
   } catch {
     notFound();
   }
   if (!data) notFound();
-  return <ListeningExam test={test} data={data} />;
+  return <ListeningExam test={test} data={data} hasTranscript={hasTranscript} />;
 }
 
