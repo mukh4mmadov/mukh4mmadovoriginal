@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class ReadingHistoryRepository {
   async getHistory(userId, limit = 50, offset = 0) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_history')
       .select('*')
       .eq('user_id', userId)
@@ -14,7 +14,7 @@ export class ReadingHistoryRepository {
   }
 
   async getPassageHistory(userId, passageId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_history')
       .select('*')
       .eq('user_id', userId)
@@ -26,7 +26,7 @@ export class ReadingHistoryRepository {
   }
 
   async createHistory(history) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_history')
       .insert(history)
       .select()
@@ -37,7 +37,7 @@ export class ReadingHistoryRepository {
   }
 
   async batchCreateHistory(histories) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_history')
       .insert(histories)
       .select();
@@ -47,7 +47,7 @@ export class ReadingHistoryRepository {
   }
 
   async deleteHistory(id) {
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from('reading_history')
       .delete()
       .eq('id', id);

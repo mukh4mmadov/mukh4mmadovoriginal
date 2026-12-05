@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export const notificationsRepository = {
   async getUserNotifications(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('notifications')
       .select('*')
       .eq('user_id', userId)
@@ -14,7 +14,7 @@ export const notificationsRepository = {
   },
 
   async getUnreadNotifications(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('notifications')
       .select('*')
       .eq('user_id', userId)
@@ -26,7 +26,7 @@ export const notificationsRepository = {
   },
 
   async createNotification(userId, type, title, message, actionUrl = null) {
-    const { data, error } = await supabase.rpc('create_notification', {
+    const { data, error } = await (await loadSupabase()).rpc('create_notification', {
       p_user_id: userId,
       p_type: type,
       p_title: title,
@@ -39,7 +39,7 @@ export const notificationsRepository = {
   },
 
   async markAsRead(notificationId, userId) {
-    const { error } = await supabase.rpc('mark_notification_read', {
+    const { error } = await (await loadSupabase()).rpc('mark_notification_read', {
       p_notification_id: notificationId,
       p_user_id: userId,
     });
@@ -48,7 +48,7 @@ export const notificationsRepository = {
   },
 
   async markAllAsRead(userId) {
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from('notifications')
       .update({ is_read: true })
       .eq('user_id', userId)
@@ -58,7 +58,7 @@ export const notificationsRepository = {
   },
 
   async getUnreadCount(userId) {
-    const { count, error } = await supabase
+    const { count, error } = await (await loadSupabase())
       .from('notifications')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
@@ -66,21 +66,5 @@ export const notificationsRepository = {
 
     if (error) throw error;
     return count || 0;
-  },
-
-  subscribeToNotifications(userId, callback) {
-    return supabase
-      .channel('notifications')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => callback(payload)
-      )
-      .subscribe();
-  },
+  }
 };

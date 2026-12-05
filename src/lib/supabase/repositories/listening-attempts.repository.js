@@ -1,12 +1,12 @@
-import { supabase } from "../client";
+import { hasSupabaseConfig, loadSupabase } from '../lazy';
 
 const TABLE = "listening_attempts";
 const fromRow = (row) => ({ ...row.result_data, id: row.attempt_key, completedAt: row.completed_at });
 
 export class ListeningAttemptsRepository {
   async listForUser(userId) {
-    if (!supabase || !userId) return [];
-    const { data, error } = await supabase
+    if (!hasSupabaseConfig || !userId) return [];
+    const { data, error } = await (await loadSupabase())
       .from(TABLE)
       .select("attempt_key, result_data, completed_at")
       .eq("user_id", userId)
@@ -17,7 +17,7 @@ export class ListeningAttemptsRepository {
   }
 
   async upsertMany(userId, attempts) {
-    if (!supabase || !userId || !Array.isArray(attempts) || attempts.length === 0) return [];
+    if (!hasSupabaseConfig || !userId || !Array.isArray(attempts) || attempts.length === 0) return [];
     const rows = attempts.map((attempt) => ({
       user_id: userId,
       attempt_key: attempt.id,
@@ -27,7 +27,7 @@ export class ListeningAttemptsRepository {
       completed_at: attempt.completedAt,
       result_data: attempt,
     }));
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from(TABLE)
       .upsert(rows, { onConflict: "user_id,attempt_key" })
       .select("attempt_key, result_data, completed_at");

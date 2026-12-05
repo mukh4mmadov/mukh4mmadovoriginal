@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class XPRepository {
   async getXP(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('xp')
       .select('*')
       .eq('user_id', userId)
@@ -17,7 +17,7 @@ export class XPRepository {
   }
 
   async createXP(xp) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('xp')
       .insert(xp)
       .select()
@@ -28,7 +28,7 @@ export class XPRepository {
   }
 
   async updateXP(userId, updates) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('xp')
       .update(updates)
       .eq('user_id', userId)

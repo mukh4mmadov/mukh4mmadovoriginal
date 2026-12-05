@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export const aiConversationsRepository = {
   async createConversation(conversation) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('ai_conversations')
       .insert(conversation)
       .select()
@@ -12,7 +12,7 @@ export const aiConversationsRepository = {
   },
 
   async saveConversation({ userId, title, messages }) {
-    const { data: existing, error: lookupError } = await supabase
+    const { data: existing, error: lookupError } = await (await loadSupabase())
       .from('ai_conversations')
       .select('id')
       .eq('user_id', userId)
@@ -23,7 +23,7 @@ export const aiConversationsRepository = {
     if (lookupError) throw lookupError;
 
     if (existing) {
-      const { error } = await supabase
+      const { error } = await (await loadSupabase())
         .from('ai_conversations')
         .update({ messages, updated_at: new Date().toISOString() })
         .eq('id', existing.id)
@@ -32,7 +32,7 @@ export const aiConversationsRepository = {
       return existing.id;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('ai_conversations')
       .insert({ user_id: userId, title, messages })
       .select('id')

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { findFullMockVariant, findFullMockVariants, getMockBand, hasUsedFullMockVariant, MOCK_STORAGE_KEY } from "@/lib/reading/mock-test";
 import { isAnswerCorrect, formatAnswer } from "@/lib/reading/answer-review";
-import { supabase } from "@/lib/supabase/client";
+import { hasSupabaseConfig } from "@/lib/supabase/lazy";
 import { readingMockAttemptsRepository } from "@/lib/supabase/repositories/reading-mock-attempts.repository";
 import { useTextHighlight } from "@/hooks/useTextHighlight";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
@@ -110,7 +110,7 @@ export default function FullMockPage() {
 
   useEffect(() => {
     let active = true;
-    if (!accountUserId || !supabase) { setCloudLoaded(true); setCloudOwner(accountUserId || null); return; }
+    if (!accountUserId || !hasSupabaseConfig) { setCloudLoaded(true); setCloudOwner(accountUserId || null); return; }
     readingMockAttemptsRepository.listForUser(accountUserId).then((history) => {
       if (!active) return;
       setCloudResults(Array.isArray(history) ? history : []);
@@ -276,7 +276,7 @@ export default function FullMockPage() {
       const results = [...(previous?.results || []), history].slice(-20);
       localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify({ results, draft: null }));
       setSaved({ results, draft: null });
-      if (accountUserId && supabase) void saveToAccount(accountUserId, [history]);
+      if (accountUserId && hasSupabaseConfig) void saveToAccount(accountUserId, [history]);
     } catch {  }
     if (fullMockRef.current) {
       saveFullMockResult(window.localStorage, "reading", { score, total: questions.length, band: history.band, variantId: selectedVariant?.id });
@@ -290,7 +290,7 @@ export default function FullMockPage() {
   }
 
   async function saveToAccount(userId, localResults) {
-    if (!supabase) { setCloudMessage("Cloud sync is not configured. Your results are still saved in this browser."); return; }
+    if (!hasSupabaseConfig) { setCloudMessage("Cloud sync is not configured. Your results are still saved in this browser."); return; }
     setCloudSaving(true);
     setCloudMessage("");
     try {

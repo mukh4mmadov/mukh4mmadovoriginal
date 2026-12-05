@@ -1,11 +1,11 @@
-import { supabase } from "../client";
+import { hasSupabaseConfig, loadSupabase } from '../lazy';
 
 const TABLE = "review_queue_items";
 
 export class ReviewQueueRepository {
   async listForUser(userId) {
-    if (!supabase || !userId) return [];
-    const { data, error } = await supabase
+    if (!hasSupabaseConfig || !userId) return [];
+    const { data, error } = await (await loadSupabase())
       .from(TABLE)
       .select("item_id, data, reviewed, removed_at")
       .eq("user_id", userId)
@@ -16,17 +16,17 @@ export class ReviewQueueRepository {
   }
 
   async upsertMany(userId, rows) {
-    if (!supabase || !userId || !Array.isArray(rows) || rows.length === 0) return;
+    if (!hasSupabaseConfig || !userId || !Array.isArray(rows) || rows.length === 0) return;
     const now = new Date().toISOString();
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from(TABLE)
       .upsert(rows.map((row) => ({ ...row, user_id: userId, updated_at: now })), { onConflict: "user_id,item_id" });
     if (error) throw error;
   }
 
   async setReviewed(userId, itemId, reviewed) {
-    if (!supabase || !userId) return;
-    const { error } = await supabase
+    if (!hasSupabaseConfig || !userId) return;
+    const { error } = await (await loadSupabase())
       .from(TABLE)
       .update({ reviewed, updated_at: new Date().toISOString() })
       .eq("user_id", userId)
@@ -35,9 +35,9 @@ export class ReviewQueueRepository {
   }
 
   async remove(userId, itemIds = null) {
-    if (!supabase || !userId) return;
+    if (!hasSupabaseConfig || !userId) return;
     const now = new Date().toISOString();
-    let query = supabase.from(TABLE).update({ removed_at: now, reviewed: false, updated_at: now }).eq("user_id", userId).is("removed_at", null);
+    let query = (await loadSupabase()).from(TABLE).update({ removed_at: now, reviewed: false, updated_at: now }).eq("user_id", userId).is("removed_at", null);
     if (itemIds) query = query.in("item_id", itemIds);
     const { error } = await query;
     if (error) throw error;

@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class HighlightsRepository {
   async getHighlights(userId, passageId) {
-    let query = supabase
+    let query = (await loadSupabase())
       .from('highlights')
       .select('*')
       .eq('user_id', userId);
@@ -18,7 +18,7 @@ export class HighlightsRepository {
   }
 
   async getHighlight(id) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('highlights')
       .select('*')
       .eq('id', id)
@@ -33,7 +33,7 @@ export class HighlightsRepository {
   }
 
   async createHighlight(highlight) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('highlights')
       .insert(highlight)
       .select()
@@ -44,7 +44,7 @@ export class HighlightsRepository {
   }
 
   async batchCreateHighlights(highlights) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('highlights')
       .insert(highlights)
       .select();
@@ -54,7 +54,7 @@ export class HighlightsRepository {
   }
 
   async updateHighlight(id, updates) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('highlights')
       .update(updates)
       .eq('id', id)
@@ -66,7 +66,7 @@ export class HighlightsRepository {
   }
 
   async deleteHighlight(id) {
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from('highlights')
       .delete()
       .eq('id', id);
@@ -75,7 +75,7 @@ export class HighlightsRepository {
   }
 
   async deletePassageHighlights(userId, passageId) {
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from('highlights')
       .delete()
       .eq('user_id', userId)

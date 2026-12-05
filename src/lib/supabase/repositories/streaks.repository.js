@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class StreaksRepository {
   async getStreak(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('streaks')
       .select('*')
       .eq('user_id', userId)
@@ -17,7 +17,7 @@ export class StreaksRepository {
   }
 
   async createStreak(streak) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('streaks')
       .insert(streak)
       .select()
@@ -28,7 +28,7 @@ export class StreaksRepository {
   }
 
   async updateStreak(userId, updates) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('streaks')
       .update(updates)
       .eq('user_id', userId)

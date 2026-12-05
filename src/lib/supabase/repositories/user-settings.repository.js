@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class UserSettingsRepository {
   async getSettings(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('user_settings')
       .select('*')
       .eq('user_id', userId)
@@ -17,7 +17,7 @@ export class UserSettingsRepository {
   }
 
   async createSettings(settings) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('user_settings')
       .insert(settings)
       .select()
@@ -28,7 +28,7 @@ export class UserSettingsRepository {
   }
 
   async updateSettings(userId, updates) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('user_settings')
       .update(updates)
       .eq('user_id', userId)

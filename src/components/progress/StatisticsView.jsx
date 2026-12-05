@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { BarChart3, ArrowLeft, BookOpen, CalendarDays, Clock, Share2, Target, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAllProgress } from '@/lib/progressTracker';
-import { supabase } from '@/lib/supabase/client';
+import { hasSupabaseConfig, loadSupabase } from '@/lib/supabase/lazy';
 import { getReviewedQuestionCount } from '@/lib/reading/answer-review';
 import { formatAggregateTime, getMyReadingMetrics } from '@/lib/reading/metrics.mjs';
 import { requestOpenMigrationPrompt } from '@/lib/reading/migration-prompt-events.mjs';
@@ -42,7 +42,7 @@ export default function StatisticsView({ readingTests }) {
     const metricsRequest = Promise.all([
       getAllProgress(userId),
       userId
-        ? getMyReadingMetrics(supabase, '1970-01-01T00:00:00.000Z', new Date().toISOString())
+        ? loadSupabase().then((client) => getMyReadingMetrics(client, '1970-01-01T00:00:00.000Z', new Date().toISOString()))
         : Promise.resolve(null),
     ]);
     const timeoutRequest = new Promise((_, reject) => {
@@ -162,7 +162,7 @@ export default function StatisticsView({ readingTests }) {
     }
     setGoalLoading(true);
     setInitialGoalLoaded(false);
-    if (!supabase) {
+    if (!hasSupabaseConfig) {
       setGoalMessage('Study goals are unavailable because the database is not configured.');
       setInitialGoalLoaded(true);
       setGoalLoading(false);
@@ -170,11 +170,12 @@ export default function StatisticsView({ readingTests }) {
     }
     let active = true;
 
-    supabase
-      .from('study_goals')
-      .select('target_band, exam_date, study_days_per_week')
-      .eq('user_id', userId)
-      .maybeSingle()
+    loadSupabase()
+      .then((client) => client
+        .from('study_goals')
+        .select('target_band, exam_date, study_days_per_week')
+        .eq('user_id', userId)
+        .maybeSingle())
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {
@@ -221,6 +222,7 @@ export default function StatisticsView({ readingTests }) {
         setGoalMessage('Your study plan is saved on this device.');
         return;
       }
+      const supabase = await loadSupabase();
       if (!supabase) {
         setGoalMessage('Study goals are unavailable because the database is not configured.');
         return;

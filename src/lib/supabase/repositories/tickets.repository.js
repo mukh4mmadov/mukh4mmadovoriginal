@@ -1,11 +1,12 @@
-import { supabase } from "../client";
+import { loadSupabase } from "../lazy";
 
 const TICKETS = "support_tickets";
 const MESSAGES = "support_ticket_messages";
 const OWNER_EMBED = "owner:profiles!support_tickets_owner_id_fkey(full_name, username, email)";
 const SENDER_EMBED = "sender:profiles!support_ticket_messages_sender_id_fkey(full_name, username, email)";
 
-function requireClient() {
+async function requireClient() {
+  const supabase = await loadSupabase();
   if (!supabase) throw new Error("Support is unavailable because Supabase is not configured.");
   return supabase;
 }
@@ -29,7 +30,7 @@ export function validateTicketInput(input) {
 
 export const ticketsRepository = {
   async createTicket(input, user, profile, idempotencyKey) {
-    const client = requireClient();
+    const client = await requireClient();
     const ticket = {
       owner_id: user.id,
       contact_name: profile?.full_name || user.email || "Learner",
@@ -52,7 +53,7 @@ export const ticketsRepository = {
   },
 
   async addOpeningMessage(ticketId, userId, body, idempotencyKey) {
-    const client = requireClient();
+    const client = await requireClient();
     const { data, error } = await client.from(MESSAGES).insert({
       ticket_id: ticketId, sender_id: userId, sender_type: "learner", body: body.trim(), idempotency_key: idempotencyKey,
     }).select("*").single();
@@ -64,14 +65,14 @@ export const ticketsRepository = {
   },
 
   async listLearnerTickets(userId) {
-    const { data, error } = await requireClient().from(TICKETS).select(`*, messages:${MESSAGES}(*)`)
+    const { data, error } = await (await requireClient()).from(TICKETS).select(`*, messages:${MESSAGES}(*)`)
       .eq("owner_id", userId).order("updated_at", { ascending: false });
     if (error) throw error;
     return data || [];
   },
 
   async reply(ticketId, body, idempotencyKey) {
-    const { data, error } = await requireClient().rpc("reply_to_support_ticket", {
+    const { data, error } = await (await requireClient()).rpc("reply_to_support_ticket", {
       p_ticket_id: ticketId, p_body: body, p_idempotency_key: idempotencyKey,
     });
     if (error) throw error;
@@ -79,7 +80,7 @@ export const ticketsRepository = {
   },
 
   async listAdminTickets({ status, category }) {
-    let query = requireClient().from(TICKETS).select(`*, ${OWNER_EMBED}, messages:${MESSAGES}(*, ${SENDER_EMBED})`)
+    let query = (await requireClient()).from(TICKETS).select(`*, ${OWNER_EMBED}, messages:${MESSAGES}(*, ${SENDER_EMBED})`)
       .order("updated_at", { ascending: false }).limit(200);
     if (status !== "all") query = query.eq("status", status);
     if (category !== "all") query = query.eq("category", category);
@@ -89,7 +90,7 @@ export const ticketsRepository = {
   },
 
   async addAdminMessage(ticketId, adminId, body, idempotencyKey) {
-    const client = requireClient();
+    const client = await requireClient();
     const { data, error } = await client.from(MESSAGES).insert({
       ticket_id: ticketId, sender_id: adminId, sender_type: "admin", body: body.trim(), idempotency_key: idempotencyKey,
     }).select("*").single();
@@ -101,13 +102,13 @@ export const ticketsRepository = {
   },
 
   async updateTicket(ticketId, values) {
-    const { data, error } = await requireClient().from(TICKETS).update(values).eq("id", ticketId).select("*").single();
+    const { data, error } = await (await requireClient()).from(TICKETS).update(values).eq("id", ticketId).select("*").single();
     if (error) throw error;
     return data;
   },
 
   async listAdmins() {
-    const { data, error } = await requireClient().from("profiles").select("id, full_name, username, email").eq("is_admin", true).order("full_name");
+    const { data, error } = await (await requireClient()).from("profiles").select("id, full_name, username, email").eq("is_admin", true).order("full_name");
     if (error) throw error;
     return data || [];
   },

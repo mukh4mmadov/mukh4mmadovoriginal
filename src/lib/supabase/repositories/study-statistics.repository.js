@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export class StudyStatisticsRepository {
   async getStatistics(userId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('study_statistics')
       .select('*')
       .eq('user_id', userId)
@@ -17,7 +17,7 @@ export class StudyStatisticsRepository {
   }
 
   async createStatistics(stats) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('study_statistics')
       .insert(stats)
       .select()
@@ -28,7 +28,7 @@ export class StudyStatisticsRepository {
   }
 
   async updateStatistics(userId, updates) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('study_statistics')
       .update({ ...updates, last_updated_at: new Date().toISOString() })
       .eq('user_id', userId)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookmarkCheck,
   BookmarkPlus,
@@ -37,7 +37,7 @@ function clampPosition(x, y, width = 300, height = 60) {
   return { x: Math.max(8, Math.min(x, maxX)), y: Math.max(8, Math.min(y, maxY)) };
 }
 
-export default function HighlightablePassage({
+function HighlightablePassage({
   paragraphs,
   fontSize = "medium",
   highlightState,
@@ -334,14 +334,42 @@ export default function HighlightablePassage({
                 onContextMenu={(event) => {
                   if (openMenuForSelection(paragraphKey, p.text, event.currentTarget)) event.preventDefault();
                 }}
+                onClick={(event) => {
+                  const token = event.target.closest?.("[data-token-key]");
+                  const noteId = token && noted.get(token.dataset.tokenKey);
+                  if (!noteId || window.getSelection()?.toString()) return;
+                  const rect = token.getBoundingClientRect();
+                  setMenu(null);
+                  setOpenNote({ id: noteId, ...clampPosition(rect.left, rect.bottom + 8, 300, 120) });
+                }}
+                onDoubleClick={(event) => {
+                  const token = event.target.closest?.("[data-token-key]");
+                  if (!token) return;
+                  rememberPick(token.textContent, p.text);
+                  handleDoubleClick(token.dataset.tokenKey, paragraphKey, token.textContent.trim());
+                }}
+                onKeyDown={(event) => {
+                  const token = event.target.closest?.("[data-token-key]");
+                  if (!token) return;
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleToken(token.dataset.tokenKey, paragraphKey, token.textContent.trim());
+                    return;
+                  }
+                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    const tokensInParagraph = Array.from(event.currentTarget.querySelectorAll("[data-token-key]"));
+                    const currentIndex = tokensInParagraph.indexOf(token);
+                    const nextIndex = Math.max(0, Math.min(tokensInParagraph.length - 1, currentIndex + (event.key === "ArrowRight" ? 1 : -1)));
+                    tokensInParagraph[nextIndex]?.focus();
+                  }
+                }}
               >
                 <span className="mr-3 inline-block font-semibold uppercase tracking-[0.2em] text-ink-brand">
                   {p.label}
                 </span>
                 {tokens.map((tok, i) => {
-                  if (/^\s+$/.test(tok)) {
-                    return <span key={`${paragraphKey}-${i}`}>{tok}</span>;
-                  }
+                  if (/^\s+$/.test(tok)) return tok;
 
                   const tokenKey = `${paragraphKey}-${i}`;
                   const highlightColor = paragraphHighlights[tokenKey];
@@ -355,39 +383,6 @@ export default function HighlightablePassage({
                       aria-pressed={Boolean(highlightColor)}
                       aria-label={`Passage word ${tok.trim()}${noteId ? ", has a note" : ""}; press Enter or Space to toggle highlight`}
                       tabIndex={i === firstWordIndex ? 0 : -1}
-                      onClick={(event) => {
-                        if (!noteId || window.getSelection()?.toString()) return;
-                        const rect = event.currentTarget.getBoundingClientRect();
-                        setMenu(null);
-                        setOpenNote({ id: noteId, ...clampPosition(rect.left, rect.bottom + 8, 300, 120) });
-                      }}
-                      onDoubleClick={() => {
-                        rememberPick(tok, p.text);
-                        handleDoubleClick(tokenKey, paragraphKey, tok.trim());
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          toggleToken(tokenKey, paragraphKey, tok.trim());
-                          return;
-                        }
-
-                        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                          e.preventDefault();
-                          const tokensInParagraph = Array.from(
-                            e.currentTarget.parentElement.querySelectorAll("[data-token-key]"),
-                          );
-                          const currentIndex = tokensInParagraph.indexOf(e.currentTarget);
-                          const nextIndex = Math.max(
-                            0,
-                            Math.min(
-                              tokensInParagraph.length - 1,
-                              currentIndex + (e.key === "ArrowRight" ? 1 : -1),
-                            ),
-                          );
-                          tokensInParagraph[nextIndex]?.focus();
-                        }
-                      }}
                       style={
                         highlightColor
                           ? {
@@ -493,3 +488,5 @@ export default function HighlightablePassage({
     </div>
   );
 }
+
+export default memo(HighlightablePassage);

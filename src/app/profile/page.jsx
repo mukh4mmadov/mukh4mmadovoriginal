@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Save, ArrowLeft, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { authService } from '@/lib/supabase/auth';
+import { loadAuthService } from '@/lib/supabase/lazy';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -49,7 +49,7 @@ export default function ProfilePage() {
 
     try {
       if (user) {
-        const savedProfile = await authService.updateProfile(user.id, {
+        const savedProfile = await (await loadAuthService()).updateProfile(user.id, {
           ...formData,
           full_name: formData.full_name.trim(),
           username: formData.username.trim(),

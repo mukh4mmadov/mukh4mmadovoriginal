@@ -23,7 +23,7 @@ import DailyMissionsCard from "@/components/shared/DailyMissionsCard";
 import ExamPlanCard from "@/components/progress/ExamPlanCard";
 import { getAllProgress } from "@/lib/progressTracker";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from '@/lib/supabase/client';
+import { loadSupabase } from '@/lib/supabase/lazy';
 import { formatAggregateTime, getHomeMetricsSource, getMyReadingMetrics, getTashkentTodayRange } from '@/lib/reading/metrics.mjs';
 import { requestOpenMigrationPrompt } from '@/lib/reading/migration-prompt-events.mjs';
 import { requestHelpDialog } from '@/lib/help-dialog';
@@ -65,12 +65,12 @@ export default function HomeDashboard({ readingTests }) {
       const range = getTashkentTodayRange();
       const [progress, todayMetrics] = await Promise.all([
         getAllProgress(userId),
-        userId ? getMyReadingMetrics(supabase, range.from, range.to) : Promise.resolve(null),
+        userId ? getMyReadingMetrics(await loadSupabase(), range.from, range.to) : Promise.resolve(null),
       ]);
       if (!isActive) return;
       const localAttemptHistoryExists = (progress || []).some((item) => (item.attemptHistory || []).length > 0);
       const allTimeMetrics = todayMetrics?.attempts === 0 && localAttemptHistoryExists
-        ? await getMyReadingMetrics(supabase, '1970-01-01T00:00:00.000Z', new Date(Date.now() + 86400000).toISOString())
+        ? await getMyReadingMetrics(await loadSupabase(), '1970-01-01T00:00:00.000Z', new Date(Date.now() + 86400000).toISOString())
         : null;
       if (!isActive) return;
 

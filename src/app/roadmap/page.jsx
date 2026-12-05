@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle, Clock, Circle, Calendar, TrendingUp } from "lucide-react";
-import { supabase } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/lazy";
 import { sortRoadmapItems } from "@/lib/roadmap";
 import DataLoadingStatus from "@/components/shared/DataLoadingStatus";
 
@@ -18,6 +18,7 @@ export default function RoadmapPage() {
   async function loadRoadmap() {
     setIsLoading(true);
     setLoadError(false);
+    const supabase = await loadSupabase();
     if (!supabase) {
       setItems([]);
       setIsLoading(false);

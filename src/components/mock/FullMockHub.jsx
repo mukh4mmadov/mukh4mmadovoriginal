@@ -13,7 +13,7 @@ import { getAccountUserId } from "@/lib/auth/account";
 import { findFullMockVariants, hasUsedFullMockVariant, MOCK_STORAGE_KEY } from "@/lib/reading/mock-test";
 import { readListeningHistory } from "@/lib/listening/listening-results.mjs";
 import { pickWritingTestPair } from "@/lib/writing/writing-feedback.mjs";
-import { supabase } from "@/lib/supabase/client";
+import { hasSupabaseConfig, loadSupabase } from "@/lib/supabase/lazy";
 import {
   createFullMock, FULL_MOCK_KEY, FULL_MOCK_PARTS, fullMockOverall, readFullMock, recordPartResult, writeFullMock,
 } from "@/lib/mock/full-mock.mjs";
@@ -100,7 +100,7 @@ export default function FullMockHub() {
   useEffect(() => { refresh(); }, [refresh]);
 
   useEffect(() => {
-    if (!accountUserId || !supabase || !state?.history.length) return;
+    if (!accountUserId || !hasSupabaseConfig || !state?.history.length) return;
     const band = (value) => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
     const rows = state.history.map((session) => ({
       id: session.id,
@@ -113,9 +113,12 @@ export default function FullMockHub() {
       started_at: session.startedAt,
       completed_at: session.completedAt || session.startedAt,
     }));
-    supabase.from("full_mock_results").upsert(rows, { onConflict: "user_id,id" }).then(({ error }) => {
-      if (error) console.warn("Full mock results could not be synced:", error.message);
-    });
+    loadSupabase()
+      .then((supabase) => supabase?.from("full_mock_results").upsert(rows, { onConflict: "user_id,id" }))
+      .then((result) => {
+        if (result?.error) console.warn("Full mock results could not be synced:", result.error.message);
+      })
+      .catch((error) => console.warn("Full mock results could not be synced:", error?.message));
   }, [accountUserId, state]);
 
   if (!state) return null;

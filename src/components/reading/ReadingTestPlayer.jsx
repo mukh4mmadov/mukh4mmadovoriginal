@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useCallback, useMemo, useState, useRef, useEffect } from "react";
 import PracticeExamScreen from "@/components/reading/PracticeExamScreen";
 import { toggleFlag } from "@/lib/exam/exam-settings.mjs";
 import { useVocabulary } from "@/hooks/useVocabulary";
@@ -357,6 +357,12 @@ export default function ReadingTestPlayer({ passage }) {
   );
   const { items: vocabulary, saveWord } = useVocabulary({ sync: false });
   const savedTermIds = useMemo(() => new Set(vocabulary.map((item) => item.id)), [vocabulary]);
+  const handleSaveWord = useCallback(({ term, paragraphText }) => saveWord({
+    term,
+    sentence: sentenceContaining(paragraphText, term),
+    passageSlug: passage.slug,
+    passageTitle: passage.title,
+  }), [saveWord, passage.slug, passage.title]);
 
   const setAnswer = (id, value) => {
     if (submitted) return;
@@ -471,9 +477,10 @@ export default function ReadingTestPlayer({ passage }) {
       }, user?.id).catch((error) => console.error("Failed to sync reading progress:", error));
       localStorage.removeItem(`ielts-reading-${passage.slug}`);
       if (user?.id) {
-        const { supabase } = await import('@/lib/supabase/client');
+        const { loadSupabase } = await import('@/lib/supabase/lazy');
         const { flushReadingAttemptOutbox } = await import('@/lib/reading/reading-attempt-outbox.mjs');
-        void flushReadingAttemptOutbox(window.localStorage, user.id, supabase);
+        const supabase = await loadSupabase();
+        if (supabase) void flushReadingAttemptOutbox(window.localStorage, user.id, supabase);
       }
     } catch (error) {
       console.error("Failed to save local reading attempt:", error);
@@ -560,12 +567,7 @@ export default function ReadingTestPlayer({ passage }) {
       onResetTimer={handleTimerReset}
       highlightState={highlightState}
       savedTermIds={savedTermIds}
-      onSaveWord={({ term, paragraphText }) => saveWord({
-        term,
-        sentence: sentenceContaining(paragraphText, term),
-        passageSlug: passage.slug,
-        passageTitle: passage.title,
-      })}
+      onSaveWord={handleSaveWord}
       flags={flags}
       onToggleFlag={(number) => setFlags((current) => toggleFlag(current, number))}
       onSubmit={performSubmit}

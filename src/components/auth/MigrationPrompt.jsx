@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { migrationService } from '@/lib/supabase/services/migration.service';
-import { supabase } from '@/lib/supabase/client';
+import { loadMigrationService, loadSupabase } from '@/lib/supabase/lazy';
 import { flushReadingAttemptOutbox } from '@/lib/reading/reading-attempt-outbox.mjs';
 import { collectLegacyAttempts, LEGACY_ATTEMPT_CONSENT_PREFIX, queueLegacyAttempts, rememberLegacyAttemptChoice } from '@/lib/reading/legacy-attempt-import.mjs';
 import { OPEN_MIGRATION_PROMPT_EVENT } from '@/lib/reading/migration-prompt-events.mjs';
@@ -25,7 +24,8 @@ export default function MigrationPrompt() {
     setLegacyAttempts(collectLegacyAttempts(window.localStorage));
   }, [user?.id]);
 
-  const handleShowPrompt = useCallback(() => {
+  const handleShowPrompt = useCallback(async () => {
+    const migrationService = await loadMigrationService();
     const data = migrationService.extractLocalStorageData();
     setMigrationSummary(migrationService.getMigrationSummary(data));
     setIsDismissed(false);
@@ -45,7 +45,6 @@ export default function MigrationPrompt() {
   const handleMigrate = async () => {
     setIsMigrating(true);
     try {
-      const data = migrationService.extractLocalStorageData();
       const result = await migrateLocalStorage();
       if (result?.success) {
         setIsOpen(false);
@@ -78,6 +77,8 @@ export default function MigrationPrompt() {
       const queued = queueLegacyAttempts(window.localStorage, user.id, current.importable);
       if (queued !== current.importable.length) throw new Error('Could not save every attempt to the local retry queue');
       rememberLegacyAttemptChoice(window.localStorage, user.id, 'yes');
+      const supabase = await loadSupabase();
+      if (!supabase) throw new Error('Supabase is not configured');
       const result = await flushReadingAttemptOutbox(window.localStorage, user.id, supabase);
       setAttemptImportMessage(`${result.confirmed} of ${queued} older attempts are saved to your account.${current.notImportable ? ` ${current.notImportable} older records could not be imported because per-question details are missing or invalid.` : ''}${result.pending ? ' The rest remain queued and will retry when connected.' : ''}`);
     } catch {

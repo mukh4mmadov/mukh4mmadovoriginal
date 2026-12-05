@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase/client";
+import { hasSupabaseConfig, loadSupabase } from "@/lib/supabase/lazy";
 
 export const LOCAL_STUDY_GOAL_KEY = "ielts-reading-study-goal-v1";
 const DEFAULT_GOAL = { target_band: "6.5", exam_date: "", study_days_per_week: 4 };
@@ -25,9 +25,10 @@ export function useStudyGoal(userId) {
   const [goal, setGoal] = useState(null);
 
   useEffect(() => {
-    if (!userId || !supabase) { setGoal(readLocalGoal()); return undefined; }
+    if (!userId || !hasSupabaseConfig) { setGoal(readLocalGoal()); return undefined; }
     let active = true;
-    supabase.from("study_goals").select("target_band, exam_date, study_days_per_week").eq("user_id", userId).maybeSingle()
+    loadSupabase()
+      .then((supabase) => supabase.from("study_goals").select("target_band, exam_date, study_days_per_week").eq("user_id", userId).maybeSingle())
       .then(({ data }) => {
         if (!active) return;
         setGoal(data ? {
@@ -42,9 +43,10 @@ export function useStudyGoal(userId) {
 
   const saveGoal = useCallback(async (next) => {
     const merged = { ...(goal || DEFAULT_GOAL), ...next };
-    if (!userId || !supabase) {
+    if (!userId || !hasSupabaseConfig) {
       window.localStorage.setItem(LOCAL_STUDY_GOAL_KEY, JSON.stringify({ ...merged, target_band: Number(merged.target_band) }));
     } else {
+      const supabase = await loadSupabase();
       const { error } = await supabase.from("study_goals").upsert({
         user_id: userId,
         target_band: Number(merged.target_band),

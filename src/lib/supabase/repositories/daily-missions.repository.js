@@ -1,8 +1,8 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 export const dailyMissionsRepository = {
   async createDailyMissions(missions) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('daily_missions')
       .upsert(missions, { onConflict: 'user_id,date' })
       .select()

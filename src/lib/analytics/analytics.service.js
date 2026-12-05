@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
+import { hasSupabaseConfig, loadSupabase } from "@/lib/supabase/lazy";
 
 export class AnalyticsService {
   constructor() {}
@@ -13,7 +13,7 @@ export class AnalyticsService {
   async track(event, userId) {
     if (
       process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true" ||
-      !supabase
+      !hasSupabaseConfig
     ) {
       return;
     }
@@ -54,6 +54,8 @@ export class AnalyticsService {
         page_url: pageUrl,
       };
 
+      const supabase = await loadSupabase();
+      if (!supabase) return;
       const { error } = await supabase
         .from("analytics_events")
         .insert(eventData);

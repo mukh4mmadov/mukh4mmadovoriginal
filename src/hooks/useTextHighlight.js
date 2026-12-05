@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { HIGHLIGHT_COLORS } from "@/lib/highlightConstants";
+
+const EMPTY_HIGHLIGHTS = Object.freeze({});
 
 export function useTextHighlight(
   storageKey,
@@ -8,7 +10,11 @@ export function useTextHighlight(
 ) {
   const [highlights, setHighlights] = useState({});
   const [loadedStorageKey, setLoadedStorageKey] = useState(null);
-  const currentHighlights = loadedStorageKey === storageKey ? highlights : {};
+  const currentHighlights = loadedStorageKey === storageKey ? highlights : EMPTY_HIGHLIGHTS;
+  const callbacks = useRef({ onHighlight, onHighlightRemove });
+  useEffect(() => {
+    callbacks.current = { onHighlight, onHighlightRemove };
+  });
 
   useEffect(() => {
     let restoredHighlights = {};
@@ -74,15 +80,15 @@ export function useTextHighlight(
         if (eraseMode) {
           if (current[tokenKey]) {
             delete current[tokenKey];
-            onHighlightRemove?.(tokenText);
+            callbacks.current.onHighlightRemove?.(tokenText);
           }
         } else {
           if (current[tokenKey]) {
             delete current[tokenKey];
-            onHighlightRemove?.(tokenText);
+            callbacks.current.onHighlightRemove?.(tokenText);
           } else {
             current[tokenKey] = selectedColor;
-            onHighlight?.(tokenText);
+            callbacks.current.onHighlight?.(tokenText);
           }
         }
 
@@ -90,7 +96,7 @@ export function useTextHighlight(
         return next;
       });
     },
-    [eraseMode, selectedColor, onHighlight, onHighlightRemove],
+    [eraseMode, selectedColor],
   );
 
   const handleDoubleClick = useCallback(
@@ -118,10 +124,10 @@ export function useTextHighlight(
           if (erase) {
             if (current[key]) {
               delete current[key];
-              onHighlightRemove?.(tokenText);
+              callbacks.current.onHighlightRemove?.(tokenText);
             }
           } else if (current[key] !== color) {
-            if (!current[key]) onHighlight?.(tokenText);
+            if (!current[key]) callbacks.current.onHighlight?.(tokenText);
             current[key] = color;
           }
         });
@@ -130,7 +136,7 @@ export function useTextHighlight(
         return next;
       });
     },
-    [eraseMode, onHighlight, onHighlightRemove, selectedColor],
+    [eraseMode, selectedColor],
   );
 
   const applyToTokens = useCallback(
@@ -145,10 +151,10 @@ export function useTextHighlight(
           if (erase) {
             if (current[key]) {
               delete current[key];
-              onHighlightRemove?.(texts[idx] || "");
+              callbacks.current.onHighlightRemove?.(texts[idx] || "");
             }
           } else if (current[key] !== color) {
-            if (!current[key]) onHighlight?.(texts[idx] || "");
+            if (!current[key]) callbacks.current.onHighlight?.(texts[idx] || "");
             current[key] = color;
           }
         });
@@ -156,10 +162,10 @@ export function useTextHighlight(
         return next;
       });
     },
-    [onHighlight, onHighlightRemove, selectedColor],
+    [selectedColor],
   );
 
-  return {
+  return useMemo(() => ({
     applyToTokens,
     highlights: currentHighlights,
     eraseMode,
@@ -171,7 +177,7 @@ export function useTextHighlight(
     toggleToken,
     selectedColor,
     setSelectedColor,
-  };
+  }), [applyToTokens, currentHighlights, eraseMode, toggleEraseMode, clearAll, totalHighlights, handleSelection, handleDoubleClick, toggleToken, selectedColor]);
 }
 
 export function selectedTokenKeys(containerElement) {

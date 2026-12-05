@@ -1,9 +1,9 @@
-import { supabase } from "../client";
+import { hasSupabaseConfig, loadSupabase } from '../lazy';
 
 export const writingSubmissionsRepository = {
   async listForUser(userId, limit = 30) {
-    if (!supabase || !userId) return [];
-    const { data, error } = await supabase
+    if (!hasSupabaseConfig || !userId) return [];
+    const { data, error } = await (await loadSupabase())
       .from("writing_submissions")
       .select("id, task_slug, task_number, essay, word_count, time_spent_seconds, overall_band, feedback, created_at")
       .eq("user_id", userId)

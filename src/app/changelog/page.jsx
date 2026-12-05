@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Calendar, Tag, AlertCircle } from "lucide-react";
-import { supabase } from "@/lib/supabase/client";
+import { loadSupabase } from "@/lib/supabase/lazy";
 import { normalizeChangelogEntry } from "@/lib/changelog";
 import DataLoadingStatus from "@/components/shared/DataLoadingStatus";
 
@@ -18,6 +18,7 @@ export default function ChangelogPage() {
 
   async function loadChangelog() {
     setIsLoading(true);
+    const supabase = await loadSupabase();
     if (!supabase) {
       setEntries(getDemoChangelog());
       setUsingDemoData(true);

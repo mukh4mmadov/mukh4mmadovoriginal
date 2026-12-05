@@ -1,10 +1,10 @@
-import { supabase } from '../client';
+import { loadSupabase } from '../lazy';
 
 const pendingAllProgress = new Map();
 
 export class ReadingProgressRepository {
   async getProgress(userId, passageId) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_progress')
       .select('*')
       .eq('user_id', userId)
@@ -23,7 +23,7 @@ export class ReadingProgressRepository {
     if (pendingAllProgress.has(userId)) return pendingAllProgress.get(userId);
 
     const request = (async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (await loadSupabase())
         .from('reading_progress')
         .select('*')
         .eq('user_id', userId);
@@ -50,7 +50,7 @@ export class ReadingProgressRepository {
     passageId,
     progress
   ) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_progress')
       .upsert({
         user_id: userId,
@@ -68,7 +68,7 @@ export class ReadingProgressRepository {
     id,
     updates
   ) {
-    const { data, error } = await supabase
+    const { data, error } = await (await loadSupabase())
       .from('reading_progress')
       .update(updates)
       .eq('id', id)
@@ -80,7 +80,7 @@ export class ReadingProgressRepository {
   }
 
   async deleteProgress(id) {
-    const { error } = await supabase
+    const { error } = await (await loadSupabase())
       .from('reading_progress')
       .delete()
       .eq('id', id);

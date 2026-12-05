@@ -1,8 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { authService } from '@/lib/supabase/auth';
-import { migrationService } from '@/lib/supabase/services/migration.service';
+import { loadAuthService, loadMigrationService } from '@/lib/supabase/lazy';
 import { analyticsService } from '@/lib/analytics/analytics.service';
 
 const AuthContext = createContext(undefined);
@@ -16,9 +15,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    setHasLocalStorageData(migrationService.hasLocalStorageData());
+    let subscription = null;
+    void loadMigrationService().then((migrationService) => {
+      if (active) setHasLocalStorageData(migrationService.hasLocalStorageData());
+    }).catch(() => {});
 
-    const loadProfile = async (userId, sequence) => {
+    const loadProfile = async (authService, userId, sequence) => {
       try {
         const userProfile = await authService.getUserProfile(userId);
         if (active && profileLoadSequence.current === sequence) {
@@ -33,7 +35,7 @@ export function AuthProvider({ children }) {
       }
     };
 
-    const initAuth = async () => {
+    const initAuth = async (authService) => {
       const initialSequence = profileLoadSequence.current;
       try {
         const currentUser = await authService.getCurrentUser();
@@ -43,7 +45,7 @@ export function AuthProvider({ children }) {
         if (currentUser) {
           setProfile(null);
           const sequence = ++profileLoadSequence.current;
-          await loadProfile(currentUser.id, sequence);
+          await loadProfile(authService, currentUser.id, sequence);
         } else {
           setProfile(null);
         }
@@ -58,9 +60,7 @@ export function AuthProvider({ children }) {
       }
     };
 
-    initAuth();
-
-    const { data: { subscription } } = authService.onAuthStateChange((event, session) => {
+    const handleAuthChange = (authService) => (event, session) => {
       const nextUser = session?.user || null;
 
       if (event === 'INITIAL_SESSION') {
@@ -86,23 +86,34 @@ export function AuthProvider({ children }) {
       setIsLoading(false);
 
       if (nextUser) {
-        window.setTimeout(() => loadProfile(nextUser.id, sequence), 0);
+        window.setTimeout(() => loadProfile(authService, nextUser.id, sequence), 0);
       }
+    };
+
+    loadAuthService().then((authService) => {
+      if (!active) return;
+      void initAuth(authService);
+      subscription = authService.onAuthStateChange(handleAuthChange(authService)).data.subscription;
+    }).catch((error) => {
+      console.error('Auth initialization error:', error);
+      if (active) setIsLoading(false);
     });
 
     return () => {
       active = false;
       profileLoadSequence.current += 1;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
   const signInWithGoogle = async (options) => {
+    const authService = await loadAuthService();
     await authService.signInWithGoogle(options);
   };
 
   const signOut = async () => {
     const userId = user?.id;
+    const authService = await loadAuthService();
     await authService.signOut();
     setUser(null);
     setProfile(null);
@@ -118,6 +129,7 @@ export function AuthProvider({ children }) {
   const migrateLocalStorage = async () => {
     if (!user) return;
 
+    const migrationService = await loadMigrationService();
     const data = migrationService.extractLocalStorageData();
     const result = await migrationService.migrateToSupabase(user.id, data);
 
