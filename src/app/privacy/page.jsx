@@ -19,7 +19,8 @@ const sections = [
     body: [
       "When you create an account, we may process account information such as your email address and the name in your profile.",
       "Reading exercises may save your selected answers, results, time spent, progress, and text highlights. Support requests and replies may be stored in your support history, including the subject, message, steps to reproduce an issue, page URL, and our responses.",
-      "If you submit a donation screenshot, the image and messages in its separate donation review chat are stored in Supabase. The submitting account and site administrators can view them. After the review is marked confirmed or not confirmed, the screenshot is scheduled for automatic deletion after 3 months. Please hide unrelated personal or card details before uploading.",
+      "The website is free and no longer accepts donations or payments. Donation screenshots and donation review messages submitted earlier remain stored in Supabase, visible to the submitting account and site administrators, and the screenshots stay scheduled for automatic deletion 3 months after their review was marked confirmed or not confirmed.",
+      "When you submit a writing task for AI feedback, your essay, word count, time spent, estimated band, and the feedback are saved to your account.",
       "AI conversations are stored in your browser's local storage. If you are signed in, conversations that received a response are also saved to your account in Supabase. Before your first AI request in each browser, the site asks you to acknowledge what is sent and how it is stored; you can reset that choice in Settings.",
       "The website may store your display preferences, temporary reading drafts, and choices such as analytics consent in your browser's local storage.",
     ],
@@ -32,8 +33,10 @@ const sections = [
     ],
   },
   {
-    title: "AI Coach",
+    title: "AI Coach and Writing Feedback",
     body: [
+      "AI features are available only to signed-in accounts and have daily limits. To apply these limits, the number of AI requests you make each day is stored with your account.",
+      "When you request writing feedback, the task prompt and your essay are sent to the AI provider to generate an estimated band and comments.",
       "When you use the AI chat, your message, previous messages in the conversation, relevant passage and question context, and answer context from an active test may be sent to Google Gemini to generate a response. Successful conversations are saved in your browser and, if you are signed in, to your account. This policy will be updated if the service changes.",
       "AI responses may be inaccurate or incomplete. Do not enter personal or confidential information in the chat.",
     ],

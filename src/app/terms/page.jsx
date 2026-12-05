@@ -36,9 +36,9 @@ const sections = [
     ],
   },
   {
-    title: "Free Service and Potential Paid Features",
+    title: "Free Service",
     body: [
-      "The service is currently free. Paid features may be added in the future. If they are introduced, pricing and payment terms will be shown before purchase.",
+      "The service is free. It does not accept payments or donations. AI features are available to signed-in accounts with daily usage limits, and their results are practice estimates, not official IELTS scores.",
     ],
   },
   {
