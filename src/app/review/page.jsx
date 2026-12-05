@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, ClipboardList, MapPin, RotateCcw, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { QUESTION_TYPE_LABELS } from "@/lib/reading/question-types.mjs";
 import {
   clearReviewQueue,
   getReviewQueue,
@@ -26,13 +27,6 @@ function findEvidence(item) {
   return location ? { passage, question, location, number: item.questionNumber, correctAnswer: item.correctAnswer } : null;
 }
 
-const QUESTION_TYPE_LABELS = {
-  "true-false-not-given": "True / False / Not Given",
-  "yes-no-not-given": "Yes / No / Not Given",
-  "matching-headings": "Matching Headings",
-  "multiple-choice": "Multiple Choice",
-  "sentence-completion": "Sentence Completion",
-};
 
 export default function ReviewPage() {
   const { user, profile, isLoading } = useAuth();

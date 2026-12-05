@@ -8,6 +8,9 @@ const projectDirectory = resolve(scriptDirectory, "..");
 const dataDirectory = resolve(projectDirectory, "src/data");
 const questionRendererPath = resolve(projectDirectory, "src/components/exam/ReadingQuestionList.jsx");
 const entryDataPath = resolve(dataDirectory, "readingTests_new.js");
+const questionTypesModulePath = resolve(projectDirectory, "src/lib/reading/question-types.mjs");
+const COMPLETION_TYPES = ["sentence-completion", "summary-completion", "note-completion", "table-completion", "flow-chart-completion"];
+const OPTION_BANK_TYPES = ["matching-features", "matching-sentence-endings"];
 const relativeImportPattern = /from\s+(["'])(\.{1,2}\/[^"']+)\1/g;
 
 function materializeDataModule(sourcePath, temporaryDirectory, materializedModules) {
@@ -69,9 +72,14 @@ async function loadAssembledReadingTests() {
   }
 }
 
-function getRenderedQuestionTypes() {
+async function getRenderedQuestionTypes() {
   const rendererSource = readFileSync(questionRendererPath, "utf8");
+  const sharedTypes = await import(pathToFileURL(questionTypesModulePath).href);
+  if (!rendererSource.includes("question-types.mjs")) {
+    throw new Error("ReadingQuestionList.jsx must import the shared question type helpers.");
+  }
   const types = new Set([
+    ...sharedTypes.RENDERED_QUESTION_TYPES,
     ...[...rendererSource.matchAll(/\b(?:q|question)\.type\s*===\s*["']([^"']+)["']/g)].map((match) => match[1]),
     ...[...rendererSource.matchAll(/^\s*["']([a-z]+(?:-[a-z]+)+)["']\s*:\s*\[/gm)].map((match) => match[1]),
   ]);
@@ -112,9 +120,9 @@ function validateReadingTests(readingTests, renderedTypes) {
             errors.push(`${location}: unsupported question type "${type || "(missing type)"}"; ReadingQuestionList has no render branch for it.`);
           }
 
-          if (type === "sentence-completion") {
+          if (COMPLETION_TYPES.includes(type)) {
             if (!hasText(question.before) && !hasText(question.after)) {
-              errors.push(`${location}: empty prompt; sentence-completion requires text in "before" or "after".`);
+              errors.push(`${location}: empty prompt; ${type} requires text in "before" or "after".`);
             }
             const letterAnswers = [question.answer].flat().filter((answer) => /^[A-Z]$/.test(String(answer)));
             if (letterAnswers.length > 0) {
@@ -123,6 +131,23 @@ function validateReadingTests(readingTests, renderedTypes) {
               if (missing.length > 0) {
                 errors.push(`${location}: answer ${missing.join(", ")} refers to a word list, but the group's "wordBank" has no such entry.`);
               }
+            }
+          } else if (type === "short-answer") {
+            if (!hasText(question.prompt)) errors.push(`${location}: empty prompt.`);
+          } else if (OPTION_BANK_TYPES.includes(type)) {
+            if (!hasText(question.prompt)) errors.push(`${location}: empty prompt.`);
+            const optionIds = new Set((group.optionBank || []).filter((option) => hasText(option.id) && hasText(option.text)).map((option) => option.id));
+            if (optionIds.size === 0) {
+              errors.push(`${location}: ${type} requires an "optionBank" on the group.`);
+            } else if (![question.answer].flat().every((answer) => optionIds.has(answer))) {
+              errors.push(`${location}: answer is not one of the group's optionBank ids.`);
+            }
+          } else if (type === "matching-information") {
+            if (!hasText(question.prompt)) errors.push(`${location}: empty prompt.`);
+            if (paragraphLabels.length === 0) {
+              errors.push(`${location}: matching-information requires labeled passage paragraphs.`);
+            } else if (!paragraphLabels.includes(question.answer)) {
+              errors.push(`${location}: answer is not a labeled paragraph of the passage.`);
             }
           } else if (type === "matching-headings" && passage.headingBank?.length > 0) {
             if (!hasText(question.paragraphLabel)) {
@@ -179,7 +204,7 @@ if (!Array.isArray(readingTests)) {
   throw new Error("readingTests_new.js did not assemble an exported readingTests array.");
 }
 
-const renderedTypes = getRenderedQuestionTypes();
+const renderedTypes = await getRenderedQuestionTypes();
 const { errors, questionCount } = validateReadingTests(readingTests, renderedTypes);
 console.log(`Renderer question types: ${[...renderedTypes].join(", ")}`);
 

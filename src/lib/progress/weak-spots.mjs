@@ -1,4 +1,5 @@
 import { getDrillType } from "../reading/question-drills.mjs";
+import { QUESTION_TYPE_LABELS } from "../reading/question-types.mjs";
 
 export const MIN_TYPE_SAMPLE = 3;
 
@@ -39,7 +40,7 @@ export function readingTypeStats({ progress = [], mockResults = [] } = {}) {
       const accuracy = entry.correct / entry.total;
       return {
         ...entry,
-        label: drill?.label || titleCase(entry.type),
+        label: drill?.label || QUESTION_TYPE_LABELS[entry.type] || titleCase(entry.type),
         accuracy,
         enough: entry.total >= MIN_TYPE_SAMPLE,
         level: typeLevel(accuracy),

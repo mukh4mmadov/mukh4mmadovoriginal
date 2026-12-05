@@ -1,5 +1,6 @@
 import { Bot, CheckCircle2, Lightbulb, MapPin, XCircle } from "lucide-react";
 import { formatAnswer, isAnswerCorrect } from "@/lib/reading/answer-review";
+import { isCompletion, usesOptionBank, usesParagraphLetters } from "@/lib/reading/question-types.mjs";
 
 const chipClass = "inline-block rounded-lg border border-fg/20 bg-fg/10 px-3 py-1.5 text-xs font-semibold text-fg-muted";
 const actionClass = "flex items-center gap-2 rounded-lg border px-4 py-2 text-xs font-semibold transition-all duration-300";
@@ -12,15 +13,18 @@ function optionClass(option, given, correct, answer) {
 }
 
 function GivenAnswer({ question, given, correct, passage }) {
-  if (question.type === "sentence-completion") {
+  if (question.type === "short-answer") {
+    return <p className="text-sm font-semibold text-fg">{given ? formatAnswer(question, given, passage) : "[No answer]"}</p>;
+  }
+  if (isCompletion(question.type)) {
     return (
       <p className="text-sm text-fg">
         {question.before} <span className="font-semibold text-fg">{given ? formatAnswer(question, given, passage) : "[No answer]"}</span> {question.after}
       </p>
     );
   }
-  if (["true-false-not-given", "yes-no-not-given", "matching-headings"].includes(question.type)) {
-    return given ? <span className={chipClass}>{given}</span> : null;
+  if (["true-false-not-given", "yes-no-not-given", "matching-headings"].includes(question.type) || usesOptionBank(question.type) || usesParagraphLetters(question.type)) {
+    return given ? <span className={chipClass}>{usesOptionBank(question.type) ? formatAnswer(question, given, passage) : given}</span> : null;
   }
   if (question.type === "multiple-choice" && question.options) {
     return (

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { renumberInstructions } from "@/lib/reading/question-numbering.mjs";
 import { HeadingChips } from "@/components/exam/HeadingDragDrop";
+import { isCompletion, usesOptionBank, usesParagraphLetters } from "@/lib/reading/question-types.mjs";
 
 const CHOICES = {
   "true-false-not-given": ["TRUE", "FALSE", "NOT GIVEN"],
@@ -10,7 +11,25 @@ const CHOICES = {
 };
 const plain = (text) => text;
 
-function QuestionInput({ question, passage, number, value, onChange }) {
+function QuestionInput({ question, passage, group, number, value, onChange }) {
+  if (usesOptionBank(question.type)) {
+    return (
+      <select aria-label={`Choose an option for question ${number}`} value={value} onChange={(event) => onChange(event.target.value)} className="exam-input exam-select mt-1">
+        <option value="">Choose an option</option>
+        {(group.optionBank || []).map((option) => <option key={option.id} value={option.id}>{option.id}. {option.text}</option>)}
+      </select>
+    );
+  }
+  if (usesParagraphLetters(question.type)) {
+    const letters = [...new Set(passage.paragraphs.map((paragraph) => paragraph.label).filter(Boolean))];
+    return (
+      <div className="exam-options-inline" role="group" aria-label={`Choose a paragraph for question ${number}`}>
+        {letters.map((letter) => (
+          <button key={letter} type="button" className="exam-option" aria-pressed={value === letter} onClick={() => onChange(letter)}>{letter}</button>
+        ))}
+      </div>
+    );
+  }
   if (CHOICES[question.type]) {
     return (
       <div className="exam-options-inline" role="group" aria-label={`Answer for question ${number}`}>
@@ -71,6 +90,17 @@ export default function ReadingQuestionList({ passage, firstNumber = 1, getValue
                 <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">{group.wordBank.map((word) => <p key={word.id}><b>{word.id}</b> {word.text}</p>)}</div>
               </div>
             )}
+            {group.optionBank?.length > 0 && (
+              <div className="exam-box">
+                <p className="exam-box-title">List of options</p>
+                <div className="grid gap-1">{group.optionBank.map((option) => <p key={option.id}><b>{option.id}</b> {option.text}</p>)}</div>
+              </div>
+            )}
+            {group.image?.src && (
+              <figure className="exam-box">
+                <img src={group.image.src} alt={group.image.alt || ""} className="mx-auto h-auto max-w-full" />
+              </figure>
+            )}
             {group.questions[0]?.type === "matching-headings" && passage.headingBank?.length > 0 && headingTools && (
               <HeadingChips headings={passage.headingBank} usedIds={headingTools.usedIds} picked={headingTools.picked} onPick={headingTools.onPick} />
             )}
@@ -98,9 +128,9 @@ export default function ReadingQuestionList({ passage, firstNumber = 1, getValue
                 >
                   <span className="exam-qnum" aria-hidden="true">{questionNumber}</span>
                   <div className="min-w-0 flex-1">
-                    {question.type === "sentence-completion" ? (
+                    {isCompletion(question.type) || question.type === "short-answer" ? (
                       <p>
-                        {renderText(question.before, `${question.id}-before`)}{" "}
+                        {question.type === "short-answer" ? renderText(question.prompt, `${question.id}-prompt`) : renderText(question.before, `${question.id}-before`)}{" "}
                         <input
                           aria-label={`Answer for question ${questionNumber}, maximum ${maxWords} word${maxWords === 1 ? "" : "s"}`}
                           aria-invalid={Boolean(limitErrors[question.id])}
@@ -118,7 +148,7 @@ export default function ReadingQuestionList({ passage, firstNumber = 1, getValue
                             if (!tooLong) set(next);
                           }}
                         />{" "}
-                        {renderText(question.after, `${question.id}-after`)}
+                        {question.type === "short-answer" ? null : renderText(question.after, `${question.id}-after`)}
                       </p>
                     ) : (
                       <p>{renderText(question.type === "matching-headings" && passage.headingBank?.length ? question.paragraphLabel : question.prompt, `${question.id}-prompt`)}</p>
@@ -128,7 +158,7 @@ export default function ReadingQuestionList({ passage, firstNumber = 1, getValue
                         Use no more than {maxWords} word{maxWords === 1 ? "" : "s"}.
                       </p>
                     )}
-                    <QuestionInput question={question} passage={passage} number={questionNumber} value={value} onChange={set} />
+                    <QuestionInput question={question} passage={passage} group={group} number={questionNumber} value={value} onChange={set} />
                   </div>
                 </div>
               );

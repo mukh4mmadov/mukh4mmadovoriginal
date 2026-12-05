@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useXpSession } from "@/hooks/useXpSession";
 import { analyticsService } from "@/lib/analytics/analytics.service";
 import { isAnswerCorrect } from "@/lib/reading/answer-review";
+import { isCompletion } from "@/lib/reading/question-types.mjs";
 import { enqueueReadingAttempt, makeAttemptUuid } from "@/lib/reading/reading-attempt-outbox.mjs";
 
 function allQuestions(passage) {
@@ -103,14 +104,8 @@ export default function ReadingTestPlayer({ passage }) {
             id: currentQuestion.id,
             type: currentQuestion.type,
             prompt: currentQuestion.prompt,
-            before:
-              currentQuestion.type === "sentence-completion"
-                ? currentQuestion.before
-                : undefined,
-            after:
-              currentQuestion.type === "sentence-completion"
-                ? currentQuestion.after
-                : undefined,
+            before: isCompletion(currentQuestion.type) ? currentQuestion.before : undefined,
+            after: isCompletion(currentQuestion.type) ? currentQuestion.after : undefined,
             userAnswer: answers[currentQuestion.id],
           }
         : undefined,

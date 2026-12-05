@@ -1,3 +1,5 @@
+import { findGroupOf, isCompletion, isTextAnswer, usesOptionBank, usesParagraphLetters } from "./question-types.mjs";
+
 const REVIEW_QUEUE_KEY = "ielts-reading-review-queue-v1";
 
 function storageKey(userId) {
@@ -17,12 +19,14 @@ export function isAnswerCorrect(question, givenAnswer) {
     question.type === "true-false-not-given" ||
     question.type === "yes-no-not-given" ||
     question.type === "matching-headings" ||
-    question.type === "multiple-choice"
+    question.type === "multiple-choice" ||
+    usesOptionBank(question.type) ||
+    usesParagraphLetters(question.type)
   ) {
     return givenAnswer === question.answer;
   }
 
-  if (question.type === "sentence-completion") {
+  if (isTextAnswer(question.type)) {
     const acceptedAnswers = Array.isArray(question.answer)
       ? question.answer
       : [question.answer];
@@ -39,7 +43,7 @@ export function findWordBank(passage, question) {
 
 export function formatAnswer(question, answer, passage) {
   if (answer === undefined || answer === null || answer === "") return "Skipped";
-  const wordBank = question.type === "sentence-completion" ? findWordBank(passage, question) : null;
+  const wordBank = isCompletion(question.type) ? findWordBank(passage, question) : null;
   if (wordBank) {
     return [answer].flat().map((value) => {
       const word = wordBank.find((item) => item.id === String(value).trim().toUpperCase());
@@ -51,6 +55,11 @@ export function formatAnswer(question, answer, passage) {
   if (question.type === "multiple-choice") {
     const option = question.options?.find((item) => item.key === answer);
     return option ? `${option.key}. ${option.text}` : String(answer);
+  }
+
+  if (usesOptionBank(question.type)) {
+    const option = findGroupOf(passage, question)?.optionBank?.find((item) => item.id === answer);
+    return option ? `${answer}. ${option.text}` : String(answer);
   }
 
   if (question.type === "matching-headings") {

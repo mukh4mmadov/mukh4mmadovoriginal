@@ -12,6 +12,7 @@ import { addMissedQuestionsToReviewQueue, formatAnswer, getReviewQueue, isAnswer
 import { renumberInstructions } from "@/lib/reading/question-numbering.mjs";
 import { locateEvidence } from "@/lib/reading/evidence-locator.mjs";
 import { useAuth } from "@/contexts/AuthContext";
+import { isCompletion } from "@/lib/reading/question-types.mjs";
 import { getAccountUserId } from "@/lib/auth/account";
 import { saveReviewItemsToAccount } from "@/lib/reading/review-queue-account";
 
@@ -28,8 +29,8 @@ function buildAIContext(passage, question, answers) {
           id: question.id,
           type: question.type,
           prompt: question.prompt,
-          before: question.type === "sentence-completion" ? question.before : undefined,
-          after: question.type === "sentence-completion" ? question.after : undefined,
+          before: isCompletion(question.type) ? question.before : undefined,
+          after: isCompletion(question.type) ? question.after : undefined,
           userAnswer: answers[question.id],
           correctAnswer: question.answer,
           isCorrect: isAnswerCorrect(question, answers[question.id]),
@@ -235,6 +236,17 @@ export default function ReadingTestResults({ passage, answers, onRetry, onRestar
                       <span className="mr-2 font-semibold text-fg">{h.id}.</span>
                       {h.text}
                     </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {group.optionBank?.length > 0 && (
+              <div className="mb-4 rounded-xl border border-fg/10 bg-fg/5 p-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink-orange">List of options</p>
+                <ul className="space-y-1 text-sm text-fg-muted">
+                  {group.optionBank.map((option) => (
+                    <li key={option.id}><span className="mr-2 font-semibold text-fg">{option.id}.</span>{option.text}</li>
                   ))}
                 </ul>
               </div>

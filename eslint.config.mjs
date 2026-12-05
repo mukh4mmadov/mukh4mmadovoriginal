@@ -11,7 +11,7 @@ const config = [
   { files: ["**/*.{js,jsx,mjs,cjs}"] },
   ...compat.extends("next/core-web-vitals"),
   {
-    files: ["src/components/shared/Navbar.jsx", "src/components/shared/Footer.jsx", "src/components/admin/AdminLayout.jsx", "src/components/shared/ShareResultButton.jsx"],
+    files: ["src/components/shared/Navbar.jsx", "src/components/shared/Footer.jsx", "src/components/admin/AdminLayout.jsx", "src/components/shared/ShareResultButton.jsx", "src/components/exam/ReadingQuestionList.jsx"],
     rules: { "@next/next/no-img-element": "off" },
   },
 ];

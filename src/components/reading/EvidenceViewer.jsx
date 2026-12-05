@@ -5,10 +5,11 @@ import { createPortal } from "react-dom";
 import { MapPin, X } from "lucide-react";
 import { useModalAccessibility } from "@/hooks/useModalAccessibility";
 import { segmentParagraph } from "@/lib/reading/evidence-locator.mjs";
+import { isCompletion } from "@/lib/reading/question-types.mjs";
 
 export function questionWording(question) {
   if (!question) return "";
-  if (question.type === "sentence-completion") {
+  if (isCompletion(question.type)) {
     return [question.before, "_____", question.after].filter(Boolean).join(" ");
   }
   if (question.type === "matching-headings") return `Choose the heading for ${question.paragraphLabel || question.prompt}.`;

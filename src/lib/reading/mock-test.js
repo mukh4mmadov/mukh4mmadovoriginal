@@ -24,7 +24,7 @@ function prepareFortyQuestionSet(tests) {
   return variants;
 }
 
-export function findFullMockVariants(tests = readingTestsModule.readingTests, limit = 10) {
+export function findFullMockVariants(tests = readingTestsModule.readingTests, limit = Infinity) {
   return prepareFortyQuestionSet(tests).slice(0, Math.max(0, limit));
 }
 
