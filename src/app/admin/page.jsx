@@ -17,7 +17,7 @@ const SECTIONS = [
   { id: 'listening', label: 'Listening tests', href: '/admin/listening-results', test: true, all: () => count('listening_attempts'), week: (since) => count('listening_attempts', (q) => q.gte('completed_at', since)) },
   { id: 'writing', label: 'Writing feedback', href: '/admin/writing', test: true, all: () => count('writing_submissions'), week: (since) => count('writing_submissions', (q) => q.gte('created_at', since)) },
   { id: 'fullMocks', label: 'Full mocks', href: '/admin/full-mocks', test: true, all: () => count('full_mock_results'), week: (since) => count('full_mock_results', (q) => q.gte('completed_at', since)) },
-  { id: 'coach', label: 'AI coach messages', href: '/admin/analytics', all: () => count('ai_chat_history'), week: (since) => count('ai_chat_history', (q) => q.gte('created_at', since)) },
+  { id: 'coach', label: 'AI coach messages', href: '/admin/analytics', all: () => count('analytics_events', (q) => q.eq('event_type', 'ai_message_sent')), week: (since) => count('analytics_events', (q) => q.eq('event_type', 'ai_message_sent').gte('created_at', since)) },
   { id: 'words', label: 'Saved words', href: '/admin/users', all: () => count('vocabulary_items', (q) => q.is('removed_at', null)) },
   { id: 'review', label: 'Mistakes in review queues', href: '/admin/users', all: () => count('review_queue_items', (q) => q.is('removed_at', null)) },
   { id: 'push', label: 'Devices with reminders on', href: '/admin/announcements', all: () => count('push_subscriptions') },

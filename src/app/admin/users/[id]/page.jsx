@@ -253,7 +253,7 @@ export default function AdminUserPage() {
                 ["Reading mocks", counts.mockAttempts],
                 ["Listening tests", counts.listening],
                 ["Writing feedback", counts.writing],
-                ["AI coach messages", counts.aiMessages],
+                ["AI coach messages", (data.aiConversations || []).reduce((sum, row) => sum + (Array.isArray(row.messages) ? row.messages.filter((item) => item?.role === "user").length : 0), 0) || counts.aiMessages],
                 ["Full mocks", counts.fullMocks],
                 ["Streak", data.streak ? `${data.streak.current_streak} days (best ${data.streak.longest_streak})` : "—"],
                 ["XP", data.xp ? `${data.xp.total_xp} · level ${data.xp.level}` : "—"],
@@ -421,7 +421,7 @@ export default function AdminUserPage() {
                 { label: "Updated", value: (row) => fmtDate(row.updated_at) },
               ]} />
             </Section>
-            <Section title="AI coach messages" count={counts.aiMessages} error={errors.aiMessages}>
+            <Section title="Older AI coach messages" count={counts.aiMessages} error={errors.aiMessages}>
               <Table rows={data.aiMessages} columns={[
                 { label: "Who", value: (row) => row.role },
                 { label: "Message", value: (row) => <span className="line-clamp-3">{row.message}</span> },

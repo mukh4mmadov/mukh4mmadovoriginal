@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, ClipboardList, Download, RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { exportQuery } from "@/lib/admin/export";
+import { getMockBand } from "@/lib/reading/mock-scoring.mjs";
 import { AdminPageError, AdminPageLoading } from "@/components/admin/AdminPageStatus";
 import { AdminPageHeader, ResultsTabs } from "@/components/admin/AdminUI";
 
@@ -58,7 +59,7 @@ export default function AdminReadingMockResultsPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">{total.toLocaleString()} {total === 1 ? "attempt" : "attempts"}</p>
         <button type="button" onClick={() => void loadResults()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5"><RefreshCw size={15} className={loading ? "animate-spin" : ""} aria-hidden="true" />Refresh</button>
-        <button type="button" onClick={() => exportQuery("reading-mock-results", supabase.from("reading_mock_attempts").select("result_data, completed_at, user:profiles!reading_mock_attempts_user_id_fkey(full_name, email)").order("completed_at", { ascending: false }), [{ label: "Learner", value: (r) => r.user?.full_name }, { label: "Email", value: (r) => r.user?.email }, { label: "Score", value: (r) => r.result_data?.rawScore }, { label: "Band", value: (r) => r.result_data?.band }, { label: "Time (s)", value: (r) => r.result_data?.elapsedSeconds }, { label: "Finished", value: (r) => r.completed_at }]).catch((e) => window.alert(e.message))} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5"><Download size={15} aria-hidden="true" />Export CSV</button>
+        <button type="button" onClick={() => exportQuery("reading-mock-results", supabase.from("reading_mock_attempts").select("result_data, completed_at, user:profiles!reading_mock_attempts_user_id_fkey(full_name, email)").order("completed_at", { ascending: false }), [{ label: "Learner", value: (r) => r.user?.full_name }, { label: "Email", value: (r) => r.user?.email }, { label: "Score", value: (r) => r.result_data?.rawScore }, { label: "Band", value: (r) => getMockBand(Number(r.result_data?.rawScore)) }, { label: "Time (s)", value: (r) => r.result_data?.elapsedSeconds }, { label: "Finished", value: (r) => r.completed_at }]).catch((e) => window.alert(e.message))} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5"><Download size={15} aria-hidden="true" />Export CSV</button>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-fg/10 bg-fg/[0.03]">
@@ -77,7 +78,7 @@ export default function AdminReadingMockResultsPage() {
                   <td className="p-4"><p className="font-medium text-fg">{learner.full_name || learner.username || "Unknown learner"}</p><p className="mt-1 text-xs text-fg-subtle">{learner.email || learner.id || "No account details"}</p></td>
                   <td className="p-4 text-fg-muted">{row.completed_at ? new Date(row.completed_at).toLocaleString() : "—"}</td>
                   <td className="p-4 text-center font-semibold">{Number(result.rawScore) || 0}/{Number(result.total) || 40}</td>
-                  <td className="p-4 text-center">{result.band != null ? Number(result.band).toFixed(1) : "—"}</td>
+                  <td className="p-4 text-center">{getMockBand(Number(result.rawScore)) != null ? Number(getMockBand(Number(result.rawScore))).toFixed(1) : "—"}</td>
                   <td className="p-4 text-center">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</td>
                   <td className="p-4 text-right"><button type="button" aria-expanded={expanded} onClick={() => setSelectedId(expanded ? null : row.attempt_key)} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-fg/10 px-3 text-sm hover:bg-fg/5">{expanded ? "Hide" : "View"}{expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button></td>
                 </tr>
