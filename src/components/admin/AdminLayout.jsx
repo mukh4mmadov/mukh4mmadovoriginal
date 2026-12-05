@@ -3,28 +3,12 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  MessageSquare, 
-  BarChart3, 
-  FileText, 
-  Map, 
-  LogOut, 
-  Menu, 
-  X,
-  Users,
-  ClipboardList,
-  ExternalLink,
-  Headphones,
-  PenLine,
-  Trophy,
-  Megaphone,
-  Moon,
-  Sun,
-} from 'lucide-react';
+import { ExternalLink, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { isAdmin } from '@/lib/supabase/auth-admin';
-import AdminNotifications from './AdminNotifications';
+import AdminNotifications, { useTicketsNeedingReply } from './AdminNotifications';
+import { ADMIN_NAV, currentAdminPage, isAdminLinkActive } from './AdminUI';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { AdminPageError } from './AdminPageStatus';
 
 export default function AdminLayout({ children }) {
@@ -36,24 +20,18 @@ export default function AdminLayout({ children }) {
   const [adminCheckError, setAdminCheckError] = useState('');
   const [adminCheckAttempt, setAdminCheckAttempt] = useState(0);
   const [isOffline, setIsOffline] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const { resolved, toggle: toggleTheme } = useTheme();
+  const darkMode = resolved === 'dark';
+  const ticketsNeedingReply = useTicketsNeedingReply(isAdminUser === true);
 
   useEffect(() => {
     document.body.classList.add('admin-active');
-    setDarkMode(document.documentElement.classList.contains('dark'));
     return () => document.body.classList.remove('admin-active');
   }, []);
 
   useEffect(() => {
     setIsSidebarOpen(false);
   }, [pathname]);
-
-  const toggleTheme = () => {
-    const next = !darkMode;
-    setDarkMode(next);
-    window.localStorage.setItem('themePreference', next ? 'dark' : 'light');
-    window.dispatchEvent(new CustomEvent('app-theme-change', { detail: { darkMode: next } }));
-  };
 
   useEffect(() => {
     const handleEscape = (e) => {
@@ -177,19 +155,8 @@ export default function AdminLayout({ children }) {
     return null;
   }
 
-  const navigation = [
-    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { name: 'Users', href: '/admin/users', icon: Users },
-    { name: 'Reading Mock Results', href: '/admin/readingmock-results', icon: ClipboardList },
-    { name: 'Listening Results', href: '/admin/listening-results', icon: Headphones },
-    { name: 'Writing Submissions', href: '/admin/writing', icon: PenLine },
-    { name: 'Full Mock Results', href: '/admin/full-mocks', icon: Trophy },
-    { name: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-    { name: 'Support inbox', href: '/admin/support', icon: MessageSquare },
-    { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-    { name: 'Changelog', href: '/admin/changelog', icon: FileText },
-    { name: 'Roadmap', href: '/admin/roadmap', icon: Map },
-  ];
+  const page = currentAdminPage(pathname);
+  const badges = { support: ticketsNeedingReply.length };
 
   const handleSignOut = async () => {
     await signOut();
@@ -197,135 +164,115 @@ export default function AdminLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-surface lg:min-h-screen">
+    <div className="min-h-screen bg-canvas">
       {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-          aria-hidden="true"
-        />
+        <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setIsSidebarOpen(false)} aria-hidden="true" />
       )}
 
       <aside
         id="admin-navigation"
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-surface border-r border-fg/10 transition-transform duration-300 lg:visible lg:translate-x-0 lg:z-40 ${
+        className={`fixed left-0 top-0 z-50 h-full w-64 border-r border-fg/10 bg-surface transition-transform duration-300 lg:visible lg:z-40 lg:translate-x-0 ${
           isSidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between gap-2 p-4 border-b border-fg/10">
-            <Link href="/admin" className="flex items-center gap-2 text-lg font-bold text-fg">
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between gap-2 border-b border-fg/10 px-4 py-3">
+            <Link href="/admin" className="flex items-center gap-2 font-display text-lg font-extrabold text-fg">
               <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7" />
               Admin
             </Link>
             <button
               type="button"
               onClick={() => setIsSidebarOpen(false)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
               aria-label="Close admin navigation"
             >
               <X size={20} aria-hidden="true" />
             </button>
           </div>
 
-          <nav aria-label="Admin navigation" className="flex-1 p-4 space-y-1 overflow-y-auto">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              const isActive = item.href === '/admin' ? pathname === '/admin' : (pathname === item.href || pathname?.startsWith(`${item.href}/`));
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-brand-500/10 text-ink-brand'
-                      : 'text-fg-subtle hover:text-fg hover:bg-fg/5'
-                  }`}
-                  onClick={() => setIsSidebarOpen(false)}
-                >
-                  <Icon size={20} aria-hidden="true" />
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              );
-            })}
+          <nav aria-label="Admin navigation" className="flex-1 space-y-5 overflow-y-auto p-3">
+            {ADMIN_NAV.map((group, index) => (
+              <div key={group.label || index}>
+                {group.label && <p className="mb-1 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-fg-faint">{group.label}</p>}
+                <ul className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isAdminLinkActive(pathname, item.href);
+                    const badge = item.badge ? badges[item.badge] : 0;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? 'page' : undefined}
+                          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                            active ? 'bg-brand-500/10 text-ink-brand' : 'text-fg-subtle hover:bg-fg/5 hover:text-fg'
+                          }`}
+                        >
+                          <Icon size={18} aria-hidden="true" />
+                          <span className="flex-1">{item.name}</span>
+                          {badge > 0 && (
+                            <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                              {badge}<span className="sr-only"> {badge === 1 ? 'ticket needs' : 'tickets need'} a reply</span>
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
 
-          <div className="space-y-1 p-4 border-t border-fg/10">
-            <Link
-              href="/home"
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-fg-subtle hover:text-fg hover:bg-fg/5 transition-colors"
-            >
-              <ExternalLink size={20} aria-hidden="true" />
-              <span className="font-medium">View site</span>
+          <div className="space-y-0.5 border-t border-fg/10 p-3">
+            <p className="truncate px-3 pb-1 text-xs text-fg-faint" title={user?.email}>{user?.email}</p>
+            <Link href="/home" className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-fg-subtle transition-colors hover:bg-fg/5 hover:text-fg">
+              <ExternalLink size={18} aria-hidden="true" />
+              View site
             </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-fg-subtle hover:text-fg hover:bg-fg/5 transition-colors"
-            >
-              <LogOut size={20} aria-hidden="true" />
-              <span className="font-medium">Sign out</span>
+            <button type="button" onClick={handleSignOut} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-fg-subtle transition-colors hover:bg-fg/5 hover:text-fg">
+              <LogOut size={18} aria-hidden="true" />
+              Sign out
             </button>
           </div>
         </div>
       </aside>
 
       <div className="min-w-0 lg:ml-64">
-        <header className="sticky top-0 z-30 border-b border-fg/10 bg-surface/80 backdrop-blur-xl">
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <header className="sticky top-0 z-30 border-b border-fg/10 bg-surface/85 backdrop-blur-xl">
+          <div className="flex items-center gap-2 px-3 py-2 sm:px-4">
             <button
               type="button"
               onClick={() => setIsSidebarOpen((open) => !open)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
               aria-label={isSidebarOpen ? 'Close admin navigation' : 'Open admin navigation'}
               aria-expanded={isSidebarOpen}
               aria-controls="admin-navigation"
             >
-              {isSidebarOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+              {isSidebarOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
             </button>
-            <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-              <p className="hidden min-w-0 truncate text-sm text-fg-subtle sm:block" title={user?.email}>
-                {user?.email}
-              </p>
-              <AdminNotifications />
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="control-button"
-                aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-              >
-                {darkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-              </button>
-            </div>
+            <p className="min-w-0 flex-1 truncate text-sm text-fg-subtle">
+              {page?.group && <span className="hidden sm:inline">{page.group} / </span>}
+              <span className="font-semibold text-fg">{page?.name || 'Admin'}</span>
+            </p>
+            <AdminNotifications tickets={ticketsNeedingReply} />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg"
+              aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {darkMode ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
           </div>
         </header>
 
-        <main className="p-4 lg:p-8">
-          {isOffline && (
-            <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-ink-warning sm:flex-row sm:items-center sm:justify-between" role="status">
-              <p className="text-sm">You are offline. Admin data and changes require an internet connection; nothing can be saved until you reconnect.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOffline(!navigator.onLine);
-                  if (navigator.onLine) {
-                    setAdminCheckError('');
-                    setIsAdminUser(null);
-                    setAdminCheckAttempt((attempt) => attempt + 1);
-                  }
-                }}
-                className="min-h-11 shrink-0 rounded-lg border border-amber-200/30 px-4 text-sm font-semibold hover:bg-amber-200/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-              >
-                Retry connection
-              </button>
-            </div>
-          )}
+        <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
-
     </div>
   );
 }

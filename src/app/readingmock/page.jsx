@@ -49,11 +49,13 @@ export default function FullMockPage() {
   const [saved, setSaved] = useState(null);
   const [cloudResults, setCloudResults] = useState([]);
   const [cloudLoaded, setCloudLoaded] = useState(false);
+  const [cloudOwner, setCloudOwner] = useState(undefined);
   const [cloudMessage, setCloudMessage] = useState("");
   const [cloudSaving, setCloudSaving] = useState(false);
   const [fullMock, setFullMock] = useState(null);
   const [fullMockDone, setFullMockDone] = useState(false);
   const fullMockRef = useRef(null);
+  const autoPickedRef = useRef(false);
   const startedAtRef = useRef(0);
   const deadlineRef = useRef(0);
   const answersRef = useRef({});
@@ -79,6 +81,19 @@ export default function FullMockPage() {
   }, [variants]);
 
   useEffect(() => {
+    if (autoPickedRef.current || isLoading || cloudOwner !== (accountUserId || null)) return;
+    autoPickedRef.current = true;
+    if (fullMockFor(window.localStorage, "reading", window.location.search)) return;
+    const record = readSaved();
+    if (record?.draft) return;
+    const attempts = [...cloudResults, ...(record?.results || [])];
+    const fresh = variants.filter((variant) => !hasUsedFullMockVariant(variant, attempts));
+    const pool = fresh.length ? fresh : variants;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) setSelectedVariant(pick);
+  }, [isLoading, accountUserId, cloudOwner, cloudResults, variants]);
+
+  useEffect(() => {
     const record = readSaved();
     if (!record?.draft || record.draft.deadline > Date.now()) return;
     const expiredAnswers = record.draft.answers || {};
@@ -93,12 +108,13 @@ export default function FullMockPage() {
 
   useEffect(() => {
     let active = true;
-    if (!accountUserId || !supabase) { setCloudLoaded(true); return; }
+    if (!accountUserId || !supabase) { setCloudLoaded(true); setCloudOwner(accountUserId || null); return; }
     readingMockAttemptsRepository.listForUser(accountUserId).then((history) => {
       if (!active) return;
       setCloudResults(Array.isArray(history) ? history : []);
       setCloudLoaded(true);
-    }).catch(() => { if (active) { setCloudResults([]); setCloudLoaded(true); setCloudMessage("Cloud mock history could not be loaded. You can retry after checking your connection."); } });
+      setCloudOwner(accountUserId);
+    }).catch(() => { if (active) { setCloudResults([]); setCloudLoaded(true); setCloudOwner(accountUserId); setCloudMessage("Cloud mock history could not be loaded. You can retry after checking your connection."); } });
     return () => { active = false; };
   }, [accountUserId]);
 
@@ -339,6 +355,7 @@ export default function FullMockPage() {
   function switchToMockSelection() {
     setShowRepeatConfirm(false);
     setResumeAfterConsent(false);
+    if (unusedVariants.length) setSelectedVariant(unusedVariants[Math.floor(Math.random() * unusedVariants.length)]);
   }
 
   if (showRepeatConfirm) {

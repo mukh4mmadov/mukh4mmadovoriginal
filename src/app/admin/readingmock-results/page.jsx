@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, ClipboardList, Download, RefreshCw } from "luci
 import { supabase } from "@/lib/supabase/client";
 import { exportQuery } from "@/lib/admin/export";
 import { AdminPageError, AdminPageLoading } from "@/components/admin/AdminPageStatus";
+import { AdminPageHeader, ResultsTabs } from "@/components/admin/AdminUI";
 
 const PAGE_SIZE = 25;
 const pageButtonClass = "min-h-10 rounded-lg border border-fg/10 px-4 text-sm font-medium text-fg transition hover:bg-fg/5 disabled:cursor-not-allowed disabled:opacity-40";
@@ -40,17 +41,19 @@ export default function AdminReadingMockResultsPage() {
 
   useEffect(() => { void loadResults(); }, [loadResults]);
 
-  if (loading && rows.length === 0) return <AdminPageLoading label="Loading reading mock results" />;
-  if (error && rows.length === 0) return <AdminPageError message={error} onRetry={() => void loadResults()} />;
+  const header = (
+    <>
+      <AdminPageHeader icon={ClipboardList} title="Reading mock results" description="All saved reading mock attempts from signed-in learners, newest first. Guest results are stored only in their browser unless they sign in and sync them." />
+      <ResultsTabs />
+    </>
+  );
+  if (loading && rows.length === 0) return <div>{header}<AdminPageLoading label="Loading reading mock results" /></div>;
+  if (error && rows.length === 0) return <div>{header}<AdminPageError message={error} onRetry={() => void loadResults()} /></div>;
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <ClipboardList className="text-ink-brand" size={28} aria-hidden="true" />
-        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Reading Mock Results</h1>
-      </div>
-      <p className="mb-6 text-sm text-fg-subtle">All saved reading mock attempts from signed-in learners, newest first. Guest results are stored only in their browser unless they sign in and sync them.</p>
+      {header}
       {error && <p role="alert" className="mb-4 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-ink-danger">{error}</p>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">{total.toLocaleString()} {total === 1 ? "attempt" : "attempts"}</p>
@@ -64,7 +67,7 @@ export default function AdminReadingMockResultsPage() {
             <th className="p-4">Learner</th><th className="p-4">Completed</th><th className="p-4 text-center">Score</th><th className="p-4 text-center">Est. band</th><th className="p-4 text-center">Time</th><th className="p-4 text-right">Review</th>
           </tr></thead>
           <tbody>
-            {rows.length === 0 ? <tr><td colSpan={6} className="p-10 text-center text-fg-subtle">No saved reading mock results yet.</td></tr> : rows.map((row) => {
+            {rows.length === 0 ? <tr><td colSpan={6} className="p-6 text-left text-fg-subtle sm:p-10 sm:text-center">No saved reading mock results yet.</td></tr> : rows.map((row) => {
               const result = row.result_data || {};
               const learner = row.user || {};
               const expanded = selectedId === row.attempt_key;

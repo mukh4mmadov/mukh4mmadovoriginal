@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TrendingUp, Clock, Award, MessageSquare, Calendar } from 'lucide-react';
+import { BarChart3, TrendingUp, Clock, Award, MessageSquare, Calendar } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { AdminPageLoading } from '@/components/admin/AdminPageStatus';
 import { formatAggregateTime } from '@/lib/reading/metrics.mjs';
+import { AdminPageHeader } from '@/components/admin/AdminUI';
 import { mapAdminReadingMetrics } from '@/lib/reading/admin-analytics.mjs';
 
 export default function AdminAnalytics() {
@@ -40,8 +41,7 @@ export default function AdminAnalytics() {
 
   return (
     <div>
-      <h1 className="mb-3 text-3xl font-extrabold text-fg font-display tracking-tight">Analytics</h1>
-      <p className="mb-8 text-sm text-fg-subtle">Reading and registration dates use Asia/Tashkent. Analytics events are used only for AI usage here.</p>
+      <AdminPageHeader icon={BarChart3} title="Analytics" description="Trends for the last 30 days. Reading and registration dates use Asia/Tashkent; analytics events are used only for AI usage here." />
       {metricsUnavailable && <p role="status" className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-ink-warning">Reading metrics unavailable. Check the database migration and try again.</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartPanel icon={TrendingUp} title="Attempts per Tashkent Day" color="brand"><SimpleChart data={data.attempts} color="brand" /></ChartPanel>

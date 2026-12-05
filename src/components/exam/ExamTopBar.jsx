@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Clock, EyeOff, HelpCircle, Settings } from "lucide-react";
-import { COLOUR_SCHEMES, formatTimeLeft, TEXT_SIZES } from "@/lib/exam/exam-settings.mjs";
+import FullscreenToggle from "@/components/shared/FullscreenToggle";
+import { COLOUR_SCHEMES, formatTimeLeft, formatTimeShort, TEXT_SIZES } from "@/lib/exam/exam-settings.mjs";
 
 function Popover({ id, open, onClose, children }) {
   const ref = useRef(null);
@@ -71,7 +72,8 @@ export default function ExamTopBar({ title, subtitle, remainingSeconds, settings
           ) : (
             <p className="exam-timer" data-urgent={urgent} role="timer" aria-live={urgent ? "polite" : "off"}>
               <Clock size={16} aria-hidden="true" className="mr-1 inline-block align-[-2px]" />
-              {formatTimeLeft(remainingSeconds)}
+              <span className="exam-timer-long">{formatTimeLeft(remainingSeconds)}</span>
+              <span className="exam-timer-short" aria-hidden="true">{formatTimeShort(remainingSeconds)}</span>
             </p>
           )}
           {!settings.hideTimer && !urgent && (
@@ -82,7 +84,8 @@ export default function ExamTopBar({ title, subtitle, remainingSeconds, settings
         </div>
       )}
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="exam-topbar-actions">
+        <FullscreenToggle className="exam-btn" />
         <div className="relative">
           <button type="button" className="exam-btn" aria-label="Settings" aria-expanded={openPanel === "settings"} aria-controls="exam-settings" onClick={() => toggle("settings")}>
             <Settings size={16} aria-hidden="true" /><span className="exam-btn-label">Settings</span>
@@ -112,7 +115,7 @@ export default function ExamTopBar({ title, subtitle, remainingSeconds, settings
           </Popover>
         </div>
 
-        <div className="relative">
+        <div className="exam-topbar-help relative">
           <button type="button" className="exam-btn" aria-label="Help" aria-expanded={openPanel === "help"} aria-controls="exam-help" onClick={() => toggle("help")}>
             <HelpCircle size={16} aria-hidden="true" /><span className="exam-btn-label">Help</span>
           </button>

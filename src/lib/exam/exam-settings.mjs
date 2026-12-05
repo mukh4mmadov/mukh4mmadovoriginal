@@ -71,6 +71,11 @@ export function formatTimeLeft(seconds) {
   return `${safe} ${safe === 1 ? "second" : "seconds"} left`;
 }
 
+export function formatTimeShort(seconds) {
+  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
+  return safe >= 60 ? `${Math.ceil(safe / 60)} min` : `${safe} s`;
+}
+
 export function toggleFlag(flags, number) {
   const next = new Set(flags);
   if (next.has(number)) next.delete(number);

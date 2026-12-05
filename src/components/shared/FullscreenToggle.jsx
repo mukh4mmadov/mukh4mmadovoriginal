@@ -3,39 +3,67 @@
 import { useEffect, useState } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 
-export default function FullscreenToggle({ className = "" }) {
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+export function fullscreenSupported() {
+  if (typeof document === "undefined") return false;
+  const root = document.documentElement;
+  return Boolean((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen));
+}
+
+export async function exitFullscreen() {
+  if (typeof document === "undefined" || !fullscreenElement()) return;
+  try {
+    if (document.exitFullscreen) await document.exitFullscreen();
+    else document.webkitExitFullscreen?.();
+  } catch {
+  }
+}
+
+export default function FullscreenToggle({ className = "", showLabel = false }) {
+  const [supported, setSupported] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    setSupported(fullscreenSupported());
+    const sync = () => setIsFullscreen(Boolean(fullscreenElement()));
     document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
     sync();
-    return () => document.removeEventListener("fullscreenchange", sync);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("webkitfullscreenchange", sync);
+    };
   }, []);
 
   async function toggleFullscreen() {
     setError("");
+    const root = document.documentElement;
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
+      if (fullscreenElement()) await exitFullscreen();
+      else if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: "hide" });
+      else root.webkitRequestFullscreen?.();
     } catch {
       setError("Fullscreen is unavailable in this browser.");
     }
   }
+
+  if (!supported) return null;
+  const label = isFullscreen ? "Exit full screen" : "Full screen";
 
   return (
     <>
       <button
         type="button"
         onClick={() => void toggleFullscreen()}
-        aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        aria-label={label}
         aria-pressed={isFullscreen}
-        title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        title={label}
         className={className}
       >
-        {isFullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
-        <span className="sr-only">{isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}</span>
+        {isFullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+        {showLabel && <span className="exam-btn-label">{label}</span>}
       </button>
       {error && <span role="status" className="sr-only">{error}</span>}
     </>

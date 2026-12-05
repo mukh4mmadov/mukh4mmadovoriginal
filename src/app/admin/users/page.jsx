@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Download, Users, Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { downloadCsv } from '@/lib/admin/csv.mjs';
 import { usersRepository } from '@/lib/supabase/repositories/users.repository';
 import { AdminPageError, AdminPageLoading } from '@/components/admin/AdminPageStatus';
-import UserDetails from '@/components/admin/UserDetails';
+import { AdminPageHeader } from '@/components/admin/AdminUI';
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedUserId, setSelectedUserId] = useState(null);
-  const detailsTriggerRef = useRef(null);
 
   useEffect(() => {
     loadUsers();
@@ -40,19 +38,16 @@ export default function AdminUsers() {
     .some((value) => value?.toLowerCase().includes(query)));
 
   if (loading) {
-    return <AdminPageLoading label="Loading users" />;
+    return <div><AdminPageHeader icon={Users} title="Users" /><AdminPageLoading label="Loading users" /></div>;
   }
 
   if (error) {
-    return <AdminPageError message={error} onRetry={() => window.location.reload()} />;
+    return <div><AdminPageHeader icon={Users} title="Users" /><AdminPageError message={error} onRetry={() => window.location.reload()} /></div>;
   }
 
   return (
     <div>
-      <h1 className="mb-2 text-3xl font-extrabold text-fg font-display tracking-tight">Users</h1>
-      <p className="mb-6 max-w-3xl text-sm text-fg-subtle">
-        Registered learners (guest profiles are excluded), most recently active first. Attempt figures use exact saved attempts; older progress without question-level records is not included.
-      </p>
+      <AdminPageHeader icon={Users} title="Users" description="Registered learners (guest profiles are excluded), most recently active first. Open a learner to see everything they have done. Attempt figures use exact saved attempts; older progress without question-level records is not included." />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -116,7 +111,7 @@ export default function AdminUsers() {
                         <Users size={20} className="text-ink-brand" aria-hidden="true" />
                       </div>
                       <div>
-                        <p className="font-medium text-fg">{user.full_name || 'Unknown'}{user.is_admin && <span className="ml-2 rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-semibold text-ink-brand">Admin</span>}</p>
+                        <p className="font-medium text-fg"><Link href={`/admin/users/${user.user_id || user.id}`} className="underline-offset-2 hover:text-ink-brand hover:underline">{user.full_name || user.email || 'Unknown'}</Link>{user.is_admin && <span className="ml-2 rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-semibold text-ink-brand">Admin</span>}</p>
                         {user.username && (
                           <p className="text-xs text-fg-subtle">@{user.username}</p>
                         )}
@@ -132,17 +127,9 @@ export default function AdminUsers() {
                     {user.last_activity ? new Date(user.last_activity).toLocaleDateString() : 'Never'}
                   </td>
                   <td className="p-4 text-center">
-                    <Link href={`/admin/users/${user.user_id || user.id}`} className="mr-2 inline-flex min-h-9 items-center rounded-lg border border-brand-400/40 px-3 py-1.5 text-sm text-ink-brand hover:bg-brand-500/10">
-                      Everything
+                    <Link href={`/admin/users/${user.user_id || user.id}`} className="inline-flex min-h-9 items-center rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-600" aria-label={`Open ${user.full_name || user.email || 'this learner'}`}>
+                      Open
                     </Link>
-                    <button
-                      type="button"
-                      onClick={(event) => { detailsTriggerRef.current = event.currentTarget; setSelectedUserId(user.user_id || user.id); }}
-                      className="min-h-9 px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white text-sm rounded-lg transition-colors"
-                      aria-label={`View details for ${user.full_name || user.email || 'this learner'}`}
-                    >
-                      Quick view
-                    </button>
                   </td>
                 </tr>
               ))
@@ -151,11 +138,6 @@ export default function AdminUsers() {
         </table>
       </div>
 
-      {selectedUserId && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <UserDetails userId={selectedUserId} onClose={() => setSelectedUserId(null)} returnFocusRef={detailsTriggerRef} />
-        </div>
-      )}
     </div>
   );
 }

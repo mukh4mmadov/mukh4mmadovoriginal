@@ -13,14 +13,12 @@ export function HeadingChips({ headings, usedIds, picked, onPick }) {
     <div className="exam-box">
       <p className="exam-box-title">List of headings</p>
       <p className="mb-2 text-sm" style={{ color: "var(--exam-muted)" }}>Drag a heading to a paragraph in the passage, or tap a heading and then tap the paragraph&apos;s box.</p>
-      <div className="grid gap-1.5" role="list">
+      <ul className="grid gap-1.5">
         {headings.map((heading) => {
           const used = usedIds.has(heading.id);
           return (
-            <button
-              key={heading.id}
+            <li key={heading.id} className="grid"><button
               type="button"
-              role="listitem"
               draggable
               className="heading-chip"
               data-used={used}
@@ -38,10 +36,10 @@ export function HeadingChips({ headings, usedIds, picked, onPick }) {
               <GripVertical size={16} aria-hidden="true" className="shrink-0 opacity-60" />
               <b className="shrink-0">{heading.id}</b>
               <span className="min-w-0 flex-1 text-left">{heading.text}</span>
-            </button>
+            </button></li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

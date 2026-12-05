@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, PenLine, Download, RefreshCw } from "lucide-rea
 import { supabase } from "@/lib/supabase/client";
 import { exportQuery } from "@/lib/admin/export";
 import { AdminPageError, AdminPageLoading } from "@/components/admin/AdminPageStatus";
+import { AdminPageHeader, ResultsTabs } from "@/components/admin/AdminUI";
 import WritingFeedback from "@/components/writing/WritingFeedback";
 import writingTasks from "@/data/writingTasks";
 
@@ -43,17 +44,19 @@ export default function AdminWritingPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (loading && rows.length === 0) return <AdminPageLoading label="Loading writing submissions" />;
-  if (error && rows.length === 0) return <AdminPageError message={error} onRetry={() => void load()} />;
+  const header = (
+    <>
+      <AdminPageHeader icon={PenLine} title="Writing submissions" description="Responses submitted for AI feedback, newest first. Use this to spot-check the quality of the AI marking." />
+      <ResultsTabs />
+    </>
+  );
+  if (loading && rows.length === 0) return <div>{header}<AdminPageLoading label="Loading writing submissions" /></div>;
+  if (error && rows.length === 0) return <div>{header}<AdminPageError message={error} onRetry={() => void load()} /></div>;
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <PenLine className="text-ink-brand" size={28} aria-hidden="true" />
-        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Writing Submissions</h1>
-      </div>
-      <p className="mb-6 text-sm text-fg-subtle">Responses submitted for AI feedback, newest first. Use this to spot-check the quality of the AI marking.</p>
+      {header}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">{total.toLocaleString()} {total === 1 ? "submission" : "submissions"}</p>
         <button type="button" onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5">
@@ -70,7 +73,7 @@ export default function AdminWritingPage() {
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={6} className="p-10 text-center text-fg-subtle">No writing submissions yet.</td></tr>
+              <tr><td colSpan={6} className="p-6 text-left text-fg-subtle sm:p-10 sm:text-center">No writing submissions yet.</td></tr>
             ) : rows.map((row) => {
               const learner = row.user || {};
               const task = writingTasks.find((candidate) => candidate.slug === row.task_slug);

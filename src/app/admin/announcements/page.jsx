@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BellRing, Megaphone } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { AdminPageHeader } from "@/components/admin/AdminUI";
 import { ANNOUNCEMENT_KEY, ANNOUNCEMENT_TONES, readSiteSetting, writeSiteSetting } from "@/lib/site-settings";
 
 const inputClass = "mt-1 min-h-11 w-full rounded-lg border border-fg/10 bg-black/20 px-3 text-fg";
@@ -52,10 +53,7 @@ export default function AdminAnnouncementsPage() {
 
   return (
     <div className="max-w-3xl space-y-8">
-      <div>
-        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Announcements</h1>
-        <p className="mt-2 text-sm text-fg-subtle">Talk to every learner: a banner at the top of the site, or a push notification on their phone or computer.</p>
-      </div>
+      <AdminPageHeader icon={Megaphone} title="Announcements" description="Talk to every learner: a banner at the top of the site, or a push notification on their phone or computer." />
 
       <section className="space-y-4 rounded-xl border border-fg/10 bg-surface shadow-card p-5" aria-labelledby="banner-title">
         <h2 id="banner-title" className="flex items-center gap-2 text-lg font-bold text-fg"><Megaphone size={20} className="text-ink-brand" aria-hidden="true" /> Site banner {banner.active && <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs text-ink-success">Live</span>}</h2>

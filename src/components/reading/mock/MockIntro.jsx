@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Shuffle } from "lucide-react";
 import FullMockPicker from "@/components/reading/FullMockPicker";
-import { getMockBand } from "@/lib/reading/mock-test";
+import { getMockBand, hasUsedFullMockVariant } from "@/lib/reading/mock-test";
 
 const capitalize = (value) => `${value[0].toUpperCase()}${value.slice(1)}`;
 
@@ -58,6 +58,7 @@ export default function MockIntro({
   onOpenResult,
   children,
 }) {
+  const selectedUsed = hasUsedFullMockVariant(selectedVariant, history);
   return (
     <main className="mock-experience min-h-screen bg-canvas px-4 py-12 text-fg sm:px-6">
       {fullMock ? (
@@ -77,11 +78,20 @@ export default function MockIntro({
 
       <section className="mt-5 rounded-3xl border border-fg/10 bg-surface p-6 shadow-card sm:p-10">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-ink-brand">IELTS Reading</p>
-        <h1 className="mt-3 font-display text-4xl font-black tracking-tight text-fg">Full mock test</h1>
+        <h1 className="mt-3 font-display text-4xl font-black tracking-tight text-fg">Reading mock test</h1>
         <p className="mt-3 max-w-2xl text-fg-muted">
-          Three passages · 40 questions · 60 minutes. {variants.length} numbered full mock tests are available below. Choose any mock; completed ones stay marked. The timer cannot be paused. Your guest draft and results stay in this browser until you choose to sync them.
+          Three passages · 40 questions · 60 minutes. The timer cannot be paused.
         </p>
-        <FullMockPicker variants={variants} selectedVariantId={selectedVariant?.id} history={history} onSelect={onSelectVariant} />
+        <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl bg-brand-500/10 px-3 py-2 text-sm font-semibold text-ink-brand">
+          <Shuffle size={16} aria-hidden="true" />
+          {savedDraft ? `Mock ${selectedMockNumber} is in progress` : fullMock ? `Mock ${selectedMockNumber} was chosen for this full mock` : `Mock ${selectedMockNumber} of ${variants.length} · ${selectedUsed ? "you have taken this one before" : "you haven't taken this one yet"}`}
+        </p>
+        {!fullMock && !savedDraft && variants.length > 1 && (
+          <details className="mt-4 rounded-2xl border border-fg/10 p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-fg">Choose a different mock</summary>
+            <FullMockPicker variants={variants} selectedVariantId={selectedVariant?.id} history={history} onSelect={onSelectVariant} />
+          </details>
+        )}
 
         <div className="mt-7 grid gap-3 sm:grid-cols-3">
           {passages.map((passage, index) => (
@@ -106,7 +116,7 @@ export default function MockIntro({
           Start Mock {selectedMockNumber} - 60 minutes
         </button>
 
-        {history.length > 0 && <MockHistory history={history} accountUserId={accountUserId} cloud={cloud} onSync={onSync} onOpen={onOpenResult} />}
+        {!fullMock && history.length > 0 && <MockHistory history={history} accountUserId={accountUserId} cloud={cloud} onSync={onSync} onOpen={onOpenResult} />}
       </section>
       {children}
     </main>

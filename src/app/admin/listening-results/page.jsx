@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Headphones, Download, RefreshCw } from "lucide-
 import { supabase } from "@/lib/supabase/client";
 import { exportQuery } from "@/lib/admin/export";
 import { AdminPageError, AdminPageLoading } from "@/components/admin/AdminPageStatus";
+import { AdminPageHeader, ResultsTabs } from "@/components/admin/AdminUI";
 import { formatAggregateTime } from "@/lib/reading/metrics.mjs";
 
 const PAGE_SIZE = 25;
@@ -42,17 +43,19 @@ export default function AdminListeningResultsPage() {
 
   useEffect(() => { void loadResults(); }, [loadResults]);
 
-  if (loading && rows.length === 0) return <AdminPageLoading label="Loading listening results" />;
-  if (error && rows.length === 0) return <AdminPageError message={error} onRetry={() => void loadResults()} />;
+  const header = (
+    <>
+      <AdminPageHeader icon={Headphones} title="Listening results" description="Saved listening attempts from signed-in learners, newest first. Guest results stay in their browser unless they sign in and save them." />
+      <ResultsTabs />
+    </>
+  );
+  if (loading && rows.length === 0) return <div>{header}<AdminPageLoading label="Loading listening results" /></div>;
+  if (error && rows.length === 0) return <div>{header}<AdminPageError message={error} onRetry={() => void loadResults()} /></div>;
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
-        <Headphones className="text-ink-brand" size={28} aria-hidden="true" />
-        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Listening Results</h1>
-      </div>
-      <p className="mb-6 text-sm text-fg-subtle">Saved listening attempts from signed-in learners, newest first. Guest results stay in their browser unless they sign in and save them.</p>
+      {header}
       {error && <p role="alert" className="mb-4 rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-ink-danger">{error}</p>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-fg-muted">{total.toLocaleString()} {total === 1 ? "attempt" : "attempts"}</p>
@@ -70,7 +73,7 @@ export default function AdminListeningResultsPage() {
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={6} className="p-10 text-center text-fg-subtle">No saved listening results yet.</td></tr>
+              <tr><td colSpan={6} className="p-6 text-left text-fg-subtle sm:p-10 sm:text-center">No saved listening results yet.</td></tr>
             ) : rows.map((row) => {
               const result = row.result_data || {};
               const learner = row.user || {};

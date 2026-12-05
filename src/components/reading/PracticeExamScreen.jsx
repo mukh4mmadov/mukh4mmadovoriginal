@@ -163,7 +163,7 @@ export default function PracticeExamScreen({
         <Link href="/reading" className="exam-btn" aria-label="Exit (your answers are saved on this device)" title="Your answers are saved on this device">
           <LogOut size={16} aria-hidden="true" /><span className="exam-btn-label">Exit</span>
         </Link>
-        <button type="button" className="exam-btn exam-btn-primary" onClick={() => setReviewOpen(true)}>Submit</button>
+        <button type="button" className="exam-btn exam-btn-primary exam-topbar-submit" onClick={() => setReviewOpen(true)}>Submit</button>
       </ExamTopBar>
 
       <div className="exam-part-strip">

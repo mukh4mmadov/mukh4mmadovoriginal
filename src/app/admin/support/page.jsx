@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ticketsRepository } from "@/lib/supabase/repositories/tickets.repository";
 import { ticketNeedsReply } from "@/lib/support/tickets";
+import { MessageSquare } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/AdminUI";
 import { AdminPageLoading } from "@/components/admin/AdminPageStatus";
 
 const statuses = ["new", "in_progress", "waiting_on_learner", "resolved"];
@@ -94,7 +96,7 @@ export default function AdminSupportInbox() {
   }
 
   return <div>
-    <header className="mb-6"><h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Support inbox</h1><p className="mt-2 text-fg-subtle">Tickets, feedback, and learner replies in one place.</p></header>
+    <AdminPageHeader icon={MessageSquare} title="Support inbox" description="Tickets, feedback and learner replies in one place. Tickets waiting for your reply are counted in the menu." />
     <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"><input type="search" aria-label="Search support tickets" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search subject, learner, or message" className={`${inputClass} min-h-11 w-full`} /><select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value)} className={`${inputClass} min-h-11 min-w-[140px]`}><option value="all">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{readable(value)}</option>)}</select><select aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value)} className={`${inputClass} min-h-11 min-w-[140px]`}><option value="all">All categories</option>{categories.map((value) => <option key={value} value={value}>{readable(value)}</option>)}</select></div>
     {error && <p role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-ink-danger">{error} <button type="button" onClick={load} className="ml-2 underline">Retry</button></p>}
     {loading ? <AdminPageLoading label="Loading support tickets" /> : <div className="grid min-h-[65vh] gap-4 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.8fr)] md:grid-cols-1">

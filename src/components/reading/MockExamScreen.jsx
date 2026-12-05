@@ -10,7 +10,6 @@ import SplitPane from "@/components/exam/SplitPane";
 import ReadingQuestionList from "@/components/exam/ReadingQuestionList";
 import { HeadingDropZone, paragraphLetter } from "@/components/exam/HeadingDragDrop";
 import HighlightablePassage from "@/components/reading/HighlightablePassage";
-import FullscreenToggle from "@/components/shared/FullscreenToggle";
 import ReportPassageIssueButton from "@/components/shared/ReportPassageIssueButton";
 import { useExamSettings } from "@/hooks/useExamSettings";
 import { useExamShortcuts, useTimerWarning } from "@/hooks/useExamShortcuts";
@@ -104,12 +103,11 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
         onSettingsChange={updateSettings}
         helpText="Read each passage on the left and answer the questions on the right. Use the bar at the bottom to move between questions, and flag any you want to come back to. Select words in the passage to highlight them."
       >
-        <FullscreenToggle className="exam-btn hidden sm:inline-flex" />
         {passage && <ReportPassageIssueButton passageTitle={passage.title} className="exam-btn hidden md:inline-flex" />}
         <button type="button" className="exam-btn" onClick={onExit} aria-label="Save & exit" title="Save your answers and leave. The timer keeps running.">
           <LogOut size={16} aria-hidden="true" /><span className="exam-btn-label">Save &amp; exit</span>
         </button>
-        <button type="button" className="exam-btn exam-btn-primary" onClick={() => setReviewOpen(true)}>Submit</button>
+        <button type="button" className="exam-btn exam-btn-primary exam-topbar-submit" onClick={() => setReviewOpen(true)}>Submit</button>
       </ExamTopBar>
 
       <div className="exam-part-strip" aria-live="polite">

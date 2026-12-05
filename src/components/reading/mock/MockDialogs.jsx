@@ -11,7 +11,7 @@ export function MockRepeatDialog({ dialogRef, unusedCount, variantCount, onChoos
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           {unusedCount > 0 && (
             <button type="button" onClick={onChooseAnother} className="min-h-11 rounded-lg border border-fg/20 px-4 text-sm text-fg">
-              Choose another mock
+              Give me a new mock
             </button>
           )}
           <button type="button" onClick={onRepeat} className="min-h-11 rounded-lg bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-600">
@@ -30,7 +30,7 @@ export function MockConsentDialog({ dialogRef, onDecline, onAccept }) {
         <h2 id="mock-consent-title" className="text-2xl font-bold text-fg">Before you start</h2>
         <p className="mt-3 text-fg">The 60-minute timer cannot be paused. You may leave the tab, but the timer keeps running.</p>
         <ul className="mt-3 space-y-2 text-sm leading-6 text-fg-muted">
-          <li>· You can start in a normal browser window; fullscreen is not required.</li>
+          <li>· You can stay in a normal browser window, or use the full screen button at the top of the test.</li>
           <li>· Switching tabs does not submit your attempt. Submit manually when you are finished, or the timer submits when it reaches zero.</li>
           <li>· Your answers are saved as a draft. Refreshing or reopening the mock resumes it while time remains.</li>
         </ul>

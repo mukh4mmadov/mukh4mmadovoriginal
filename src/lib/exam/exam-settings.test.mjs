@@ -5,6 +5,7 @@ import {
   defaultSchemeForSite,
   dueTimerWarning,
   formatTimeLeft,
+  formatTimeShort,
   hasStoredExamScheme,
   isDarkScheme,
   normalizeExamSettings,
@@ -82,4 +83,12 @@ test("a stored scheme choice is kept whatever the site theme is", () => {
   assert.equal(readExamSettings(storage, defaultSchemeForSite(true)).scheme, "standard");
   writeExamSettings(storage, { scheme: "yellow" });
   assert.equal(readExamSettings(storage, defaultSchemeForSite(false)).scheme, "yellow");
+});
+
+test("short time label fits a phone top bar", () => {
+  assert.equal(formatTimeShort(3600), "60 min");
+  assert.equal(formatTimeShort(61), "2 min");
+  assert.equal(formatTimeShort(60), "1 min");
+  assert.equal(formatTimeShort(42), "42 s");
+  assert.equal(formatTimeShort(-5), "0 s");
 });

@@ -332,7 +332,7 @@ export default function ListeningExam({ test, data, hasTranscript = false }) {
         <Link href={fullMock ? "/full-mock" : "/listening"} className="exam-btn" aria-label="Save and exit (your answers are kept)">
           <LogOut size={16} aria-hidden="true" /><span className="exam-btn-label">Exit</span>
         </Link>
-        <button type="button" className="exam-btn exam-btn-primary" onClick={() => setReviewOpen(true)}>Submit</button>
+        <button type="button" className="exam-btn exam-btn-primary exam-topbar-submit" onClick={() => setReviewOpen(true)}>Submit</button>
       </ExamTopBar>
 
       <div className="lis-audio-bar" role="group" aria-label="Recording">

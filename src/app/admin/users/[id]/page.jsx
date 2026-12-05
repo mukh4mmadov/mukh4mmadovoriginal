@@ -11,7 +11,6 @@ import WritingFeedback from "@/components/writing/WritingFeedback";
 import { getWritingTask } from "@/data/writingTasks";
 import { getListeningTest } from "@/data/listeningTests";
 import { getMockBand } from "@/lib/reading/mock-scoring.mjs";
-const formatUzs = (amount) => `${Number(amount).toLocaleString("en-US")} UZS`;
 
 const byUser = (table, column = "user_id") => (id) => supabase.from(table).select("*").eq(column, id);
 const SOURCES = {
@@ -27,8 +26,6 @@ const SOURCES = {
   fullMocks: (id) => byUser("full_mock_results")(id).order("completed_at", { ascending: false }),
   listening: (id) => byUser("listening_attempts")(id).order("completed_at", { ascending: false }),
   writing: (id) => byUser("writing_submissions")(id).order("created_at", { ascending: false }),
-  premium: (id) => byUser("premium_writing_requests")(id).order("created_at", { ascending: false }),
-  creditOrders: (id) => byUser("premium_credit_orders")(id).order("created_at", { ascending: false }),
   review: (id) => byUser("review_queue_items")(id).order("updated_at", { ascending: false }),
   vocabulary: (id) => byUser("vocabulary_items")(id).order("updated_at", { ascending: false }),
   highlights: (id) => byUser("highlights")(id).order("created_at", { ascending: false }).limit(300),
@@ -39,7 +36,6 @@ const SOURCES = {
   aiMessages: (id) => byUser("ai_chat_history")(id).order("created_at", { ascending: false }).limit(300),
   tickets: (id) => byUser("support_tickets", "owner_id")(id).order("created_at", { ascending: false }),
   feedback: (id) => byUser("feedback_messages")(id).order("created_at", { ascending: false }),
-  donations: (id) => byUser("donation_conversations")(id).order("created_at", { ascending: false }),
   push: (id) => supabase.from("push_subscriptions").select("id, created_at, last_active_at, last_notified_at").eq("user_id", id),
   events: (id) => byUser("analytics_events")(id).order("created_at", { ascending: false }).limit(200),
 };
@@ -49,10 +45,10 @@ const TABS = [
   { id: "reading", label: "Reading", keys: ["readingHistory", "readingProgress"] },
   { id: "mocks", label: "Mock tests", keys: ["mockAttempts", "fullMocks"] },
   { id: "listening", label: "Listening", keys: ["listening"] },
-  { id: "writing", label: "Writing", keys: ["writing", "premium", "creditOrders"] },
+  { id: "writing", label: "Writing", keys: ["writing"] },
   { id: "study", label: "Study tools", keys: ["review", "vocabulary", "highlights", "quotes", "achievements", "missions"] },
   { id: "ai", label: "AI coach", keys: ["aiConversations", "aiMessages"] },
-  { id: "support", label: "Support", keys: ["tickets", "feedback", "donations"] },
+  { id: "support", label: "Support", keys: ["tickets", "feedback"] },
   { id: "activity", label: "Activity", keys: ["events", "push"] },
 ];
 
@@ -94,7 +90,7 @@ function Table({ rows, columns, empty = "Nothing saved.", expand, onDelete }) {
                   </td>
                 )}
               </tr>
-              {open === index && <tr><td colSpan={columns.length + 1} className="bg-black/20 p-3">{expand(row)}</td></tr>}
+              {open === index && <tr><td colSpan={columns.length + 1} className="bg-fg/[0.04] p-3">{expand(row)}</td></tr>}
             </Fragment>
           ))}
         </tbody>
@@ -103,7 +99,7 @@ function Table({ rows, columns, empty = "Nothing saved.", expand, onDelete }) {
   );
 }
 
-const Json = ({ value }) => <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/30 p-3 text-xs text-fg-muted">{JSON.stringify(value, null, 2)}</pre>;
+const Json = ({ value }) => <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-fg/[0.06] p-3 text-xs text-fg-muted">{JSON.stringify(value, null, 2)}</pre>;
 
 export default function AdminUserPage() {
   const { id } = useParams();
@@ -138,7 +134,14 @@ export default function AdminUserPage() {
   const counts = useMemo(() => Object.fromEntries(Object.entries(data || {}).map(([key, value]) => [key, Array.isArray(value) ? value.length : value ? 1 : 0])), [data]);
 
   if (!data) return <AdminPageLoading label="Loading learner" />;
-  if (!profile) return <AdminPageError message={errors.profile || "This learner was not found."} onRetry={() => void load()} />;
+  if (!profile) {
+    return (
+      <div>
+        <Link href="/admin/users" className="mb-4 inline-flex items-center gap-2 text-sm text-fg-subtle hover:text-fg"><ArrowLeft size={16} aria-hidden="true" /> All users</Link>
+        <AdminPageError message={errors.profile || "This learner was not found."} onRetry={() => void load()} />
+      </div>
+    );
+  }
 
   const isMe = me?.id === id;
   const run = async (label, action) => {
@@ -220,7 +223,7 @@ export default function AdminUserPage() {
         <section className="mb-4 grid gap-3 rounded-xl border border-brand-400/30 bg-brand-500/5 p-4 sm:grid-cols-2">
           {[["full_name", "Full name"], ["username", "Username"], ["country", "Country"], ["bio", "Bio"]].map(([key, label]) => (
             <label key={key} className="text-sm text-fg-muted">{label}
-              <input value={editing[key] || ""} onChange={(event) => setEditing((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-fg/10 bg-black/20 px-3 text-fg" />
+              <input value={editing[key] || ""} onChange={(event) => setEditing((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-fg/10 bg-canvas px-3 text-fg" />
             </label>
           ))}
           <div className="flex gap-2 sm:col-span-2">
@@ -230,11 +233,11 @@ export default function AdminUserPage() {
         </section>
       )}
 
-      <div role="tablist" aria-label="Learner data" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Learner data" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
         {TABS.map((item) => {
           const total = (item.keys || []).reduce((sum, key) => sum + (counts[key] || 0), 0);
           return (
-            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`${buttonClass} ${tab === item.id ? "border-brand-400 bg-brand-500/15 text-fg" : ""}`}>
+            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`${buttonClass} shrink-0 whitespace-nowrap ${tab === item.id ? "border-brand-400 bg-brand-500/15 text-fg" : ""}`}>
               {item.label}{item.keys ? ` (${total})` : ""}
             </button>
           );
@@ -250,7 +253,7 @@ export default function AdminUserPage() {
                 ["Reading mocks", counts.mockAttempts],
                 ["Listening tests", counts.listening],
                 ["Writing feedback", counts.writing],
-                ["AI Premium requests", counts.premium],
+                ["AI coach messages", counts.aiMessages],
                 ["Full mocks", counts.fullMocks],
                 ["Streak", data.streak ? `${data.streak.current_streak} days (best ${data.streak.longest_streak})` : "—"],
                 ["XP", data.xp ? `${data.xp.total_xp} · level ${data.xp.level}` : "—"],
@@ -261,7 +264,28 @@ export default function AdminUserPage() {
                 </div>
               ))}
             </div>
-            <Section title="Profile"><Json value={profile} /></Section>
+            <Section title="Profile">
+              <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                {[
+                  ["Name", profile.full_name],
+                  ["Username", profile.username && `@${profile.username}`],
+                  ["Email", profile.email],
+                  ["Country", profile.country],
+                  ["Bio", profile.bio],
+                  ["Joined", fmtDate(profile.created_at)],
+                  ["Last updated", fmtDate(profile.updated_at)],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3 border-b border-fg/5 py-1.5">
+                    <dt className="text-fg-subtle">{label}</dt>
+                    <dd className="min-w-0 truncate text-right font-medium text-fg">{value || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm text-ink-brand">All profile fields</summary>
+                <div className="mt-2"><Json value={profile} /></div>
+              </details>
+            </Section>
             <Section title="Study goal" error={errors.goal}>{data.goal ? <Json value={data.goal} /> : <p className="text-sm text-fg-subtle">No goal set.</p>}</Section>
             <Section title="Reading statistics" error={errors.stats}>{data.stats ? <Json value={data.stats} /> : <p className="text-sm text-fg-subtle">None.</p>}</Section>
             <Section title="Settings" error={errors.settings}>{data.settings ? <Json value={data.settings} /> : <p className="text-sm text-fg-subtle">Defaults.</p>}</Section>
@@ -336,23 +360,6 @@ export default function AdminUserPage() {
                 { label: "Words", value: (row) => row.word_count },
                 { label: "Band", value: (row) => fmtBand(row.overall_band) },
                 { label: "Submitted", value: (row) => fmtDate(row.created_at) },
-              ]} />
-            </Section>
-            <Section title="AI Premium requests (archived)" count={counts.premium} error={errors.premium}>
-              <Table rows={data.premium} onDelete={(row) => deleteRow("premium_writing_requests", row)} expand={(row) => <Json value={row} />} columns={[
-                { label: "Code", value: (row) => <span className="font-mono">{row.code}</span> },
-                { label: "Status", value: (row) => row.status },
-                { label: "Amount", value: (row) => formatUzs(row.price_uzs) },
-                { label: "Requested", value: (row) => fmtDate(row.created_at) },
-              ]} />
-            </Section>
-            <Section title="Bundle orders (archived)" count={counts.creditOrders} error={errors.creditOrders}>
-              <Table rows={data.creditOrders} columns={[
-                { label: "Code", value: (row) => <span className="font-mono">{row.code}</span> },
-                { label: "Bundle", value: (row) => `${row.credits} checks` },
-                { label: "Amount", value: (row) => formatUzs(row.price_uzs) },
-                { label: "Status", value: (row) => row.status },
-                { label: "Ordered", value: (row) => fmtDate(row.created_at) },
               ]} />
             </Section>
           </>
@@ -441,13 +448,6 @@ export default function AdminUserPage() {
                 { label: "Subject", value: (row) => row.subject },
                 { label: "Status", value: (row) => row.status },
                 { label: "Created", value: (row) => fmtDate(row.created_at) },
-              ]} />
-            </Section>
-            <Section title="Donations (archived)" count={counts.donations} error={errors.donations}>
-              <Table rows={data.donations} columns={[
-                { label: "Status", value: (row) => row.status },
-                { label: "Created", value: (row) => fmtDate(row.created_at) },
-                { label: "Resolved", value: (row) => fmtDate(row.resolved_at) },
               ]} />
             </Section>
           </>

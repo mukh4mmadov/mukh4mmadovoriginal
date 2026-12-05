@@ -4,10 +4,10 @@ import { hasUsedFullMockVariant } from "@/lib/reading/mock-test";
 
 export default function FullMockPicker({ variants, selectedVariantId, history, onSelect }) {
   return (
-    <section aria-labelledby="full-mock-picker-title" className="mt-7">
+    <section aria-labelledby="full-mock-picker-title" className="mt-4">
       <div className="mb-3">
-        <h2 id="full-mock-picker-title" className="text-xl font-bold text-fg">Choose a mock</h2>
-        <p className="mt-1 text-sm text-fg-muted">Pick any numbered 40-question test. Completed mocks stay marked here.</p>
+        <h2 id="full-mock-picker-title" className="sr-only">Choose a mock</h2>
+        <p className="text-sm text-fg-muted">Pick any numbered 40-question test. Completed mocks stay marked here.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {variants.map((variant, index) => {
@@ -22,7 +22,7 @@ export default function FullMockPicker({ variants, selectedVariantId, history, o
               aria-pressed={selected}
               aria-label={`Mock ${mockNumber}${attempt ? `, completed, score ${attempt.rawScore} out of 40` : ", not completed"}`}
               onClick={() => onSelect(variant)}
-              className={`min-h-32 rounded-2xl border p-4 text-left transition-colors ${selected ? "border-sky-300 bg-sky-950/70 ring-2 ring-sky-300/60" : "border-fg/15 bg-surface hover:border-slate-400"}`}
+              className={`min-h-32 rounded-2xl border p-4 text-left transition-colors ${selected ? "border-brand-400 bg-brand-500/10 ring-2 ring-brand-400/50" : "border-fg/15 bg-surface hover:border-slate-400"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-lg font-bold text-fg">Mock {mockNumber}</span>

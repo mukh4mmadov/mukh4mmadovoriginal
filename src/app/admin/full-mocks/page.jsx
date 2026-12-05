@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, RefreshCw, Trophy } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { AdminPageError, AdminPageLoading } from "@/components/admin/AdminPageStatus";
+import { AdminPageHeader, ResultsTabs } from "@/components/admin/AdminUI";
 import { downloadCsv } from "@/lib/admin/csv.mjs";
 
 const band = (value) => (value == null ? "—" : Number(value).toFixed(1));
@@ -36,13 +37,18 @@ export default function AdminFullMocksPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  if (error && !rows) return <AdminPageError message={error} onRetry={() => void load()} />;
-  if (!rows) return <AdminPageLoading label="Loading full mocks" />;
+  const header = (
+    <>
+      <AdminPageHeader icon={Trophy} title="Full mock results" description="Listening + Reading + Writing mocks finished by signed-in learners, newest first." />
+      <ResultsTabs />
+    </>
+  );
+  if (error && !rows) return <div>{header}<AdminPageError message={error} onRetry={() => void load()} /></div>;
+  if (!rows) return <div>{header}<AdminPageLoading label="Loading full mocks" /></div>;
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3"><Trophy className="text-ink-brand" size={28} aria-hidden="true" /><h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Full mock results</h1></div>
-      <p className="mb-6 text-sm text-fg-subtle">Listening + Reading + Writing mocks finished by signed-in learners, newest first.</p>
+      {header}
       <div className="mb-4 flex flex-wrap justify-between gap-3">
         <p className="text-sm text-fg-muted">{rows.length} results</p>
         <div className="flex gap-2">
@@ -54,7 +60,7 @@ export default function AdminFullMocksPage() {
         <table className="w-full min-w-[720px] text-sm">
           <thead><tr className="border-b border-fg/10 text-left text-xs uppercase tracking-wide text-fg-subtle">{["Learner", "Overall", "Listening", "Reading", "Writing", "Finished"].map((label) => <th key={label} className="p-4">{label}</th>)}</tr></thead>
           <tbody>
-            {rows.length === 0 ? <tr><td colSpan={6} className="p-10 text-center text-fg-subtle">No full mocks finished yet.</td></tr> : rows.map((row) => (
+            {rows.length === 0 ? <tr><td colSpan={6} className="p-6 text-left text-fg-subtle sm:p-10 sm:text-center">No full mocks finished yet.</td></tr> : rows.map((row) => (
               <tr key={`${row.user_id}-${row.id}`} className="border-b border-fg/10 text-fg">
                 <td className="p-4"><Link href={`/admin/users/${row.user_id}`} className="font-medium text-fg underline-offset-2 hover:underline">{row.user?.full_name || row.user?.email || "Learner"}</Link><p className="text-xs text-fg-subtle">{row.user?.email}</p></td>
                 <td className="p-4 text-lg font-bold text-fg">{band(row.overall_band)}</td>

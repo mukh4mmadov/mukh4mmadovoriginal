@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Edit, Trash2, CheckCircle, Clock, Circle, Calendar, X } from 'lucide-react';
+import { Map as MapIcon, Plus, Edit, Trash2, CheckCircle, Clock, Circle, Calendar, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { AdminPageError, AdminPageLoading } from '@/components/admin/AdminPageStatus';
 import { useModalAccessibility } from '@/hooks/useModalAccessibility';
+import { AdminPageHeader, adminPrimaryButton } from '@/components/admin/AdminUI';
 import { sortRoadmapItems } from '@/lib/roadmap';
 
 export default function AdminRoadmap() {
@@ -168,16 +169,17 @@ export default function AdminRoadmap() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Roadmap</h1>
-        <button
-          onClick={(event) => openForm(null, event)}
-          className="flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-lg transition-colors"
-        >
-          <Plus size={18} />
-          Add Item
-        </button>
-      </div>
+      <AdminPageHeader
+        icon={MapIcon}
+        title="Roadmap"
+        description="Planned, in-progress and finished work shown on the public roadmap page."
+        actions={(
+          <button type="button" onClick={(event) => openForm(null, event)} className={adminPrimaryButton}>
+            <Plus size={18} aria-hidden="true" />
+            Add item
+          </button>
+        )}
+      />
 
       {actionError && <p role="alert" className="mb-6 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-ink-danger">{actionError}</p>}
       <div className="space-y-8">
