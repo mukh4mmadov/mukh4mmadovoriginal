@@ -11,7 +11,7 @@ import WritingFeedback from "@/components/writing/WritingFeedback";
 import { getWritingTask } from "@/data/writingTasks";
 import { getListeningTest } from "@/data/listeningTests";
 import { getMockBand } from "@/lib/reading/mock-scoring.mjs";
-import { formatUzs } from "@/lib/writing/premium.mjs";
+const formatUzs = (amount) => `${Number(amount).toLocaleString("en-US")} UZS`;
 
 const byUser = (table, column = "user_id") => (id) => supabase.from(table).select("*").eq(column, id);
 const SOURCES = {
@@ -29,7 +29,6 @@ const SOURCES = {
   writing: (id) => byUser("writing_submissions")(id).order("created_at", { ascending: false }),
   premium: (id) => byUser("premium_writing_requests")(id).order("created_at", { ascending: false }),
   creditOrders: (id) => byUser("premium_credit_orders")(id).order("created_at", { ascending: false }),
-  credits: (id) => supabase.rpc("premium_credit_balance", { p_user_id: id }),
   review: (id) => byUser("review_queue_items")(id).order("updated_at", { ascending: false }),
   vocabulary: (id) => byUser("vocabulary_items")(id).order("updated_at", { ascending: false }),
   highlights: (id) => byUser("highlights")(id).order("created_at", { ascending: false }).limit(300),
@@ -339,16 +338,15 @@ export default function AdminUserPage() {
                 { label: "Submitted", value: (row) => fmtDate(row.created_at) },
               ]} />
             </Section>
-            <Section title="AI Premium requests" count={counts.premium} error={errors.premium}>
+            <Section title="AI Premium requests (archived)" count={counts.premium} error={errors.premium}>
               <Table rows={data.premium} onDelete={(row) => deleteRow("premium_writing_requests", row)} expand={(row) => <Json value={row} />} columns={[
                 { label: "Code", value: (row) => <span className="font-mono">{row.code}</span> },
                 { label: "Status", value: (row) => row.status },
                 { label: "Amount", value: (row) => formatUzs(row.price_uzs) },
                 { label: "Requested", value: (row) => fmtDate(row.created_at) },
               ]} />
-              <Link href="/admin/writing-premium" className="mt-3 inline-block text-sm text-brand-300 underline">Open AI Premium Writing</Link>
             </Section>
-            <Section title={`Bundle orders · ${data.credits ?? 0} credits left`} count={counts.creditOrders} error={errors.creditOrders}>
+            <Section title="Bundle orders (archived)" count={counts.creditOrders} error={errors.creditOrders}>
               <Table rows={data.creditOrders} columns={[
                 { label: "Code", value: (row) => <span className="font-mono">{row.code}</span> },
                 { label: "Bundle", value: (row) => `${row.credits} checks` },
@@ -445,7 +443,7 @@ export default function AdminUserPage() {
                 { label: "Created", value: (row) => fmtDate(row.created_at) },
               ]} />
             </Section>
-            <Section title="Donations" count={counts.donations} error={errors.donations}>
+            <Section title="Donations (archived)" count={counts.donations} error={errors.donations}>
               <Table rows={data.donations} columns={[
                 { label: "Status", value: (row) => row.status },
                 { label: "Created", value: (row) => fmtDate(row.created_at) },

@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   clampQuestion,
+  defaultSchemeForSite,
   dueTimerWarning,
   formatTimeLeft,
+  hasStoredExamScheme,
   isDarkScheme,
   normalizeExamSettings,
   readExamSettings,
@@ -60,4 +62,24 @@ test("warns once at 10 and 5 minutes left", () => {
   assert.equal(dueTimerWarning(590, [10]), null);
   assert.equal(dueTimerWarning(300, [10]), 5);
   assert.equal(dueTimerWarning(1200, []), null);
+});
+
+test("scheme follows the site theme until the user picks one", () => {
+  const storage = memoryStorage();
+  assert.equal(hasStoredExamScheme(storage), false);
+  assert.equal(readExamSettings(storage, defaultSchemeForSite(true)).scheme, "inverse");
+  assert.equal(readExamSettings(storage, defaultSchemeForSite(false)).scheme, "standard");
+  writeExamSettings(storage, { textSize: "large", scheme: "inverse" }, { persistScheme: false });
+  assert.equal(hasStoredExamScheme(storage), false);
+  assert.equal(readExamSettings(storage, "standard").textSize, "large");
+  assert.equal(readExamSettings(storage, "inverse").scheme, "inverse");
+});
+
+test("a stored scheme choice is kept whatever the site theme is", () => {
+  const storage = memoryStorage();
+  writeExamSettings(storage, { scheme: "standard" });
+  assert.equal(hasStoredExamScheme(storage), true);
+  assert.equal(readExamSettings(storage, defaultSchemeForSite(true)).scheme, "standard");
+  writeExamSettings(storage, { scheme: "yellow" });
+  assert.equal(readExamSettings(storage, defaultSchemeForSite(false)).scheme, "yellow");
 });

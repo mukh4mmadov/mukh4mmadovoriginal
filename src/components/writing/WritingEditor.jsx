@@ -5,16 +5,13 @@ import Link from "next/link";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAccountUserId } from "@/lib/auth/account";
-import { countWords, WRITING_TASK_RULES } from "@/data/writingTasks";
+import { WRITING_TASK_RULES } from "@/data/writingTasks";
 import { saveWritingResultLocally, writingDraftKey } from "@/lib/writing/writing-history.mjs";
 import { makeAttemptUuid } from "@/lib/reading/reading-attempt-outbox.mjs";
 import WritingExamScreen from "@/components/writing/WritingExamScreen";
 import WritingFeedback from "@/components/writing/WritingFeedback";
 import ShareResultButton from "@/components/shared/ShareResultButton";
 import { requestWritingFeedback } from "@/lib/writing/request-feedback";
-import { premiumEssays } from "@/lib/writing/premium.mjs";
-import { createPremiumRequest, createPremiumRequestWithCredits, getCreditBalance } from "@/lib/writing/premium-requests";
-import { PremiumRequestSaved } from "@/components/writing/PremiumPayment";
 
 export default function WritingEditor({ task }) {
   const rules = WRITING_TASK_RULES[task.task];
@@ -25,13 +22,6 @@ export default function WritingEditor({ task }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
-  const [premiumRequest, setPremiumRequest] = useState(null);
-  const [credits, setCredits] = useState(0);
-
-  useEffect(() => {
-    if (!accountUserId) { setCredits(0); return; }
-    getCreditBalance().then(setCredits).catch(() => setCredits(0));
-  }, [accountUserId]);
 
   useEffect(() => {
     let saved = null;
@@ -51,24 +41,11 @@ export default function WritingEditor({ task }) {
     }
   }, [task.slug]);
 
-  const submit = async ({ essays, elapsed, mode }) => {
+  const submit = async ({ essays, elapsed }) => {
     const essay = essays[task.slug] || "";
     setError("");
     setStatus("loading");
     try {
-      if (mode === "premium") {
-        const request = await (async () => {
-          const chosen = premiumEssays([task], essays, countWords);
-          return credits >= chosen.length && chosen.length > 0
-            ? createPremiumRequestWithCredits(chosen)
-            : createPremiumRequest(accountUserId, chosen);
-        })();
-        window.localStorage.removeItem(writingDraftKey(task.slug));
-        setPremiumRequest(request);
-        setStatus("premium");
-        window.scrollTo({ top: 0 });
-        return;
-      }
       const data = await requestWritingFeedback(task.slug, essay, elapsed);
       const saved = {
         id: data.submission?.id || makeAttemptUuid(),
@@ -98,8 +75,6 @@ export default function WritingEditor({ task }) {
     setDraft(null);
     setAttempt((value) => value + 1);
   };
-
-  if (status === "premium" && premiumRequest) return <PremiumRequestSaved request={premiumRequest} />;
 
   if (status === "done" && result) {
     return (
@@ -148,8 +123,6 @@ export default function WritingEditor({ task }) {
       onSubmit={submit}
       submitting={status === "loading"}
       blockedReason={blockedReason}
-      premium
-      premiumCredits={credits}
     >
       {status === "loading" && <p role="status" className="exam-toast">Marking your answer… this takes about 20 seconds.</p>}
       {error && <p role="alert" className="exam-toast" style={{ borderColor: "var(--exam-flag)" }}>{error}</p>}

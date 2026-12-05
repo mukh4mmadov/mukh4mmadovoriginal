@@ -180,7 +180,7 @@ export default function PracticeExamScreen({
         onMobileTabChange={setMobileTab}
         left={(
           <div className="exam-passage">
-            <h2>{passage.title}</h2>
+            <h1>{passage.title}</h1>
             <HighlightablePassage
               paragraphs={passage.paragraphs}
               fontSize="inherit"

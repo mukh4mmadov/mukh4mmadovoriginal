@@ -13,6 +13,13 @@ const nextConfig = {
         destination: "/admin/readingmock-results",
         permanent: true,
       },
+      { source: "/writing/premium", destination: "/writing", permanent: true },
+      { source: "/support", destination: "/contact", permanent: true },
+      { source: "/invite", destination: "/home", permanent: true },
+      { source: "/invite/:code", destination: "/home", permanent: true },
+      { source: "/admin/writing-premium", destination: "/admin", permanent: true },
+      { source: "/admin/donations", destination: "/admin", permanent: true },
+      { source: "/admin/invites", destination: "/admin", permanent: true },
     ];
   },
   async headers() {

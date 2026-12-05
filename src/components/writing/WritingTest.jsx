@@ -13,9 +13,6 @@ import { makeAttemptUuid } from "@/lib/reading/reading-attempt-outbox.mjs";
 import WritingExamScreen from "@/components/writing/WritingExamScreen";
 import WritingFeedback from "@/components/writing/WritingFeedback";
 import ShareResultButton from "@/components/shared/ShareResultButton";
-import { PremiumRequestSaved } from "@/components/writing/PremiumPayment";
-import { premiumEssays } from "@/lib/writing/premium.mjs";
-import { createPremiumRequest, createPremiumRequestWithCredits, getCreditBalance } from "@/lib/writing/premium-requests";
 import { fullMockFor, saveFullMockResult } from "@/lib/mock/full-mock.mjs";
 
 const DRAFT_KEY = "ielts-writing-test-draft-v1";
@@ -44,13 +41,6 @@ export default function WritingTest() {
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [results, setResults] = useState([]);
-  const [premiumRequest, setPremiumRequest] = useState(null);
-  const [credits, setCredits] = useState(0);
-
-  useEffect(() => {
-    if (!accountUserId) { setCredits(0); return; }
-    getCreditBalance().then(setCredits).catch(() => setCredits(0));
-  }, [accountUserId]);
   const [fullMock, setFullMock] = useState(null);
   const [fullMockDone, setFullMockDone] = useState(false);
 
@@ -95,29 +85,9 @@ export default function WritingTest() {
     setStage("writing");
   };
 
-  const submit = async ({ essays, elapsed, mode }) => {
+  const submit = async ({ essays, elapsed }) => {
     setStage("marking");
     setError("");
-    if (mode === "premium") {
-      try {
-        const request = await (async () => {
-          const chosen = premiumEssays(pair, essays, countWords);
-          return credits >= chosen.length && chosen.length > 0
-            ? createPremiumRequestWithCredits(chosen)
-            : createPremiumRequest(accountUserId, chosen);
-        })();
-        setPremiumRequest(request);
-        try { window.localStorage.removeItem(DRAFT_KEY); } catch {  }
-        finishFullMock({ band: null, pending: true, premiumRequestId: request.id });
-        setStage("premium");
-        window.scrollTo({ top: 0 });
-      } catch (cause) {
-        setError(cause.message);
-        setInitial({ essays, elapsed });
-        setStage("writing");
-      }
-      return;
-    }
     const marked = [];
     for (const [index, task] of pair.entries()) {
       const essay = essays[task.slug] || "";
@@ -174,8 +144,6 @@ export default function WritingTest() {
     </div>
   );
 
-  if (stage === "premium" && premiumRequest) return <>{fullMockLink}<PremiumRequestSaved request={premiumRequest} /></>;
-
   if (stage === "writing" || stage === "marking") {
     const blockedReason = isLoading
       ? "Checking your account…"
@@ -195,8 +163,6 @@ export default function WritingTest() {
         blockedReason={blockedReason}
         exitLabel="Save & exit"
         exitHref={fullMock ? "/full-mock" : "/writing"}
-        premium
-        premiumCredits={credits}
       >
         {progress && <p role="status" className="exam-toast">{progress}</p>}
         {error && !progress && <p role="alert" className="exam-toast" style={{ borderColor: "var(--exam-flag)" }}>{error}</p>}

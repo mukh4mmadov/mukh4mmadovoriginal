@@ -39,7 +39,7 @@ export function buildWritingUserMessage(task, essay) {
   return `Task ${task.task} (${task.type}) question:\n${task.prompt}\n${task.instructions}${visual}\n\nLearner's response:\n"""\n${essay}\n"""`;
 }
 
-const PREMIUM_INSTRUCTIONS = `This is an AI Premium check, so be more thorough than a quick review:
+const DETAILED_INSTRUCTIONS = `This is a detailed check, so be thorough:
 - Give each criterion a detailed comment of 4-6 sentences that quotes examples from the response.
 - List every sentence or phrase that has a mistake, in the order it appears, in "corrections" (up to 40).
 - Write "rewrite": the learner's own response rewritten at Band 8-9. Keep their ideas, position and paragraph plan, improve language and development, and separate paragraphs with a blank line.
@@ -61,7 +61,7 @@ Reply with JSON only, in exactly this shape:
   "studyPlan": ["1. ...", "2. ...", "3. ..."]
 }`;
 
-export function buildPremiumPrompt(task, essay) {
+export function buildDetailedSystemPrompt(task) {
   const examiner = buildWritingSystemPrompt(task).split("\n\nReply with JSON only")[0];
-  return `${examiner}\n\n${PREMIUM_INSTRUCTIONS}\n\n${buildWritingUserMessage(task, essay)}`;
+  return `${examiner}\n\n${DETAILED_INSTRUCTIONS}`;
 }

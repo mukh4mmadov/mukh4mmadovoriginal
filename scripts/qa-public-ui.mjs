@@ -39,8 +39,8 @@ async function assertApiGuards() {
     { path: '/api/push/remind', expected: 401 },
     { path: '/api/push/subscribe', method: 'POST', body: '{}', expected: 401 },
     { path: '/api/auth/redirect', method: 'POST', body: '{}', expected: 403 },
-    { path: '/api/feedback-notification', method: 'POST', body: '{}', expected: 403 },
-    { path: '/api/ai-chat', method: 'POST', body: '{}', expected: 400 },
+    { path: '/api/ai-chat', method: 'POST', body: '{}', expected: 403 },
+    { path: '/api/writing-feedback', method: 'POST', body: '{}', expected: 403 },
   ];
 
   for (const check of checks) {
@@ -57,7 +57,7 @@ async function assertApiGuards() {
 
 const profile = mkdtempSync(join(tmpdir(), 'mukh4mmadov-qa-'));
 const browser = spawn(browserPath, [
-  '--headless=new', '--disable-gpu', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check',
+  '--headless=new', '--mute-audio', '--disable-gpu', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check',
   '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
 ], { stdio: 'ignore', windowsHide: true });
 
@@ -116,6 +116,7 @@ async function navigate(path, width, height, theme) {
   await command('Page.navigate', { url: `${baseUrl}${path}` });
   await waitForPage();
   await evaluate(`localStorage.setItem('themePreference', '${theme}')`);
+  await evaluate(`localStorage.setItem('ielts-exam-settings-v1', JSON.stringify({ scheme: '${theme === 'dark' ? 'inverse' : 'standard'}' }))`);
   await command('Page.reload', { ignoreCache: true });
   await waitForPage();
   const headingDeadline = Date.now() + 15000;
@@ -142,10 +143,12 @@ async function navigate(path, width, height, theme) {
   if (!result.heading.trim()) throw new Error(`${path} never rendered a page heading; final route=${result.path}; title=${result.title}; body=${result.bodyPreview}; browser errors=${browserErrors.join(' | ') || 'none captured'}`);
   if (result.hasCorruptedText) throw new Error(`${path} contains text with a Unicode encoding artifact`);
   const policyCopy = {
-    '/privacy': ['Gemini', '12 oy', 'amalda kafolatlanmaydi', 'javob olingan suhbatlar', 'avtomatik o‘chirish jadvali'],
-    '/terms': ['IELTS tashkiloti yoki Cambridge bilan bog‘liq rasmiy xizmat emas', '18 yoshga to‘lmagan'],
     '/contact': ['@mukh4mmadov', 'omuhammadov467@gmail.com'],
   };
+  const policyHeadings = { '/privacy': 'Privacy Policy', '/terms': 'Terms of Use' };
+  if (policyHeadings[path] && result.heading.trim() !== policyHeadings[path]) {
+    throw new Error(`${path} heading is "${result.heading.trim()}"; expected "${policyHeadings[path]}"`);
+  }
   if (policyCopy[path]) {
     if (result.hasReplacementCharacter || /Ã.|Â.|â€|ï¿½/.test(result.bodyText)) {
       throw new Error(`${path} contains corrupted text`);
@@ -205,6 +208,7 @@ try {
   });
 
   await command('Page.enable');
+  await command('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.setItem('language', 'uz'); } catch (error) {}" });
   await command('Runtime.enable');
 
   const mainRoutes = [

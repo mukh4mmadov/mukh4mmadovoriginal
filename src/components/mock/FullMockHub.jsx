@@ -11,8 +11,7 @@ import ShareResultButton from "@/components/shared/ShareResultButton";
 import { getAccountUserId } from "@/lib/auth/account";
 import { findFullMockVariants, hasUsedFullMockVariant, MOCK_STORAGE_KEY } from "@/lib/reading/mock-test";
 import { readListeningHistory } from "@/lib/listening/listening-results.mjs";
-import { combinedWritingBand, pickWritingTestPair } from "@/lib/writing/writing-feedback.mjs";
-import { listMyPremiumRequests } from "@/lib/writing/premium-requests";
+import { pickWritingTestPair } from "@/lib/writing/writing-feedback.mjs";
 import { supabase } from "@/lib/supabase/client";
 import {
   createFullMock, FULL_MOCK_KEY, FULL_MOCK_PARTS, fullMockOverall, readFullMock, recordPartResult, writeFullMock,
@@ -77,7 +76,6 @@ function ResultCard({ session, name }) {
                 <p className="mt-1 text-xs text-slate-400">{part.label}</p>
                 <p className="text-2xl font-bold text-white">{formatBand(result?.band)}</p>
                 {part.id !== "writing" && result?.score != null && <p className="text-xs text-slate-400">{result.score}/{result.total || 40}</p>}
-                {part.id === "writing" && result?.pending && <p className="text-xs text-amber-300">AI Premium pending</p>}
                 {part.id === "writing" && result?.skipped && <p className="text-xs text-slate-400">Not marked</p>}
               </div>
             );
@@ -99,25 +97,6 @@ export default function FullMockHub() {
 
   const refresh = useCallback(() => setState(readFullMock(window.localStorage)), []);
   useEffect(() => { refresh(); }, [refresh]);
-
-  useEffect(() => {
-    if (!accountUserId || !state) return;
-    const waiting = [state.active, ...state.history].filter((session) => session?.results?.writing?.pending);
-    if (!waiting.length) return;
-    let active = true;
-    listMyPremiumRequests(accountUserId).then((requests) => {
-      if (!active) return;
-      for (const session of waiting) {
-        const request = requests.find((item) => item.id === session.results.writing.premiumRequestId);
-        if (request?.status !== "done" || !Array.isArray(request.feedback)) continue;
-        const bands = request.feedback.map((item) => item?.overall);
-        const band = bands.length === 2 ? combinedWritingBand(bands[0], bands[1]) : bands[0] ?? null;
-        writeFullMock(window.localStorage, { ...session, results: { ...session.results, writing: { ...session.results.writing, band, pending: false } } });
-      }
-      refresh();
-    }).catch(() => {  });
-    return () => { active = false; };
-  }, [accountUserId, state, refresh]);
 
   useEffect(() => {
     if (!accountUserId || !supabase || !state?.history.length) return;

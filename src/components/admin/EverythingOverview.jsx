@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase/client";
-import { formatUzs } from "@/lib/writing/premium.mjs";
 
 const WEEK_AGO = () => new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 const count = (table, build = (query) => query) => build(supabase.from(table).select("*", { count: "exact", head: true }));
@@ -24,7 +23,6 @@ const CARDS = [
 
 export default function EverythingOverview() {
   const [values, setValues] = useState(null);
-  const [premium, setPremium] = useState(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -34,40 +32,12 @@ export default function EverythingOverview() {
       const [all, week] = await Promise.all([card.all(), card.week ? card.week(since) : Promise.resolve(null)]);
       return { all: all.error ? null : all.count, week: week && !week.error ? week.count : null };
     })).then((results) => { if (active) setValues(results); });
-    supabase.from("premium_writing_requests").select("status, price_uzs, credits_used").then(({ data, error }) => {
-      if (!active || error) return;
-      const summary = { awaiting_payment: 0, paid: 0, done: 0, rejected: 0, revenue: 0 };
-      for (const row of data || []) {
-        summary[row.status] = (summary[row.status] || 0) + 1;
-        if ((row.status === "paid" || row.status === "done") && !row.credits_used) summary.revenue += Number(row.price_uzs) || 0;
-      }
-      supabase.from("premium_credit_orders").select("price_uzs, status").eq("status", "paid").then(({ data: orders }) => {
-        if (!active) return;
-        setPremium({ ...summary, revenue: summary.revenue + (orders || []).reduce((sum, order) => sum + (Number(order.price_uzs) || 0), 0) });
-      });
-    });
     return () => { active = false; };
   }, []);
 
   return (
     <section className="mb-8" aria-labelledby="everything-title">
       <h2 id="everything-title" className="mb-3 text-xl font-bold text-white">Everything at a glance</h2>
-      {premium && (
-        <Link href="/admin/writing-premium" className="mb-4 grid gap-3 rounded-xl border border-amber-400/30 bg-amber-500/[0.06] p-4 hover:bg-amber-500/10 sm:grid-cols-5">
-          {[
-            ["AI Premium revenue", formatUzs(premium.revenue)],
-            ["Waiting for payment", premium.awaiting_payment],
-            ["Paid · to check", premium.paid],
-            ["Done", premium.done],
-            ["Rejected", premium.rejected],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <p className="text-xs uppercase tracking-wide text-amber-200">{label}</p>
-              <p className={`mt-1 text-xl font-bold ${label === "Paid · to check" && premium.paid ? "text-amber-300" : "text-white"}`}>{value}</p>
-            </div>
-          ))}
-        </Link>
-      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {CARDS.map((card, index) => {
           const value = values?.[index];

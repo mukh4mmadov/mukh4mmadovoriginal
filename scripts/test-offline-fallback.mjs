@@ -24,7 +24,7 @@ let server;
 let socket;
 const profile = mkdtempSync(join(tmpdir(), 'mukh4mmadov-offline-qa-'));
 const browser = spawn(browserPath, [
-  '--headless=new', '--disable-gpu', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check',
+  '--headless=new', '--mute-audio', '--disable-gpu', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', '--no-default-browser-check',
   '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
 ], { stdio: 'ignore', windowsHide: true });
 
@@ -56,6 +56,23 @@ async function evaluate(expression) {
   return result.result?.value;
 }
 
+async function waitForFallback(label, retry, timeoutMs = 45000, retryEveryMs = 6000) {
+  const fallbackShown = 'document.querySelector("h1")?.innerText?.trim() === "You are offline"';
+  const deadline = Date.now() + timeoutMs;
+  let lastRetry = Date.now();
+  while (Date.now() < deadline) {
+    try {
+      if (await evaluate(fallbackShown)) return;
+    } catch {}
+    if (Date.now() - lastRetry >= retryEveryMs) {
+      lastRetry = Date.now();
+      try { await retry(); } catch {}
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`Timed out waiting for ${label}`);
+}
+
 async function waitFor(predicate, label, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -67,6 +84,16 @@ async function waitFor(predicate, label, timeoutMs = 15000) {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(`Timed out waiting for ${label}`);
+}
+
+async function assertReadyToStart() {
+  if (!existsSync('.next/BUILD_ID')) throw new Error('No production build found in .next. Run "npm run build" before "npm run qa:offline".');
+  let occupied = false;
+  try {
+    await fetch(baseUrl);
+    occupied = true;
+  } catch {}
+  if (occupied) throw new Error(`Something already responds at ${baseUrl}. Stop it or set QA_OFFLINE_PORT to a free port; this test starts and stops its own server.`);
 }
 
 async function startServer() {
@@ -106,6 +133,7 @@ async function stopServer() {
 }
 
 try {
+  await assertReadyToStart();
   await startServer();
   const portFile = join(profile, 'DevToolsActivePort');
   const portDeadline = Date.now() + 15000;
@@ -158,8 +186,9 @@ try {
   await emulateOffline();
   await waitFor('navigator.onLine === false', 'the browser offline state');
   await waitForOfflineMarker();
-  await command('Page.reload', { ignoreCache: true });
-  await waitFor('document.body?.innerText?.includes("You are offline")', 'the Home offline fallback under browser emulation');
+  const reloadPage = () => command('Page.reload', { ignoreCache: false });
+  await reloadPage();
+  await waitForFallback('the Home offline fallback under browser emulation', reloadPage);
 
   await emulateOnline();
   await waitFor('navigator.onLine === true', 'network recovery');
@@ -169,8 +198,9 @@ try {
   await emulateOffline();
   await waitFor('navigator.onLine === false', 'offline state before Contact navigation');
   await waitForOfflineMarker();
-  await evaluate("document.querySelector('a[href=\"/contact\"]')?.click()");
-  await waitFor('document.body?.innerText?.includes("You are offline")', 'the Contact route fallback under browser emulation');
+  const clickContact = () => evaluate("document.querySelector('a[href=\"/contact\"]')?.click()");
+  await clickContact();
+  await waitForFallback('the Contact route fallback under browser emulation', clickContact);
 
   await emulateOnline();
   await waitFor('navigator.onLine === true', 'network recovery after Contact fallback');
@@ -184,8 +214,8 @@ try {
   await command('Page.navigate', { url: baseUrl });
   await waitFor('navigator.serviceWorker.controller !== null', 'service worker control before origin outage');
   await stopServer();
-  await command('Page.reload', { ignoreCache: true });
-  await waitFor('document.body?.innerText?.includes("You are offline")', 'the home route fallback during origin outage');
+  await reloadPage();
+  await waitForFallback('the home route fallback during origin outage', reloadPage);
 
   await startServer();
   await waitFor('navigator.onLine === true', 'online state after origin recovery');

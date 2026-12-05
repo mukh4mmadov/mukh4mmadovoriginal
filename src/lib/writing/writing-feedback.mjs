@@ -33,7 +33,7 @@ const list = (value, maxItems, limit) => (Array.isArray(value) ? value : [])
   .slice(0, maxItems);
 
 const FREE_LIMITS = { comment: 700, summary: 600, strengths: 4, improvements: 5, corrections: 5 };
-const PREMIUM_LIMITS = { comment: 1600, summary: 1000, strengths: 5, improvements: 6, corrections: 40 };
+const DETAILED_LIMITS = { comment: 1600, summary: 1000, strengths: 5, improvements: 6, corrections: 40 };
 
 export function parseWritingFeedback(raw, limits = FREE_LIMITS) {
   const data = extractJson(raw);
@@ -69,8 +69,8 @@ export function parseWritingFeedback(raw, limits = FREE_LIMITS) {
   };
 }
 
-export function parsePremiumFeedback(raw) {
-  const base = parseWritingFeedback(raw, PREMIUM_LIMITS);
+export function parseDetailedFeedback(raw) {
+  const base = parseWritingFeedback(raw, DETAILED_LIMITS);
   if (!base) return null;
   const data = extractJson(raw);
   const rewrite = String(data.rewrite ?? "")
@@ -82,7 +82,7 @@ export function parsePremiumFeedback(raw) {
     .slice(0, 5000);
   return {
     ...base,
-    premium: true,
+    detailed: true,
     rewrite,
     studyPlan: list(data.studyPlan, 3, 400),
   };

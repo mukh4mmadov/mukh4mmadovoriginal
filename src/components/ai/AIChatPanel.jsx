@@ -255,7 +255,6 @@ export default function AIChatPanel({
           ],
           context,
           personality,
-          provider: "gemini",
         }),
       });
 

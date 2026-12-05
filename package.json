@@ -9,7 +9,7 @@
     "start": "next start",
     "qa:public": "node scripts/qa-public-ui.mjs",
     "qa:offline": "node scripts/test-offline-fallback.mjs",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "node --test \"src/lib/**/*.test.mjs\" && node scripts/test-reading-attempt-outbox.mjs && node scripts/test-admin-analytics-series.mjs"
   },
   "dependencies": {

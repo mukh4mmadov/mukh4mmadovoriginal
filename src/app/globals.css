@@ -851,7 +851,7 @@ html:not(.dark) .evidence-paragraph {
 
 .exam-passage { font-size: var(--exam-passage-font); line-height: 1.75; }
 .exam-root :is(.exam-passage, .exam-questions) * { font-family: inherit !important; }
-.exam-passage h2 { font-size: calc(var(--exam-passage-font) + 4px); font-weight: 700; margin-bottom: 12px; }
+.exam-passage h1, .exam-passage h2 { font-size: calc(var(--exam-passage-font) + 4px); font-weight: 700; margin-bottom: 12px; }
 .exam-questions { font-size: var(--exam-font); line-height: 1.6; }
 .exam-group { margin-bottom: 28px; }
 .exam-group-title { font-weight: 700; margin-bottom: 4px; }

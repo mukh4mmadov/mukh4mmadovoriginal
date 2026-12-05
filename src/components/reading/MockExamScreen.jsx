@@ -127,7 +127,7 @@ export default function MockExamScreen({ passages, questions, answers, onAnswer,
         onMobileTabChange={setMobileTab}
         left={(
           <div className="exam-passage">
-            <h2>{passage.title}</h2>
+            <h1>{passage.title}</h1>
             <HighlightablePassage paragraphs={passage.paragraphs} fontSize="inherit" highlightState={highlightStates[passageIndex]} highContrastHighlights={settings.scheme !== "standard"} notesKey={`mock-${passage.slug}`} renderBeforeParagraph={headingTools ? renderDropZone : undefined} />
           </div>
         )}

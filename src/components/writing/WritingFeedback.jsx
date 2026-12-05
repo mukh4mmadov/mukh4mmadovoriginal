@@ -21,7 +21,7 @@ export default function WritingFeedback({ feedback, taskNumber, wordCount, headi
           <p className="font-display text-5xl font-bold text-white">{formatBand(feedback.overall)}</p>
         </div>
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="text-lg font-bold text-white">{feedback.premium ? "AI Premium feedback" : "AI examiner feedback"}</h2>
+          <h2 id={headingId} className="text-lg font-bold text-white">AI examiner feedback</h2>
           {feedback.summary && <p className="mt-1 text-sm leading-6 text-slate-300">{feedback.summary}</p>}
           <p className="mt-2 text-xs text-slate-400">
             {wordCount != null && <>{wordCount} words{wordCount < minWords ? ` (below the ${minWords}-word minimum)` : ""} · </>}
@@ -59,7 +59,7 @@ export default function WritingFeedback({ feedback, taskNumber, wordCount, headi
 
       {feedback.corrections?.length > 0 && (
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-100"><PenLine size={18} className="text-brand-400" aria-hidden="true" /> {feedback.premium ? "Line-by-line corrections" : "Sentence corrections"}</h3>
+          <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-100"><PenLine size={18} className="text-brand-400" aria-hidden="true" /> {feedback.detailed || feedback.premium ? "Line-by-line corrections" : "Sentence corrections"}</h3>
           <ul className="space-y-3">
             {feedback.corrections.map((item, index) => (
               <li key={`${index}-${item.original}`} className="rounded-lg bg-white/[0.04] p-3 text-sm">

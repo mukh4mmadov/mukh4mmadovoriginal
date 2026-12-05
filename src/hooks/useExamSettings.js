@@ -1,13 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_EXAM_SETTINGS, isDarkScheme, readExamSettings, writeExamSettings } from "@/lib/exam/exam-settings.mjs";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  DEFAULT_EXAM_SETTINGS,
+  defaultSchemeForSite,
+  hasStoredExamScheme,
+  isDarkScheme,
+  readExamSettings,
+  writeExamSettings,
+} from "@/lib/exam/exam-settings.mjs";
 
 export function useExamSettings() {
   const [settings, setSettings] = useState({ ...DEFAULT_EXAM_SETTINGS });
+  const [ready, setReady] = useState(false);
+  const schemeChosen = useRef(false);
 
   useEffect(() => {
-    setSettings(readExamSettings(window.localStorage));
+    const storage = window.localStorage;
+    schemeChosen.current = hasStoredExamScheme(storage);
+    const siteIsDark = document.documentElement.classList.contains("dark");
+    setSettings(readExamSettings(storage, defaultSchemeForSite(siteIsDark)));
+    setReady(true);
   }, []);
 
   useEffect(() => {
@@ -21,15 +34,17 @@ export function useExamSettings() {
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
     const dark = isDarkScheme(settings.scheme);
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  }, [settings.scheme]);
+  }, [ready, settings.scheme]);
 
   const updateSettings = useCallback((changes) => {
+    if (Object.prototype.hasOwnProperty.call(changes, "scheme")) schemeChosen.current = true;
     setSettings((current) => {
       const next = { ...current, ...changes };
-      writeExamSettings(window.localStorage, next);
+      writeExamSettings(window.localStorage, next, { persistScheme: schemeChosen.current });
       return next;
     });
   }, []);

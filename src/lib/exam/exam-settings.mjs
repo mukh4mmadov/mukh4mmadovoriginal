@@ -29,17 +29,31 @@ export function normalizeExamSettings(value) {
   };
 }
 
-export function readExamSettings(storage) {
+const isValidScheme = (id) => COLOUR_SCHEMES.some((scheme) => scheme.id === id);
+
+function readStoredExamSettings(storage) {
   try {
-    return normalizeExamSettings(JSON.parse(storage?.getItem(EXAM_SETTINGS_KEY) || "null"));
+    const parsed = JSON.parse(storage?.getItem(EXAM_SETTINGS_KEY) || "null");
+    return parsed && typeof parsed === "object" ? parsed : null;
   } catch {
-    return { ...DEFAULT_EXAM_SETTINGS };
+    return null;
   }
 }
 
-export function writeExamSettings(storage, settings) {
+export const hasStoredExamScheme = (storage) => isValidScheme(readStoredExamSettings(storage)?.scheme);
+
+export const defaultSchemeForSite = (siteIsDark) => (siteIsDark ? "inverse" : "standard");
+
+export function readExamSettings(storage, fallbackScheme = DEFAULT_EXAM_SETTINGS.scheme) {
+  const stored = readStoredExamSettings(storage);
+  const settings = normalizeExamSettings(stored);
+  return { ...settings, scheme: isValidScheme(stored?.scheme) ? stored.scheme : fallbackScheme };
+}
+
+export function writeExamSettings(storage, settings, { persistScheme = true } = {}) {
   try {
-    storage.setItem(EXAM_SETTINGS_KEY, JSON.stringify(normalizeExamSettings(settings)));
+    const { scheme, ...rest } = normalizeExamSettings(settings);
+    storage.setItem(EXAM_SETTINGS_KEY, JSON.stringify(persistScheme ? { ...rest, scheme } : rest));
     return true;
   } catch {
     return false;
