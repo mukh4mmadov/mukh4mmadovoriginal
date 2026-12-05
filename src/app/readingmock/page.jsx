@@ -96,6 +96,8 @@ export default function FullMockPage() {
   useEffect(() => {
     const record = readSaved();
     if (!record?.draft || record.draft.deadline > Date.now()) return;
+    const session = fullMockFor(window.localStorage, "reading", window.location.search);
+    if (session && record.draft.variantId !== session.readingVariantId) return;
     const expiredAnswers = record.draft.answers || {};
     answersRef.current = expiredAnswers;
     setAnswers(expiredAnswers);
@@ -318,7 +320,7 @@ export default function FullMockPage() {
     setShowConsent(false);
     await begin(resumeAfterConsent);
   };
-  const savedDraft = saved?.draft?.deadline && saved.draft.deadline > Date.now();
+  const savedDraft = Boolean(saved?.draft?.deadline && saved.draft.deadline > Date.now() && (!fullMock || saved.draft.variantId === fullMock.readingVariantId));
   const localResults = saved?.results || [];
   const historyForDisplay = [...new Map([...cloudResults, ...localResults].filter((item) => item?.id).map((item) => [item.id, item])).values()].sort((a,b)=>String(b.completedAt).localeCompare(String(a.completedAt)));
   const cloudImportNeeded = localResults.some((item) => !cloudResults.some((cloudItem) => cloudItem.id === item.id));

@@ -50,11 +50,12 @@ function questionOf(element, groups) {
   return match ? Number(match[1]) : null;
 }
 
-function ModePicker({ test, draft, onStart, volume, onVolume }) {
+function ModePicker({ test, draft, onStart, volume, onVolume, fullMock }) {
+  const resumable = draft && (!fullMock || draft.mode === "exam") ? draft : null;
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link href="/listening" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle hover:text-fg">← All Listening tests</Link>
-      <p className="mb-2 eyebrow">IELTS Listening</p>
+      <Link href={fullMock ? "/full-mock" : "/listening"} className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle hover:text-fg">{fullMock ? "← Full mock overview" : "← All Listening tests"}</Link>
+      <p className="mb-2 eyebrow">{fullMock ? "Full mock · Part 1 of 3: Listening" : "IELTS Listening"}</p>
       <h1 className="section-title mb-2">{test.title}</h1>
       <p className="section-subtitle mb-6">4 parts · 40 questions · about {test.durationMinutes} minutes. Use headphones if you can.</p>
       <section className="surface-card mb-6" aria-labelledby="sound-check">
@@ -64,23 +65,26 @@ function ModePicker({ test, draft, onStart, volume, onVolume }) {
           <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => onVolume(Number(event.target.value))} className="w-48 accent-sky-500" aria-label="Volume" />
         </label>
       </section>
-      {draft && (
+      {resumable && (
         <section className="mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/[0.07] p-4">
-          <p className="text-sm text-fg">You have an unfinished attempt ({draft.mode === "exam" ? "Exam mode" : "Practice mode"}, {Object.keys(draft.responses || {}).length} answers, audio at {clock(draft.audioTime)}).</p>
-          <button type="button" className="btn-primary mt-3" onClick={() => onStart(draft.mode, draft)}>Resume where I stopped</button>
+          <p className="text-sm text-fg">You have an unfinished attempt ({resumable.mode === "exam" ? "Exam mode" : "Practice mode"}, {Object.keys(resumable.responses || {}).length} answers, audio at {clock(resumable.audioTime)}).</p>
+          <button type="button" className="btn-primary mt-3" onClick={() => onStart(resumable.mode, resumable)}>Resume where I stopped</button>
         </section>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {fullMock && <p className="mb-4 text-sm text-fg-muted">In a full mock the recording plays once, like the real exam. Practice mode is available from the Listening page.</p>}
+      <div className={`grid gap-4 ${fullMock ? "" : "sm:grid-cols-2"}`}>
         <button type="button" onClick={() => onStart("exam")} className="rounded-2xl border border-brand-400/40 bg-brand-500/10 p-5 text-left hover:bg-brand-500/15">
           <p className="text-lg font-bold text-fg">Exam mode</p>
           <p className="mt-1 text-sm text-fg-muted">Like the real test: the recording plays once and can&apos;t be paused or rewound.</p>
           <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">Start <ArrowRight size={15} aria-hidden="true" /></span>
         </button>
-        <button type="button" onClick={() => onStart("practice")} className="rounded-2xl border border-fg/10 bg-surface shadow-card p-5 text-left hover:bg-fg/[0.06]">
-          <p className="text-lg font-bold text-fg">Practice mode</p>
-          <p className="mt-1 text-sm text-fg-muted">Pause, go back or forward 10 seconds, change the speed and replay any part.</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">Start <ArrowRight size={15} aria-hidden="true" /></span>
-        </button>
+        {!fullMock && (
+          <button type="button" onClick={() => onStart("practice")} className="rounded-2xl border border-fg/10 bg-surface shadow-card p-5 text-left hover:bg-fg/[0.06]">
+            <p className="text-lg font-bold text-fg">Practice mode</p>
+            <p className="mt-1 text-sm text-fg-muted">Pause, go back or forward 10 seconds, change the speed and replay any part.</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">Start <ArrowRight size={15} aria-hidden="true" /></span>
+          </button>
+        )}
       </div>
     </main>
   );
@@ -296,7 +300,7 @@ export default function ListeningExam({ test, data, hasTranscript = false }) {
   );
 
   if (attempt) return <>{audioElement}<Results test={test} attempt={attempt} onRetry={retry} fullMockNext={Boolean(fullMock)} hasTranscript={hasTranscript} /></>;
-  if (!mode) return <>{audioElement}<ModePicker test={test} draft={draft} onStart={start} volume={volume} onVolume={setVolume} /></>;
+  if (!mode) return <>{audioElement}<ModePicker test={test} draft={draft} onStart={start} volume={volume} onVolume={setVolume} fullMock={Boolean(fullMock)} /></>;
 
   const answered = numbers.filter((number) => isAnswered(data, responses, number));
   const parts = data.parts.map((item) => ({
