@@ -90,7 +90,8 @@ export default function AIChatPanel({
   personality,
   onPersonalityChange,
 }) {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -209,6 +210,12 @@ export default function AIChatPanel({
 
   const handleSend = async (prompt) => {
     if (!prompt.trim() || isLoadingRef.current) return;
+
+    if (!user || isGuest || user.is_anonymous) {
+      setNeedsSignIn(true);
+      setError("Sign in to chat with the AI Coach.");
+      return;
+    }
 
     if (!aiConsentAcceptedRef.current) {
       pendingConsentPromptRef.current = prompt.trim();
@@ -360,6 +367,7 @@ export default function AIChatPanel({
       const errorMessage =
         err instanceof Error ? err.message : "Failed to get AI response";
 
+      setNeedsSignIn(/sign in/i.test(errorMessage));
       setError(errorMessage);
 
       if (assistantMessageId) {
@@ -397,7 +405,7 @@ export default function AIChatPanel({
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(
         /`(.*?)`/g,
-        '<code class="bg-white/10 px-1 py-0.5 rounded text-sm">$1</code>',
+        '<code class="bg-fg/10 px-1 py-0.5 rounded text-sm">$1</code>',
       )
       .replace(/\n/g, "<br />");
   };
@@ -458,7 +466,7 @@ export default function AIChatPanel({
       />
       <div
         ref={modalRef}
-        className="hidden sm:flex fixed right-0 inset-y-0 min-h-0 overflow-hidden overscroll-y-contain bg-surface border-l border-white/10 shadow-2xl z-[60] flex-col"
+        className="hidden sm:flex fixed right-0 inset-y-0 min-h-0 overflow-hidden overscroll-y-contain bg-surface border-l border-fg/10 shadow-2xl z-[60] flex-col"
         style={{ width: `${panelWidth}px` }}
         role="dialog"
         aria-modal="true"
@@ -466,32 +474,32 @@ export default function AIChatPanel({
         data-modal-focus-scope="ai-reading-coach"
         tabIndex={-1}
       >
-        <div className="flex items-center justify-between p-4 border-b border-white/10 bg-gradient-to-r from-brand-500/5 via-transparent to-transparent">
+        <div className="flex items-center justify-between p-4 border-b border-fg/10 bg-gradient-to-r from-brand-500/5 via-transparent to-transparent">
           <div className="flex items-center gap-2">
             <div className="relative">
               <div className="absolute inset-0 bg-brand-500/20 blur-lg rounded-full" />
-              <Bot className="text-brand-400 relative" size={18} />
+              <Bot className="text-ink-brand relative" size={18} />
             </div>
             <div>
-              <h2 id="ai-reading-coach-title" className="font-semibold text-white text-sm">
+              <h2 id="ai-reading-coach-title" className="font-semibold text-fg text-sm">
                 AI Reading Coach
               </h2>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-fg-subtle">
                 Think like an examiner
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 transition-all duration-200 text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg hover:bg-fg/10 transition-all duration-200 text-fg-subtle hover:text-fg"
             aria-label="Close chat"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="p-3 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
-          <label className="text-[10px] font-medium text-slate-400 mb-1.5 block uppercase tracking-wider">
+        <div className="p-3 border-b border-fg/10 bg-gradient-to-b from-fg/[0.02] to-transparent">
+          <label className="text-[10px] font-medium text-fg-subtle mb-1.5 block uppercase tracking-wider">
             Coach Personality
           </label>
           <div className="flex gap-1.5">
@@ -499,8 +507,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("friendly")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "friendly"
-                  ? "bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-lg shadow-emerald-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-emerald-500/20 border border-emerald-500/50 text-ink-success shadow-lg shadow-emerald-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               😊 Friendly
@@ -509,8 +517,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("strict")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "strict"
-                  ? "bg-blue-500/20 border border-blue-500/50 text-blue-300 shadow-lg shadow-blue-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-blue-500/20 border border-blue-500/50 text-ink-info shadow-lg shadow-blue-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               📋 Strict
@@ -519,8 +527,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("savage")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "savage"
-                  ? "bg-brand-500/20 border border-brand-500/50 text-brand-300 shadow-lg shadow-brand-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-brand-500/20 border border-brand-500/50 text-ink-brand shadow-lg shadow-brand-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               😈 Savage
@@ -533,18 +541,18 @@ export default function AIChatPanel({
             <div className="text-center py-6">
               <div className="relative inline-block mb-4">
                 <div className="absolute inset-0 bg-brand-500/20 blur-2xl rounded-full" />
-                <Sparkles className="text-brand-400 relative" size={32} />
+                <Sparkles className="text-ink-brand relative" size={32} />
               </div>
-              <h3 className="text-white font-semibold text-base mb-2">
+              <h3 className="text-fg font-semibold text-base mb-2">
                 Welcome to AI Reading Coach
               </h3>
-              <p className="text-slate-400 text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
+              <p className="text-fg-subtle text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
                 Ask me anything about the passage, questions, or IELTS
                 strategies.
               </p>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">
+                <p className="text-xs font-medium text-fg-faint uppercase tracking-wider mb-3">
                   Try asking:
                 </p>
                 {SUGGESTED_PROMPTS.filter(
@@ -556,7 +564,7 @@ export default function AIChatPanel({
                       key={suggestion.label}
                       onClick={() => handleSend(suggestion.prompt)}
                       disabled={isLoading}
-                      className="w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-brand-500/30 text-sm text-slate-300 hover:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                      className="w-full text-left px-4 py-3 rounded-xl bg-fg/5 hover:bg-fg/10 border border-fg/10 hover:border-brand-500/30 text-sm text-fg-muted hover:text-fg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
                     >
                       <span className="mr-2 text-lg">{suggestion.icon}</span>
                       <span className="group-hover:translate-x-1 transition-transform inline-block">
@@ -577,14 +585,14 @@ export default function AIChatPanel({
             >
               {message.role === "assistant" && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                  <Bot size={16} className="text-brand-400" />
+                  <Bot size={16} className="text-ink-brand" />
                 </div>
               )}
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                   message.role === "user"
-                    ? "bg-brand-500/20 text-brand-100"
-                    : "bg-white/5 text-slate-200"
+                    ? "bg-brand-500/20 text-ink-brand"
+                    : "bg-fg/5 text-fg"
                 }`}
               >
                 <div
@@ -594,10 +602,10 @@ export default function AIChatPanel({
                   }}
                 />
                 {message.role === "assistant" && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-white/10">
+                  <div className="flex gap-2 mt-2 pt-2 border-t border-fg/10">
                     <button
                       onClick={() => handleCopy(message.content, message.id)}
-                      className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors"
+                      className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
                       title="Copy message"
                     >
                       <Copy size={12} />
@@ -606,7 +614,7 @@ export default function AIChatPanel({
                     {!isLoading && (
                       <button
                         onClick={handleRegenerate}
-                        className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors"
+                        className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
                         title="Regenerate response"
                       >
                         <RotateCcw size={12} />
@@ -617,8 +625,8 @@ export default function AIChatPanel({
                 )}
               </div>
               {message.role === "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-                  <User size={16} className="text-slate-400" />
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-fg/10 flex items-center justify-center">
+                  <User size={16} className="text-fg-subtle" />
                 </div>
               )}
             </div>
@@ -627,9 +635,9 @@ export default function AIChatPanel({
           {isLoading && streamingContent && (
             <div className="flex gap-3 justify-start">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                <Bot size={16} className="text-brand-400" />
+                <Bot size={16} className="text-ink-brand" />
               </div>
-              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-white/5 text-slate-200">
+              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-fg/5 text-fg">
                 <div
                   className="text-sm leading-relaxed"
                   dangerouslySetInnerHTML={{
@@ -643,11 +651,13 @@ export default function AIChatPanel({
 
           {error && (
             <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg px-4 py-3">
-              <p className="text-rose-300 text-sm mb-2">{error}</p>
-              {retryCount < 3 && (
+              <p className="text-ink-danger text-sm mb-2">{error}</p>
+              {needsSignIn ? (
+                <a href="/login" className="text-xs font-semibold text-ink-brand underline">Sign in with Google</a>
+              ) : retryCount < 3 && (
                 <button
                   onClick={handleRetry}
-                  className="text-xs text-rose-400 hover:text-rose-300 underline"
+                  className="text-xs text-ink-danger hover:text-ink-danger underline"
                 >
                   Retry (Attempt {retryCount + 1}/3)
                 </button>
@@ -658,7 +668,7 @@ export default function AIChatPanel({
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="shrink-0 p-4 border-t border-white/10">
+        <div className="shrink-0 p-4 border-t border-fg/10">
           <div className="flex gap-2">
             <textarea
               ref={inputRef}
@@ -669,7 +679,7 @@ export default function AIChatPanel({
               aria-label="Ask the AI Reading Coach about this passage"
               disabled={isLoading}
               rows={1}
-              className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
+              className="flex-1 bg-fg/5 border border-fg/10 rounded-xl px-4 py-3 text-sm text-fg placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
               style={{ minHeight: "48px", maxHeight: "120px" }}
             />
             <button
@@ -693,22 +703,22 @@ export default function AIChatPanel({
         data-modal-focus-scope="ai-reading-coach"
         tabIndex={-1}
       >
-        <div className="flex items-center justify-between p-4 border-b border-white/10">
+        <div className="flex items-center justify-between p-4 border-b border-fg/10">
           <div className="flex items-center gap-2">
-            <Bot className="text-brand-400" size={20} />
-            <h2 id="ai-reading-coach-title-mobile" className="font-semibold text-white">AI Reading Coach</h2>
+            <Bot className="text-ink-brand" size={20} />
+            <h2 id="ai-reading-coach-title-mobile" className="font-semibold text-fg">AI Reading Coach</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-white/10 transition-colors text-slate-400 hover:text-white"
+            className="p-2 rounded-lg hover:bg-fg/10 transition-colors text-fg-subtle hover:text-fg"
             aria-label="Close chat"
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="p-3 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
-          <label className="text-[10px] font-medium text-slate-400 mb-1.5 block uppercase tracking-wider">
+        <div className="p-3 border-b border-fg/10 bg-gradient-to-b from-fg/[0.02] to-transparent">
+          <label className="text-[10px] font-medium text-fg-subtle mb-1.5 block uppercase tracking-wider">
             Coach Personality
           </label>
           <div className="flex gap-1.5">
@@ -716,8 +726,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("friendly")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "friendly"
-                  ? "bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-lg shadow-emerald-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-emerald-500/20 border border-emerald-500/50 text-ink-success shadow-lg shadow-emerald-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               😊 Friendly
@@ -726,8 +736,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("strict")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "strict"
-                  ? "bg-blue-500/20 border border-blue-500/50 text-blue-300 shadow-lg shadow-blue-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-blue-500/20 border border-blue-500/50 text-ink-info shadow-lg shadow-blue-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               📋 Strict
@@ -736,8 +746,8 @@ export default function AIChatPanel({
               onClick={() => onPersonalityChange("savage")}
               className={`flex-1 px-2 py-1.5 rounded-md text-[10px] font-semibold transition-all duration-200 ${
                 personality === "savage"
-                  ? "bg-brand-500/20 border border-brand-500/50 text-brand-300 shadow-lg shadow-brand-500/10"
-                  : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-300"
+                  ? "bg-brand-500/20 border border-brand-500/50 text-ink-brand shadow-lg shadow-brand-500/10"
+                  : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10 hover:text-fg-muted"
               }`}
             >
               😈 Savage
@@ -750,18 +760,18 @@ export default function AIChatPanel({
             <div className="text-center py-6">
               <div className="relative inline-block mb-4">
                 <div className="absolute inset-0 bg-brand-500/20 blur-2xl rounded-full" />
-                <Sparkles className="text-brand-400 relative" size={32} />
+                <Sparkles className="text-ink-brand relative" size={32} />
               </div>
-              <h3 className="text-white font-semibold text-base mb-2">
+              <h3 className="text-fg font-semibold text-base mb-2">
                 Welcome to AI Reading Coach
               </h3>
-              <p className="text-slate-400 text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
+              <p className="text-fg-subtle text-sm max-w-[220px] mx-auto leading-relaxed mb-6">
                 Ask me anything about the passage, questions, or IELTS
                 strategies.
               </p>
 
               <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-3">
+                <p className="text-xs font-medium text-fg-faint uppercase tracking-wider mb-3">
                   Try asking:
                 </p>
                 {SUGGESTED_PROMPTS.filter(
@@ -773,7 +783,7 @@ export default function AIChatPanel({
                       key={suggestion.label}
                       onClick={() => handleSend(suggestion.prompt)}
                       disabled={isLoading}
-                      className="w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-brand-500/30 text-sm text-slate-300 hover:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                      className="w-full text-left px-4 py-3 rounded-xl bg-fg/5 hover:bg-fg/10 border border-fg/10 hover:border-brand-500/30 text-sm text-fg-muted hover:text-fg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
                     >
                       <span className="mr-2 text-lg">{suggestion.icon}</span>
                       <span className="group-hover:translate-x-1 transition-transform inline-block">
@@ -794,14 +804,14 @@ export default function AIChatPanel({
             >
               {message.role === "assistant" && (
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                  <Bot size={16} className="text-brand-400" />
+                  <Bot size={16} className="text-ink-brand" />
                 </div>
               )}
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                   message.role === "user"
-                    ? "bg-brand-500/20 text-brand-100"
-                    : "bg-white/5 text-slate-200"
+                    ? "bg-brand-500/20 text-ink-brand"
+                    : "bg-fg/5 text-fg"
                 }`}
               >
                 <div
@@ -811,10 +821,10 @@ export default function AIChatPanel({
                   }}
                 />
                 {message.role === "assistant" && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-white/10">
+                  <div className="flex gap-2 mt-2 pt-2 border-t border-fg/10">
                     <button
                       onClick={() => handleCopy(message.content, message.id)}
-                      className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors"
+                      className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
                       title="Copy message"
                     >
                       <Copy size={12} />
@@ -823,7 +833,7 @@ export default function AIChatPanel({
                     {!isLoading && (
                       <button
                         onClick={handleRegenerate}
-                        className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition-colors"
+                        className="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg transition-colors"
                         title="Regenerate response"
                       >
                         <RotateCcw size={12} />
@@ -834,8 +844,8 @@ export default function AIChatPanel({
                 )}
               </div>
               {message.role === "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-                  <User size={16} className="text-slate-400" />
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-fg/10 flex items-center justify-center">
+                  <User size={16} className="text-fg-subtle" />
                 </div>
               )}
             </div>
@@ -844,9 +854,9 @@ export default function AIChatPanel({
           {isLoading && streamingContent && (
             <div className="flex gap-3 justify-start">
               <div className="flex-shrink-0 w-8 h-8 rounded-full bg-brand-500/20 flex items-center justify-center">
-                <Bot size={16} className="text-brand-400" />
+                <Bot size={16} className="text-ink-brand" />
               </div>
-              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-white/5 text-slate-200">
+              <div className="max-w-[80%] rounded-2xl px-4 py-3 bg-fg/5 text-fg">
                 <div
                   className="text-sm leading-relaxed"
                   dangerouslySetInnerHTML={{
@@ -860,11 +870,13 @@ export default function AIChatPanel({
 
           {error && (
             <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg px-4 py-3">
-              <p className="text-rose-300 text-sm mb-2">{error}</p>
-              {retryCount < 3 && (
+              <p className="text-ink-danger text-sm mb-2">{error}</p>
+              {needsSignIn ? (
+                <a href="/login" className="text-xs font-semibold text-ink-brand underline">Sign in with Google</a>
+              ) : retryCount < 3 && (
                 <button
                   onClick={handleRetry}
-                  className="text-xs text-rose-400 hover:text-rose-300 underline"
+                  className="text-xs text-ink-danger hover:text-ink-danger underline"
                 >
                   Retry (Attempt {retryCount + 1}/3)
                 </button>
@@ -875,7 +887,7 @@ export default function AIChatPanel({
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="shrink-0 p-4 border-t border-white/10">
+        <div className="shrink-0 p-4 border-t border-fg/10">
           <div className="flex gap-2">
             <textarea
               ref={inputRef}
@@ -886,7 +898,7 @@ export default function AIChatPanel({
               aria-label="Ask the AI Reading Coach about this passage"
               disabled={isLoading}
               rows={1}
-              className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
+              className="flex-1 bg-fg/5 border border-fg/10 rounded-xl px-4 py-3 text-sm text-fg placeholder-slate-500 focus:outline-none focus:border-brand-500/50 resize-none disabled:opacity-50"
               style={{ minHeight: "48px", maxHeight: "120px" }}
             />
             <button
@@ -902,13 +914,13 @@ export default function AIChatPanel({
       </div>
       {showAIDataConsent && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="ai-data-consent-title" className="w-full max-w-lg rounded-2xl border border-white/15 bg-slate-900 p-6 text-slate-100 shadow-2xl">
-            <h2 id="ai-data-consent-title" className="text-xl font-bold text-white">Before using the AI Coach</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">If you continue, your message, this conversation, the relevant passage and question, and answer context from an active test may be sent to Google Gemini to prepare a reply. Successful conversations are also saved in this browser and, when you are signed in, to your account. We do not automatically delete saved AI conversations.</p>
-            <p className="mt-3 text-sm text-slate-300">This choice is saved in this browser. You can reset it in Settings. Read the <a href="/privacy" className="text-brand-300 underline">Privacy Policy</a>.</p>
+          <section role="dialog" aria-modal="true" aria-labelledby="ai-data-consent-title" className="w-full max-w-lg rounded-2xl border border-fg/15 bg-surface p-6 text-fg shadow-2xl">
+            <h2 id="ai-data-consent-title" className="text-xl font-bold text-fg">Before using the AI Coach</h2>
+            <p className="mt-3 text-sm leading-6 text-fg-muted">If you continue, your message, this conversation, the relevant passage and question, and answer context from an active test may be sent to Google Gemini to prepare a reply. Successful conversations are also saved in this browser and, when you are signed in, to your account. We do not automatically delete saved AI conversations.</p>
+            <p className="mt-3 text-sm text-fg-muted">This choice is saved in this browser. You can reset it in Settings. Read the <a href="/privacy" className="text-ink-brand underline">Privacy Policy</a>.</p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <button type="button" onClick={declineAIDataConsent} className="min-h-11 rounded-lg border border-white/20 px-4 text-sm font-semibold text-slate-200 hover:bg-white/5">Not now</button>
-              <button type="button" onClick={acceptAIDataConsent} className="min-h-11 rounded-lg bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-400">I understand and continue</button>
+              <button type="button" onClick={declineAIDataConsent} className="min-h-11 rounded-lg border border-fg/20 px-4 text-sm font-semibold text-fg hover:bg-fg/5">Not now</button>
+              <button type="button" onClick={acceptAIDataConsent} className="min-h-11 rounded-lg bg-brand-500 px-4 text-sm font-bold text-white hover:bg-brand-600">I understand and continue</button>
             </div>
           </section>
         </div>

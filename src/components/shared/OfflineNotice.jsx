@@ -75,7 +75,7 @@ export default function OfflineNotice() {
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 z-[130] mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-amber-300/30 bg-slate-950/95 p-4 text-sm text-amber-100 shadow-2xl"
+      className="fixed bottom-[calc(1rem+var(--mobile-nav-offset,0px))] left-4 right-4 z-[130] mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-amber-300/30 bg-canvas/95 p-4 text-sm text-ink-warning shadow-2xl"
       role="status"
       aria-live="polite"
     >
@@ -89,7 +89,7 @@ export default function OfflineNotice() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="min-h-11 rounded-lg bg-amber-300/15 px-3 font-semibold text-amber-100 hover:bg-amber-300/25"
+          className="min-h-11 rounded-lg bg-amber-300/15 px-3 font-semibold text-ink-warning hover:bg-amber-300/25"
         >
           Retry
         </button>

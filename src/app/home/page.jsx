@@ -3,20 +3,21 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  BookOpen,
-  Clock,
-  Target,
-  Highlighter,
   ArrowRight,
-  Play,
-  TrendingUp,
+  BookOpen,
   CheckCircle,
-  Headphones,
   ClipboardCheck,
+  Clock,
+  Headphones,
+  Highlighter,
   MessageSquare,
   PenLine,
+  Play,
+  Target,
   Trophy,
 } from "lucide-react";
+import { StatTile } from "@/components/ui/Card";
+import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import DailyInspiration from "@/components/shared/DailyInspiration";
 import DailyMissionsCard from "@/components/shared/DailyMissionsCard";
 import ExamPlanCard from "@/components/progress/ExamPlanCard";
@@ -48,7 +49,8 @@ function findLatestDraft() {
 }
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const [greeting, setGreeting] = useState({ hello: "Welcome back", date: "" });
   const userId = user?.id;
   const [resumeDraft, setResumeDraft] = useState(null);
   const [todayStats, setTodayStats] = useState({
@@ -114,227 +116,163 @@ export default function Home() {
 
     loadProgress();
     setResumeDraft(findLatestDraft());
+    const now = new Date();
+    const hour = now.getHours();
+    setGreeting({
+      hello: hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      date: now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }),
+    });
     return () => {
       isActive = false;
     };
   }, [userId]);
 
+  const firstName = (profile?.full_name || "").trim().split(/\s+/)[0];
   const statCards = [
-    { icon: Clock, label: "Reading time", value: formatAggregateTime(todayStats.readingTimeSeconds) },
-    { icon: CheckCircle, label: "Tests completed", value: todayStats.testsCompleted },
-    { icon: Highlighter, label: "Highlights", value: todayStats.highlightsCreated ?? "Not tracked" },
-    { icon: Target, label: "Accuracy", value: todayStats.accuracy === null ? "—" : `${todayStats.accuracy}%` },
+    { icon: Clock, label: "Reading time", value: formatAggregateTime(todayStats.readingTimeSeconds), tone: "brand" },
+    { icon: CheckCircle, label: "Tests done", value: todayStats.testsCompleted, tone: "success" },
+    { icon: Highlighter, label: "Highlights", value: todayStats.highlightsCreated ?? "Not tracked", tone: "warning" },
+    { icon: Target, label: "Accuracy", value: todayStats.accuracy === null ? "—" : `${todayStats.accuracy}%`, tone: "violet" },
   ];
   const practiceModes = [
-    {
-      href: "/full-mock",
-      icon: Trophy,
-      title: "Full IELTS mock",
-      body: "Listening, Reading and Writing in exam-day order, with an estimated overall band.",
-    },
     {
       href: "/reading",
       icon: BookOpen,
       title: "Reading passages",
       body: `${readingTests.length} timed passages with instant, question-by-question feedback.`,
-    },
-    {
-      href: "/readingmock",
-      icon: ClipboardCheck,
-      title: "Full reading mock",
-      body: "Three passages, 40 questions and 60 minutes, with an approximate band estimate.",
+      tone: "bg-brand-500/10 text-ink-brand",
     },
     {
       href: "/listening",
       icon: Headphones,
       title: "Listening tests",
-      body: "Four-section listening tests with built-in audio controls and saved results.",
+      body: "Four-part tests in exam mode or practice mode, with saved results.",
+      tone: "bg-violet-500/10 text-ink-violet",
     },
     {
       href: "/writing",
       icon: PenLine,
-      title: "Writing practice",
-      body: "Task 1 and Task 2 with AI feedback on the four official criteria, or a full 60-minute Writing test.",
+      title: "Writing tasks",
+      body: "Task 1 and Task 2 with AI feedback on the four official criteria.",
+      tone: "bg-accent-500/10 text-ink-orange",
+    },
+    {
+      href: "/readingmock",
+      icon: ClipboardCheck,
+      title: "Reading mock",
+      body: "Three passages, 40 questions and 60 minutes, with an approximate band.",
+      tone: "bg-cyan-500/10 text-ink-info",
+    },
+    {
+      href: "/full-mock",
+      icon: Trophy,
+      title: "Full IELTS mock",
+      body: "Listening, Reading and Writing in exam-day order, with an overall band.",
+      tone: "bg-emerald-500/10 text-ink-success",
     },
   ];
+  const sourceNote = todayStats.source === "server"
+    ? "Today in Asia/Tashkent, from your saved reading attempts."
+    : todayStats.source === "local-older"
+      ? "Older results are stored in this browser and are not saved to your account yet."
+      : user
+        ? "Today from this browser only; account metrics are unavailable right now."
+        : "Today from this browser only. Sign in to keep your progress across devices.";
 
   return (
-    <main>
+    <main className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-12">
+      <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="animate-slide-up">
+          <p className="eyebrow min-h-4">{greeting.date}</p>
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
+            {greeting.hello}{firstName ? `, ${firstName}` : ""}
+          </h1>
+          <p className="mt-2 max-w-xl text-fg-muted">Pick up where you left off, or start something new. Small daily sessions add up.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/reading" className="btn-primary">
+            Start a passage <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <Link href="/full-mock" className="btn-secondary">Full mock</Link>
+        </div>
+      </header>
+
       {resumeDraft && (
-        <section className="border-b border-white/10 bg-gradient-to-r from-brand-500/10 via-brand-500/5 to-transparent">
-          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-3 rounded-xl border border-brand-500/20 bg-brand-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="rounded-full bg-brand-500/20 p-2">
-                  <Play size={20} className="text-brand-400" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white">Continue your unfinished test</p>
-                  <p className="text-xs text-slate-400">
-                    {resumeDraft.test.title} · {resumeDraft.answered} answered
-                  </p>
-                </div>
+        <section aria-label="Unfinished test" className="mb-8 animate-slide-up overflow-hidden rounded-[var(--radius-card)] border border-brand-500/25 bg-gradient-to-r from-brand-500/15 via-brand-500/5 to-transparent p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-500 text-white shadow-glow">
+                <Play size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold text-fg">Continue your unfinished test</p>
+                <p className="truncate text-sm text-fg-subtle">{resumeDraft.test.title} · {resumeDraft.answered} answered</p>
               </div>
-              <Link
-                href={`/reading/${resumeDraft.test.slug}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
-              >
-                Resume
-              </Link>
             </div>
+            <Link href={`/reading/${resumeDraft.test.slug}`} className="btn-primary shrink-0">
+              Resume <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
         </section>
       )}
 
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-36 left-1/2 h-[520px] w-[920px] -translate-x-1/2 rounded-full bg-brand-500/10 blur-3xl" />
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-          <div className="animate-slide-up">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.28em] text-brand-300">
-              Exam format
-            </p>
-            <h1 className="section-title mb-6 text-balance">
-              IELTS Reading, practiced{" "}
-              <span className="gradient-text">on your terms</span>.
-            </h1>
-            <p className="section-subtitle mb-8 max-w-xl text-balance">
-              Timed passages, exam-style questions, and a highlighter built into
-              the text — scored instantly with clear question-by-question feedback.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/reading" className="btn-primary">
-                Browse passages <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link href="/readingmock" className="btn-secondary">
-                Take a full mock
-              </Link>
-            </div>
-          </div>
-
-          <div className="surface-panel animate-fade-in" aria-label="Example of a practice result">
-            <p className="mb-4 text-xs uppercase tracking-[0.28em] text-slate-400">
-              Sample result
-            </p>
-            <dl className="grid grid-cols-2 gap-4 text-center">
-              {[
-                ["Correct", "10 / 13"],
-                ["Skipped", "0"],
-                ["Percentage", "77%"],
-                ["Time", "12:34"],
-              ].map(([label, value]) => (
-                <div key={label} className="flex flex-col-reverse">
-                  <dt className="mt-1 text-xs uppercase tracking-wider text-slate-400">{label}</dt>
-                  <dd className="text-3xl font-semibold text-white">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-labelledby="today-study-title">
-        <div className="mb-2 flex items-center gap-2">
-          <TrendingUp size={20} className="text-brand-400" aria-hidden="true" />
-          <h2 id="today-study-title" className="text-lg font-semibold text-white">Today&apos;s study</h2>
-        </div>
-        <div className="mb-4 text-sm text-slate-400">
-          {todayStats.source === 'server' ? 'Today in Asia/Tashkent, from saved reading attempts.' : todayStats.source === 'local-older' ? 'Older results are stored in this browser and are not saved to your account yet.' : user ? 'Today from this browser only; server metrics are unavailable right now.' : 'Today from this browser only. Sign in to keep your progress across devices.'}
-          {todayStats.source === 'local-older' && <button type="button" onClick={requestOpenMigrationPrompt} className="ml-2 underline underline-offset-2 hover:text-white">Save older results</button>}
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {statCards.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <div className="mb-2 flex items-center gap-2 text-slate-400">
-                <Icon size={16} aria-hidden="true" />
-                <p className="text-xs font-medium uppercase tracking-wider">{label}</p>
-              </div>
-              <p className="text-xl font-bold text-white sm:text-2xl">{value}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <ExamPlanCard />
-      <DailyMissionsCard />
-
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-labelledby="practice-modes-title">
-        <h2 id="practice-modes-title" className="mb-4 font-display text-2xl font-bold text-slate-100">Choose how to practise</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {practiceModes.map(({ href, icon: Icon, title, body }) => (
-            <Link key={href} href={href} className="surface-card group flex flex-col hover:border-brand-500/30">
-              <Icon className="mb-3 text-brand-400" size={26} aria-hidden="true" />
-              <h3 className="font-display text-xl font-bold text-slate-100">{title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-slate-400">{body}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-400">
-                Start <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-label="Features">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            {
-              icon: Clock,
-              title: "Real timing",
-              body: "Every passage runs on a 20-minute clock, so pacing becomes second nature.",
-            },
-            {
-              icon: Highlighter,
-              title: "Built-in highlighter",
-              body: "Drag across words to mark key phrases in three colours, just like a paper test.",
-            },
-            {
-              icon: Target,
-              title: "Immediate feedback",
-              body: "Submit and review your result with per-question explanations and evidence.",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className="surface-card">
-                <Icon className="mb-3 text-brand-400" size={22} aria-hidden="true" />
-                <h3 className="font-semibold text-slate-100">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  {item.body}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-        <DailyInspiration />
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="surface-panel p-8 text-center">
-          <h2 className="mb-2 font-display text-2xl font-bold text-slate-100">
-            Found a bug or have a suggestion?
-          </h2>
-          <p className="mx-auto mb-6 max-w-2xl text-slate-400">
-            If you spot a mistake in a passage or have an idea to improve the site, please let me know.
+      <section aria-labelledby="today-study-title" className="mb-8">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="today-study-title" className="font-display text-lg font-bold text-fg">Today&apos;s study</h2>
+          <p className="text-xs text-fg-subtle">
+            {sourceNote}
+            {todayStats.source === "local-older" && <button type="button" onClick={requestOpenMigrationPrompt} className="ml-2 font-semibold text-ink-brand underline underline-offset-2">Save older results</button>}
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={(event) => requestHelpDialog(event.currentTarget, { category: "general" })}
-              className="btn-primary"
-            >
-              <MessageSquare size={18} aria-hidden="true" />
-              Send feedback
-            </button>
-            {user && (
-              <Link href="/my-feedback" className="btn-secondary">
-                View my feedback
-              </Link>
-            )}
-          </div>
         </div>
+        <Stagger inView={false} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {statCards.map(({ icon, label, value, tone }) => (
+            <StaggerItem key={label}>
+              <StatTile icon={icon} label={label} value={value} tone={tone} />
+            </StaggerItem>
+          ))}
+        </Stagger>
       </section>
+
+      <div className="mb-10 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <ExamPlanCard />
+        <DailyMissionsCard />
+      </div>
+
+      <section aria-labelledby="practice-modes-title" className="mb-10">
+        <h2 id="practice-modes-title" className="mb-4 font-display text-xl font-bold text-fg">Practice</h2>
+        <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {practiceModes.map(({ href, icon: Icon, title, body, tone }) => (
+            <StaggerItem key={href}>
+              <Link href={href} className="group flex h-full flex-col rounded-[var(--radius-card)] border border-fg/10 bg-surface p-5 shadow-card transition duration-300 hover:-translate-y-1 hover:border-fg/20 hover:shadow-lift">
+                <span className={`grid h-11 w-11 place-items-center rounded-xl ${tone}`}>
+                  <Icon size={21} aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-display text-lg font-bold text-fg">{title}</h3>
+                <p className="mt-1.5 flex-1 text-sm leading-6 text-fg-subtle">{body}</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">
+                  Start <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </Link>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <DailyInspiration />
+        <section className="flex flex-col justify-between gap-5 rounded-[var(--radius-card)] border border-fg/10 bg-surface p-6 shadow-card" aria-labelledby="feedback-title">
+          <div>
+            <h2 id="feedback-title" className="font-display text-lg font-bold text-fg">Found a bug or have a suggestion?</h2>
+            <p className="mt-2 text-sm leading-6 text-fg-muted">If you spot a mistake in a passage or have an idea to improve the site, please let me know.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={(event) => requestHelpDialog(event.currentTarget, { category: "general" })} className="btn-primary">
+              <MessageSquare size={18} aria-hidden="true" /> Send feedback
+            </button>
+            {user && <Link href="/my-feedback" className="btn-secondary">View my feedback</Link>}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

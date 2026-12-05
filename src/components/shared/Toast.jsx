@@ -17,9 +17,9 @@ export default function Toast({ message, type = 'success', duration = 3000, onCl
   }, [duration, onClose]);
 
   const icons = {
-    success: <CheckCircle className="text-green-400" size={20} />,
-    error: <AlertCircle className="text-red-400" size={20} />,
-    info: <CheckCircle className="text-blue-400" size={20} />,
+    success: <CheckCircle className="text-ink-success" size={20} />,
+    error: <AlertCircle className="text-ink-danger" size={20} />,
+    info: <CheckCircle className="text-ink-info" size={20} />,
   };
 
   const bgColors = {
@@ -30,19 +30,19 @@ export default function Toast({ message, type = 'success', duration = 3000, onCl
 
   return (
     <div
-      className={`fixed bottom-4 right-4 z-50 transition-all duration-300 ${
+      className={`fixed bottom-[calc(1rem+var(--mobile-nav-offset,0px))] right-4 z-50 transition-all duration-300 ${
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >
       <div className={`flex items-center gap-3 rounded-lg border p-4 shadow-xl ${bgColors[type]}`}>
         {icons[type]}
-        <p className="text-sm font-medium text-slate-200">{message}</p>
+        <p className="text-sm font-medium text-fg">{message}</p>
         <button
           onClick={() => {
             setIsVisible(false);
             setTimeout(onClose, 300);
           }}
-          className="ml-2 text-slate-400 hover:text-slate-200 transition-colors"
+          className="ml-2 text-fg-subtle hover:text-fg transition-colors"
           aria-label="Close"
         >
           <X size={16} />

@@ -37,15 +37,15 @@ export default function EverythingOverview() {
 
   return (
     <section className="mb-8" aria-labelledby="everything-title">
-      <h2 id="everything-title" className="mb-3 text-xl font-bold text-white">Everything at a glance</h2>
+      <h2 id="everything-title" className="mb-3 text-xl font-bold text-fg">Everything at a glance</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {CARDS.map((card, index) => {
           const value = values?.[index];
           return (
-            <Link key={card.label} href={card.href} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 hover:border-brand-400/40">
-              <p className="text-xs uppercase tracking-wide text-slate-400">{card.label}</p>
-              <p className="mt-1 text-2xl font-bold text-white">{value == null ? "…" : value.all == null ? "—" : value.all.toLocaleString()}</p>
-              {card.week && value?.week != null && <p className="text-xs text-emerald-300">+{value.week.toLocaleString()} in 7 days</p>}
+            <Link key={card.label} href={card.href} className="rounded-xl border border-fg/10 bg-fg/[0.03] p-4 hover:border-brand-400/40">
+              <p className="text-xs uppercase tracking-wide text-fg-subtle">{card.label}</p>
+              <p className="mt-1 text-2xl font-bold text-fg">{value == null ? "…" : value.all == null ? "—" : value.all.toLocaleString()}</p>
+              {card.week && value?.week != null && <p className="text-xs text-ink-success">+{value.week.toLocaleString()} in 7 days</p>}
             </Link>
           );
         })}

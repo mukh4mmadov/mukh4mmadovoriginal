@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Flame, ListChecks } from "lucide-react";
+import Progress from "@/components/ui/Progress";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAccountUserId } from "@/lib/auth/account";
 import { getAllProgress } from "@/lib/progressTracker";
@@ -100,41 +101,42 @@ export default function DailyMissionsCard() {
   const doneCount = state.missions.filter((mission) => mission.done).length;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8" aria-labelledby="daily-missions-title">
-      <div className="rounded-2xl border border-brand-400/20 bg-brand-500/[0.06] p-5 sm:p-6">
+    <section className="h-full rounded-[var(--radius-card)] border border-fg/10 bg-surface p-5 shadow-card sm:p-6" aria-labelledby="daily-missions-title">
+      <div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ListChecks size={20} className="text-brand-400" aria-hidden="true" />
-            <h2 id="daily-missions-title" className="text-lg font-semibold text-white">Today&apos;s missions</h2>
+            <ListChecks size={20} className="text-ink-brand" aria-hidden="true" />
+            <h2 id="daily-missions-title" className="text-lg font-semibold text-fg">Today&apos;s missions</h2>
           </div>
           <div className="flex items-center gap-3 text-sm">
             {state.streak >= 2 && (
-              <span className="inline-flex items-center gap-1 text-amber-200"><Flame size={16} aria-hidden="true" /> {state.streak}-day streak</span>
+              <span className="inline-flex items-center gap-1 text-ink-warning"><Flame size={16} aria-hidden="true" /> {state.streak}-day streak</span>
             )}
-            <span className="text-slate-300">{doneCount} of {state.missions.length} done</span>
+            <span className="text-fg-muted">{doneCount} of {state.missions.length} done</span>
           </div>
         </div>
+        <Progress value={doneCount} max={state.missions.length} tone="success" label="Missions done today" className="mb-4" />
         {state.allDone && (
-          <p role="status" className="mb-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-200">
+          <p role="status" className="mb-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-ink-success">
             All done for today. Come back tomorrow for new missions.
           </p>
         )}
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2">
           {state.missions.map((mission) => (
             <li key={mission.id}>
               <Link
                 href={mission.href}
-                className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${mission.done ? "border-emerald-400/20 bg-emerald-500/[0.06]" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"}`}
+                className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${mission.done ? "border-emerald-400/20 bg-emerald-500/[0.06]" : "border-fg/10 bg-fg/[0.03] hover:bg-fg/[0.06]"}`}
               >
                 {mission.done
-                  ? <CheckCircle2 size={20} className="shrink-0 text-emerald-400" aria-hidden="true" />
-                  : <Circle size={20} className="shrink-0 text-slate-500" aria-hidden="true" />}
-                <span className={`min-w-0 flex-1 ${mission.done ? "text-slate-300" : "text-slate-100"}`}>
+                  ? <CheckCircle2 size={20} className="shrink-0 text-ink-success" aria-hidden="true" />
+                  : <Circle size={20} className="shrink-0 text-fg-faint" aria-hidden="true" />}
+                <span className={`min-w-0 flex-1 ${mission.done ? "text-fg-muted" : "text-fg"}`}>
                   {mission.title}
                   <span className="sr-only">{mission.done ? " (done)" : ""}</span>
                 </span>
-                {mission.target > 1 && <span className="shrink-0 text-xs font-semibold text-slate-400">{mission.progress}/{mission.target}</span>}
-                {!mission.done && <ArrowRight size={16} className="shrink-0 text-brand-400" aria-hidden="true" />}
+                {mission.target > 1 && <span className="shrink-0 text-xs font-semibold text-fg-subtle">{mission.progress}/{mission.target}</span>}
+                {!mission.done && <ArrowRight size={16} className="shrink-0 text-ink-brand" aria-hidden="true" />}
               </Link>
             </li>
           ))}

@@ -14,7 +14,7 @@ export function ListeningCardStats({ slug }) {
   const summary = useMemo(() => summarizeListeningHistory(history).get(slug), [history, slug]);
   if (!summary) return null;
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+    <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-ink-success">
       <span className="inline-flex items-center gap-1.5 font-semibold"><Trophy size={14} aria-hidden="true" /> Best {summary.best.score}/{summary.best.total} · band {formatBand(summary.best.band)}</span>
       <span>Last {summary.last.score}/{summary.last.total}</span>
       <span>{summary.attempts} {summary.attempts === 1 ? "attempt" : "attempts"}</span>
@@ -31,27 +31,27 @@ export function ListeningHistory() {
     <section id="listening-history" className="mt-10 scroll-mt-24" aria-labelledby="listening-history-title">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="listening-history-title" className="flex items-center gap-2 text-2xl font-bold text-slate-100">
-            <History size={22} className="text-brand-400" aria-hidden="true" /> Your results
+          <h2 id="listening-history-title" className="flex items-center gap-2 text-2xl font-bold text-fg">
+            <History size={22} className="text-ink-brand" aria-hidden="true" /> Your results
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-fg-subtle">
             {accountUserId
               ? "Results are saved to your account and available on your other devices."
               : "Results are saved in this browser. Sign in to keep them across devices."}
           </p>
         </div>
         {!accountUserId && (
-          <Link href="/login?redirect=%2Flistening" className="text-sm font-semibold text-brand-300 underline underline-offset-2">Sign in</Link>
+          <Link href="/login?redirect=%2Flistening" className="text-sm font-semibold text-ink-brand underline underline-offset-2">Sign in</Link>
         )}
       </div>
 
       {accountState === "error" && (
-        <p role="status" className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">
+        <p role="status" className="mb-3 rounded-lg border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-ink-warning">
           Account results could not be loaded. Showing results saved in this browser.
         </p>
       )}
       {unsyncedLocal.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-400/20 bg-brand-500/10 p-3 text-sm text-slate-300">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-400/20 bg-brand-500/10 p-3 text-sm text-fg-muted">
           <span>{unsyncedLocal.length} {unsyncedLocal.length === 1 ? "result is" : "results are"} only saved in this browser.</span>
           <button
             type="button"
@@ -63,10 +63,10 @@ export function ListeningHistory() {
           </button>
         </div>
       )}
-      {syncMessage && <p role="status" className="mb-3 text-sm text-slate-300">{syncMessage}</p>}
+      {syncMessage && <p role="status" className="mb-3 text-sm text-fg-muted">{syncMessage}</p>}
 
       {history.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">
+        <p className="rounded-2xl border border-dashed border-fg/10 p-6 text-center text-sm text-fg-subtle">
           Finish a test and press Submit; your score and band will appear here.
         </p>
       ) : (
@@ -75,43 +75,43 @@ export function ListeningHistory() {
             const expanded = expandedId === attempt.id;
             const missed = (attempt.answers || []).filter((answer) => answer.score < answer.max);
             return (
-              <li key={attempt.id} className="rounded-xl border border-white/10 bg-white/[0.03]">
+              <li key={attempt.id} className="rounded-xl border border-fg/10 bg-fg/[0.03]">
                 <button
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpandedId(expanded ? null : attempt.id)}
                   className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left text-sm"
                 >
-                  <span className="min-w-0 flex-1 font-semibold text-slate-100">{attempt.testTitle}</span>
-                  <span className="text-slate-200">{attempt.score}/{attempt.total}</span>
-                  <span className="text-slate-300">Band {formatBand(attempt.band)}</span>
-                  {attempt.elapsedSeconds != null && <span className="text-slate-400">{formatAggregateTime(attempt.elapsedSeconds)}</span>}
-                  <time className="text-xs text-slate-400" dateTime={attempt.completedAt}>{new Date(attempt.completedAt).toLocaleString()}</time>
+                  <span className="min-w-0 flex-1 font-semibold text-fg">{attempt.testTitle}</span>
+                  <span className="text-fg">{attempt.score}/{attempt.total}</span>
+                  <span className="text-fg-muted">Band {formatBand(attempt.band)}</span>
+                  {attempt.elapsedSeconds != null && <span className="text-fg-subtle">{formatAggregateTime(attempt.elapsedSeconds)}</span>}
+                  <time className="text-xs text-fg-subtle" dateTime={attempt.completedAt}>{new Date(attempt.completedAt).toLocaleString()}</time>
                   {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
                 </button>
                 {expanded && (
-                  <div className="border-t border-white/10 px-4 py-4 text-sm">
+                  <div className="border-t border-fg/10 px-4 py-4 text-sm">
                     {attempt.sections?.length > 0 && (
                       <div className="mb-4 grid gap-2 sm:grid-cols-4">
                         {attempt.sections.map((section) => (
-                          <div key={section.number} className="rounded-lg bg-white/5 p-3">
-                            <p className="text-xs text-slate-400">Section {section.number}</p>
-                            <p className="truncate text-slate-200" title={section.title}>{section.title}</p>
-                            <p className="mt-1 font-semibold text-slate-100">{section.correct}/{section.total}</p>
+                          <div key={section.number} className="rounded-lg bg-fg/5 p-3">
+                            <p className="text-xs text-fg-subtle">Section {section.number}</p>
+                            <p className="truncate text-fg" title={section.title}>{section.title}</p>
+                            <p className="mt-1 font-semibold text-fg">{section.correct}/{section.total}</p>
                           </div>
                         ))}
                       </div>
                     )}
-                    <h3 className="mb-2 font-semibold text-slate-100">
+                    <h3 className="mb-2 font-semibold text-fg">
                       {missed.length ? `Missed questions (${missed.length})` : "No missed questions — well done!"}
                     </h3>
                     {missed.length > 0 && (
                       <ul className="grid gap-1.5 sm:grid-cols-2">
                         {missed.map((answer) => (
-                          <li key={answer.label || answer.number} className="rounded-lg bg-white/[0.04] px-3 py-2 text-slate-300">
-                            <span className="font-semibold text-slate-100">Q{answer.label || answer.number}</span>
+                          <li key={answer.label || answer.number} className="rounded-lg bg-fg/[0.04] px-3 py-2 text-fg-muted">
+                            <span className="font-semibold text-fg">Q{answer.label || answer.number}</span>
                             {" · "}Your answer: {answer.userAnswer || "not answered"}
-                            {answer.correctAnswer && <> · Correct: <span className="text-emerald-300">{answer.correctAnswer}</span></>}
+                            {answer.correctAnswer && <> · Correct: <span className="text-ink-success">{answer.correctAnswer}</span></>}
                           </li>
                         ))}
                       </ul>
@@ -147,15 +147,15 @@ export function ListeningStatsSection() {
   }, [history]);
 
   return (
-    <section aria-labelledby="listening-stats-title" className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+    <section aria-labelledby="listening-stats-title" className="mb-8 rounded-2xl border border-fg/10 bg-surface shadow-card p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="listening-stats-title" className="text-xl font-bold text-white">Listening</h2>
-        <Link href="/listening" className="text-sm font-semibold text-brand-300 underline underline-offset-2">
+        <h2 id="listening-stats-title" className="text-xl font-bold text-fg">Listening</h2>
+        <Link href="/listening" className="text-sm font-semibold text-ink-brand underline underline-offset-2">
           {stats ? "Practise listening" : "Take a listening test"}
         </Link>
       </div>
       {!stats ? (
-        <p className="text-sm text-slate-400">No listening results yet. Finished tests will show your score, approximate band and weakest question types here.</p>
+        <p className="text-sm text-fg-subtle">No listening results yet. Finished tests will show your score, approximate band and weakest question types here.</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -165,20 +165,20 @@ export function ListeningStatsSection() {
               ["Best band (approx.)", formatBand(stats.best.band)],
               ["Average score", `${stats.average}/40`],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-white/5 p-4">
-                <p className="text-xs text-slate-400">{label}</p>
-                <p className="mt-1 text-2xl font-bold text-white">{value}</p>
+              <div key={label} className="rounded-xl bg-fg/5 p-4">
+                <p className="text-xs text-fg-subtle">{label}</p>
+                <p className="mt-1 text-2xl font-bold text-fg">{value}</p>
               </div>
             ))}
           </div>
           {stats.types.length > 0 && (
             <div className="mt-4">
-              <h3 className="mb-2 text-sm font-semibold text-slate-300">Accuracy by question type</h3>
+              <h3 className="mb-2 text-sm font-semibold text-fg-muted">Accuracy by question type</h3>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {stats.types.map((item) => (
-                  <li key={item.type} className="rounded-lg bg-white/[0.04] px-3 py-2">
-                    <div className="flex justify-between text-sm text-slate-200"><span>{item.type}</span><span>{item.accuracy}%</span></div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <li key={item.type} className="rounded-lg bg-fg/[0.04] px-3 py-2">
+                    <div className="flex justify-between text-sm text-fg"><span>{item.type}</span><span>{item.accuracy}%</span></div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-fg/10">
                       <div className="h-full rounded-full bg-brand-500" style={{ width: `${item.accuracy}%` }} />
                     </div>
                   </li>

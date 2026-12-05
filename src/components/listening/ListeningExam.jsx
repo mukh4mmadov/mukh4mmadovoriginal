@@ -52,33 +52,33 @@ function questionOf(element, groups) {
 function ModePicker({ test, draft, onStart, volume, onVolume }) {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link href="/listening" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-slate-400 hover:text-white">← All Listening tests</Link>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.28em] text-brand-400">IELTS Listening</p>
+      <Link href="/listening" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle hover:text-fg">← All Listening tests</Link>
+      <p className="mb-2 eyebrow">IELTS Listening</p>
       <h1 className="section-title mb-2">{test.title}</h1>
       <p className="section-subtitle mb-6">4 parts · 40 questions · about {test.durationMinutes} minutes. Use headphones if you can.</p>
       <section className="surface-card mb-6" aria-labelledby="sound-check">
-        <h2 id="sound-check" className="mb-2 flex items-center gap-2 font-semibold text-slate-100"><Headphones size={18} className="text-brand-400" aria-hidden="true" /> Sound check</h2>
-        <label className="flex items-center gap-3 text-sm text-slate-300">
+        <h2 id="sound-check" className="mb-2 flex items-center gap-2 font-semibold text-fg"><Headphones size={18} className="text-ink-brand" aria-hidden="true" /> Sound check</h2>
+        <label className="flex items-center gap-3 text-sm text-fg-muted">
           <Volume2 size={18} aria-hidden="true" /> Volume
           <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => onVolume(Number(event.target.value))} className="w-48 accent-sky-500" aria-label="Volume" />
         </label>
       </section>
       {draft && (
         <section className="mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/[0.07] p-4">
-          <p className="text-sm text-slate-200">You have an unfinished attempt ({draft.mode === "exam" ? "Exam mode" : "Practice mode"}, {Object.keys(draft.responses || {}).length} answers, audio at {clock(draft.audioTime)}).</p>
+          <p className="text-sm text-fg">You have an unfinished attempt ({draft.mode === "exam" ? "Exam mode" : "Practice mode"}, {Object.keys(draft.responses || {}).length} answers, audio at {clock(draft.audioTime)}).</p>
           <button type="button" className="btn-primary mt-3" onClick={() => onStart(draft.mode, draft)}>Resume where I stopped</button>
         </section>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <button type="button" onClick={() => onStart("exam")} className="rounded-2xl border border-brand-400/40 bg-brand-500/10 p-5 text-left hover:bg-brand-500/15">
-          <p className="text-lg font-bold text-white">Exam mode</p>
-          <p className="mt-1 text-sm text-slate-300">Like the real test: the recording plays once and can&apos;t be paused or rewound.</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-300">Start <ArrowRight size={15} aria-hidden="true" /></span>
+          <p className="text-lg font-bold text-fg">Exam mode</p>
+          <p className="mt-1 text-sm text-fg-muted">Like the real test: the recording plays once and can&apos;t be paused or rewound.</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">Start <ArrowRight size={15} aria-hidden="true" /></span>
         </button>
-        <button type="button" onClick={() => onStart("practice")} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left hover:bg-white/[0.06]">
-          <p className="text-lg font-bold text-white">Practice mode</p>
-          <p className="mt-1 text-sm text-slate-300">Pause, go back or forward 10 seconds, change the speed and replay any part.</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-300">Start <ArrowRight size={15} aria-hidden="true" /></span>
+        <button type="button" onClick={() => onStart("practice")} className="rounded-2xl border border-fg/10 bg-surface shadow-card p-5 text-left hover:bg-fg/[0.06]">
+          <p className="text-lg font-bold text-fg">Practice mode</p>
+          <p className="mt-1 text-sm text-fg-muted">Pause, go back or forward 10 seconds, change the speed and replay any part.</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-brand">Start <ArrowRight size={15} aria-hidden="true" /></span>
         </button>
       </div>
     </main>
@@ -92,21 +92,21 @@ function Results({ test, attempt, onRetry, fullMockNext }) {
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       {fullMockNext && (
         <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-400/40 bg-brand-500/15 p-4">
-          <p className="text-sm text-slate-100"><strong>Listening done.</strong> Next: Part 2, Reading (60 minutes).</p>
+          <p className="text-sm text-fg"><strong>Listening done.</strong> Next: Part 2, Reading (60 minutes).</p>
           <Link href="/readingmock?fullmock=1" className="btn-primary">Continue to Reading <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       )}
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.28em] text-brand-400">IELTS Listening · {test.title}</p>
-      <section className="mb-8 flex flex-col gap-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:flex-row sm:items-center">
+      <p className="mb-2 eyebrow">IELTS Listening · {test.title}</p>
+      <section className="mb-8 flex flex-col gap-6 rounded-3xl border border-fg/10 bg-surface shadow-card p-6 sm:flex-row sm:items-center">
         <div className="text-center sm:pr-8">
-          <p className="font-display text-6xl font-black text-white">{attempt.score}<span className="text-2xl text-slate-400">/{attempt.total}</span></p>
-          <p className="mt-1 text-slate-300">{attempt.band != null ? `Approximate band ${attempt.band.toFixed(1)}` : "Band estimate needs at least 10 correct"}</p>
+          <p className="font-display text-6xl font-black text-fg">{attempt.score}<span className="text-2xl text-fg-subtle">/{attempt.total}</span></p>
+          <p className="mt-1 text-fg-muted">{attempt.band != null ? `Approximate band ${attempt.band.toFixed(1)}` : "Band estimate needs at least 10 correct"}</p>
         </div>
         <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
           {attempt.sections.map((section) => (
-            <div key={section.number} className="rounded-xl border border-white/10 p-3 text-center">
-              <p className="text-xs text-slate-400">Part {section.number}</p>
-              <p className="text-xl font-bold text-white">{section.correct}/{section.total}</p>
+            <div key={section.number} className="rounded-xl border border-fg/10 p-3 text-center">
+              <p className="text-xs text-fg-subtle">Part {section.number}</p>
+              <p className="text-xl font-bold text-fg">{section.correct}/{section.total}</p>
             </div>
           ))}
         </div>
@@ -116,10 +116,10 @@ function Results({ test, attempt, onRetry, fullMockNext }) {
         <button type="button" onClick={onRetry} className="btn-secondary"><RotateCcw size={16} aria-hidden="true" /> Try again</button>
         <Link href="/listening" className="btn-secondary">All Listening tests</Link>
       </div>
-      <h2 className="mb-3 mt-8 text-xl font-bold text-white">Check your answers</h2>
+      <h2 className="mb-3 mt-8 text-xl font-bold text-fg">Check your answers</h2>
       <div role="group" aria-label="Show" className="mb-3 flex flex-wrap gap-2">
         {[["all", "All"], ["wrong", "Wrong or skipped"], ["right", "Correct"]].map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={`min-h-10 rounded-full border px-4 text-sm ${filter === id ? "border-brand-400 bg-brand-500/15 text-white" : "border-white/10 text-slate-300"}`}>{label}</button>
+          <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={`min-h-10 rounded-full border px-4 text-sm ${filter === id ? "border-brand-400 bg-brand-500/15 text-fg" : "border-fg/10 text-fg-muted"}`}>{label}</button>
         ))}
       </div>
       <ul className="space-y-2">
@@ -127,11 +127,11 @@ function Results({ test, attempt, onRetry, fullMockNext }) {
           const right = answer.score === answer.max;
           return (
             <li key={answer.number} className={`flex items-start gap-3 rounded-xl border p-3 text-sm ${right ? "border-emerald-400/20 bg-emerald-500/[0.05]" : "border-rose-400/20 bg-rose-500/[0.05]"}`}>
-              {right ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" /> : <XCircle size={18} className="mt-0.5 shrink-0 text-rose-400" aria-hidden="true" />}
+              {right ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-ink-success" aria-hidden="true" /> : <XCircle size={18} className="mt-0.5 shrink-0 text-ink-danger" aria-hidden="true" />}
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-white">Question {answer.number} <span className="font-normal text-slate-400">· Part {answer.section} · {answer.type}</span></p>
-                {answer.prompt && <p className="text-slate-300">{answer.prompt}</p>}
-                <p className="mt-1 text-slate-300">Your answer: <b className="text-white">{answer.userAnswer || "—"}</b>{!right && answer.correctAnswer && <> · Correct: <b className="text-emerald-300">{answer.correctAnswer}</b></>}</p>
+                <p className="font-semibold text-fg">Question {answer.number} <span className="font-normal text-fg-subtle">· Part {answer.section} · {answer.type}</span></p>
+                {answer.prompt && <p className="text-fg-muted">{answer.prompt}</p>}
+                <p className="mt-1 text-fg-muted">Your answer: <b className="text-fg">{answer.userAnswer || "—"}</b>{!right && answer.correctAnswer && <> · Correct: <b className="text-ink-success">{answer.correctAnswer}</b></>}</p>
               </div>
             </li>
           );

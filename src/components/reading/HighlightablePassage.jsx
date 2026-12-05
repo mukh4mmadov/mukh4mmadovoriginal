@@ -176,9 +176,9 @@ export default function HighlightablePassage({
 
   return (
     <div className="space-y-4" ref={containerRef}>
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-fg/10 bg-fg/5 px-3 py-2.5 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <Palette size={14} className="text-slate-400" />
+          <Palette size={14} className="text-fg-subtle" />
           <div className="flex gap-1">
             {Object.entries(HIGHLIGHT_COLORS).map(([colorName, colorValue]) => (
               <button
@@ -188,7 +188,7 @@ export default function HighlightablePassage({
                 className={`min-h-11 min-w-11 rounded-full border-2 transition-all ${
                   selectedColor === colorName
                     ? "border-white scale-110"
-                    : "border-transparent hover:border-white/50"
+                    : "border-transparent hover:border-fg/50"
                 }`}
                 style={{ backgroundColor: highContrastHighlights ? HIGH_CONTRAST_HIGHLIGHTS[colorName] : colorValue }}
                 aria-label={`Select ${colorName} highlight color`}
@@ -199,15 +199,15 @@ export default function HighlightablePassage({
           </div>
         </div>
 
-        <div className="w-px h-6 bg-white/10" />
+        <div className="w-px h-6 bg-fg/10" />
 
         <button
           type="button"
           onClick={toggleEraseMode}
           className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
             eraseMode
-              ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
-              : "border-white/10 bg-white/5 text-slate-300 hover:border-white/20 hover:text-slate-100"
+              ? "border-rose-500/30 bg-rose-500/10 text-ink-danger"
+              : "border-fg/10 bg-fg/5 text-fg-muted hover:border-fg/20 hover:text-fg"
           }`}
           title={eraseMode ? "Exit eraser mode" : "Enable eraser mode"}
           aria-label={eraseMode ? "Exit eraser mode" : "Enable eraser mode"}
@@ -224,9 +224,9 @@ export default function HighlightablePassage({
           className={`flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
             totalHighlights === 0
               ? highContrastHighlights
-                ? "cursor-not-allowed border-slate-500 bg-slate-700 text-slate-100"
+                ? "cursor-not-allowed border-slate-500 bg-slate-700 text-fg"
                 : "cursor-not-allowed opacity-60"
-              : "border-white/10 bg-white/5 text-slate-300 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
+              : "border-fg/10 bg-fg/5 text-fg-muted hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-ink-danger"
           }`}
           title="Clear all highlights"
           aria-label="Clear all highlights"
@@ -241,7 +241,7 @@ export default function HighlightablePassage({
             onClick={() => setNotesOpen((value) => !value)}
             aria-expanded={notesOpen}
             aria-controls="passage-notes-list"
-            className="flex min-h-11 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 transition-all duration-200 hover:border-white/20 hover:text-slate-100"
+            className="flex min-h-11 items-center gap-1.5 rounded-full border border-fg/10 bg-fg/5 px-3 py-1.5 text-xs font-semibold text-fg-muted transition-all duration-200 hover:border-fg/20 hover:text-fg"
             title="Your notes on this passage"
           >
             <NotebookPen size={12} aria-hidden="true" />
@@ -251,7 +251,7 @@ export default function HighlightablePassage({
 
         {onSaveWord && (
           <>
-            <div className="w-px h-6 bg-white/10" />
+            <div className="w-px h-6 bg-fg/10" />
             <button
               type="button"
               onMouseDown={(event) => event.preventDefault()}
@@ -259,10 +259,10 @@ export default function HighlightablePassage({
               disabled={!pick || pickSaved}
               className={`flex min-h-11 max-w-[14rem] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                 pickSaved
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-ink-success"
                   : pick
-                    ? "border-brand-500/40 bg-brand-500/10 text-brand-200 hover:bg-brand-500/20"
-                    : "cursor-not-allowed border-white/10 bg-white/5 text-slate-400 opacity-70"
+                    ? "border-brand-500/40 bg-brand-500/10 text-ink-brand hover:bg-brand-500/20"
+                    : "cursor-not-allowed border-fg/10 bg-fg/5 text-fg-subtle opacity-70"
               }`}
               title={pick ? `Save "${pick.term}" to your vocabulary notebook` : "Select or double-click a word in the passage to save it"}
             >
@@ -273,7 +273,7 @@ export default function HighlightablePassage({
         )}
 
         {totalHighlights > 0 && (
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-fg-faint">
             {totalHighlights} highlight{totalHighlights !== 1 ? "s" : ""}
           </span>
         )}
@@ -302,9 +302,9 @@ export default function HighlightablePassage({
       )}
 
       <div
-        className={`overflow-x-hidden text-slate-200 ${fontSizeMap[fontSize] ?? ""}`}
+        className={`overflow-x-hidden text-fg ${fontSizeMap[fontSize] ?? ""}`}
         style={{
-          fontFamily: "var(--font-display)",
+          fontFamily: "var(--font-reading)",
           lineHeight: 1.9,
           letterSpacing: "0.01em",
         }}
@@ -335,7 +335,7 @@ export default function HighlightablePassage({
                   if (openMenuForSelection(paragraphKey, p.text, event.currentTarget)) event.preventDefault();
                 }}
               >
-                <span className="mr-3 inline-block font-semibold uppercase tracking-[0.2em] text-brand-400/90">
+                <span className="mr-3 inline-block font-semibold uppercase tracking-[0.2em] text-ink-brand">
                   {p.label}
                 </span>
                 {tokens.map((tok, i) => {

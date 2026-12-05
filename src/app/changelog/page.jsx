@@ -91,10 +91,10 @@ export default function ChangelogPage() {
   return (
     <main className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
-        {usingDemoData && <p className="mb-6 rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-amber-100" role="status">Database content is unavailable. Showing sample changelog data.</p>}
+        {usingDemoData && <p className="mb-6 rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-sm text-ink-warning" role="status">Database content is unavailable. Showing sample changelog data.</p>}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-white mb-4">Changelog</h1>
-          <p className="text-slate-400 text-lg">
+          <h1 className="text-4xl font-extrabold text-fg mb-4 font-display tracking-tight">Changelog</h1>
+          <p className="text-fg-subtle text-lg">
             Track the latest updates, features, and improvements
           </p>
         </div>
@@ -105,16 +105,16 @@ export default function ChangelogPage() {
               <div className="flex items-start gap-6">
                 <div className="flex flex-col items-center">
                   <div className="w-4 h-4 rounded-full bg-brand-500 border-4 border-surface" />
-                  <div className="w-0.5 flex-1 bg-white/10 mt-2" />
+                  <div className="w-0.5 flex-1 bg-fg/10 mt-2" />
                 </div>
                 <div className="flex-1 pb-8">
-                  <div className="border border-white/10 rounded-xl p-6 hover:border-white/20 transition-colors">
+                  <div className="border border-fg/10 rounded-xl p-6 hover:border-fg/20 transition-colors">
                     <div className="mb-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-sm font-mono">
+                        <span className="px-3 py-1 rounded-full bg-brand-500/20 text-ink-brand text-sm font-mono">
                           v{entry.version}
                         </span>
-                        <span className="text-slate-400 text-sm flex items-center gap-1">
+                        <span className="text-fg-subtle text-sm flex items-center gap-1">
                           <Calendar size={14} />
                           {new Date(entry.published_at).toLocaleDateString(
                             "en-US",
@@ -126,18 +126,18 @@ export default function ChangelogPage() {
                           )}
                         </span>
                       </div>
-                      <h3 className="text-2xl font-semibold text-white">
+                      <h3 className="text-2xl font-semibold text-fg">
                         {entry.title}
                       </h3>
                     </div>
 
                     {entry.description && (
-                      <p className="text-slate-300 mb-6">{entry.description}</p>
+                      <p className="text-fg-muted mb-6">{entry.description}</p>
                     )}
 
                     {entry.features.length > 0 && (
                       <div className="mb-6">
-                        <h4 className="text-sm font-medium text-green-400 mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-ink-success mb-3 flex items-center gap-2">
                           <Tag size={16} />
                           Features
                         </h4>
@@ -145,9 +145,9 @@ export default function ChangelogPage() {
                           {entry.features.map((feature, index) => (
                             <li
                               key={index}
-                              className="text-slate-300 flex items-start gap-2"
+                              className="text-fg-muted flex items-start gap-2"
                             >
-                              <span className="text-green-400 mt-1">•</span>
+                              <span className="text-ink-success mt-1">•</span>
                               <span>{feature}</span>
                             </li>
                           ))}
@@ -157,7 +157,7 @@ export default function ChangelogPage() {
 
                     {entry.fixes.length > 0 && (
                       <div className="mb-6">
-                        <h4 className="text-sm font-medium text-blue-400 mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-ink-info mb-3 flex items-center gap-2">
                           <Tag size={16} />
                           Fixes
                         </h4>
@@ -165,9 +165,9 @@ export default function ChangelogPage() {
                           {entry.fixes.map((fix, index) => (
                             <li
                               key={index}
-                              className="text-slate-300 flex items-start gap-2"
+                              className="text-fg-muted flex items-start gap-2"
                             >
-                              <span className="text-blue-400 mt-1">•</span>
+                              <span className="text-ink-info mt-1">•</span>
                               <span>{fix}</span>
                             </li>
                           ))}
@@ -177,7 +177,7 @@ export default function ChangelogPage() {
 
                     {entry.breaking_changes.length > 0 && (
                       <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
-                        <h4 className="text-sm font-medium text-red-400 mb-3 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-ink-danger mb-3 flex items-center gap-2">
                           <AlertCircle size={16} />
                           Breaking Changes
                         </h4>
@@ -185,9 +185,9 @@ export default function ChangelogPage() {
                           {entry.breaking_changes.map((change, index) => (
                             <li
                               key={index}
-                              className="text-slate-300 flex items-start gap-2"
+                              className="text-fg-muted flex items-start gap-2"
                             >
-                              <span className="text-red-400 mt-1">•</span>
+                              <span className="text-ink-danger mt-1">•</span>
                               <span>{change}</span>
                             </li>
                           ))}
@@ -202,9 +202,9 @@ export default function ChangelogPage() {
         </div>
 
         {entries.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-12 text-center">
-            <h2 className="mb-2 text-xl font-semibold text-white">No release notes published yet</h2>
-            <p className="mx-auto mb-5 max-w-xl text-slate-400">
+          <div className="rounded-2xl border border-fg/10 bg-fg/[0.03] px-6 py-12 text-center">
+            <h2 className="mb-2 text-xl font-semibold text-fg">No release notes published yet</h2>
+            <p className="mx-auto mb-5 max-w-xl text-fg-subtle">
               Updates will appear here after they are released. You can see what is currently planned on the product roadmap.
             </p>
             <Link href="/roadmap" className="btn-secondary">

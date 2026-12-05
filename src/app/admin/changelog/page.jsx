@@ -150,7 +150,7 @@ export default function AdminChangelog() {
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-white">Changelog</h1>
+        <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Changelog</h1>
         <button
           onClick={(event) => openForm(null, event)}
           className="flex items-center gap-2 px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-lg transition-colors"
@@ -160,64 +160,64 @@ export default function AdminChangelog() {
         </button>
       </div>
 
-      {actionError && <p role="alert" className="mb-6 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{actionError}</p>}
+      {actionError && <p role="alert" className="mb-6 rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-ink-danger">{actionError}</p>}
       <div className="space-y-8">
         {entries.map((entry) => (
           <div key={entry.id} className="relative">
             <div className="flex items-start gap-6">
               <div className="flex flex-col items-center">
                 <div className="w-4 h-4 rounded-full bg-brand-500 border-4 border-surface" />
-                <div className="w-0.5 flex-1 bg-white/10 mt-2" />
+                <div className="w-0.5 flex-1 bg-fg/10 mt-2" />
               </div>
               <div className="flex-1 pb-8">
-                <div className="border border-white/10 rounded-xl p-6 hover:border-white/20 transition-colors">
+                <div className="border border-fg/10 rounded-xl p-6 hover:border-fg/20 transition-colors">
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-sm font-mono">
+                        <span className="px-3 py-1 rounded-full bg-brand-500/20 text-ink-brand text-sm font-mono">
                           v{entry.version}
                         </span>
-                        <span className="text-slate-400 text-sm flex items-center gap-1">
+                        <span className="text-fg-subtle text-sm flex items-center gap-1">
                           <Calendar size={14} />
                           {new Date(entry.published_at).toLocaleDateString()}
                         </span>
                       </div>
-                      <h3 className="text-xl font-semibold text-white">{entry.title}</h3>
+                      <h3 className="text-xl font-semibold text-fg">{entry.title}</h3>
                     </div>
                     <div className="flex gap-2">
                       <button
                         onClick={(event) => openForm(entry, event)}
                         aria-label={`Edit changelog entry: ${entry.title}`}
                         title="Edit changelog entry"
-                        className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                        className="p-2 hover:bg-fg/10 rounded-lg transition-colors"
                       >
-                        <Edit size={16} className="text-slate-400" />
+                        <Edit size={16} className="text-fg-subtle" />
                       </button>
                       <button
                         onClick={() => deleteEntry(entry.id)}
                         aria-label={`Delete changelog entry: ${entry.title}`}
                         title="Delete changelog entry"
-                        className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                        className="p-2 hover:bg-fg/10 rounded-lg transition-colors"
                       >
-                        <Trash2 size={16} className="text-red-400" />
+                        <Trash2 size={16} className="text-ink-danger" />
                       </button>
                     </div>
                   </div>
 
                   {entry.description && (
-                    <p className="text-slate-300 mb-4">{entry.description}</p>
+                    <p className="text-fg-muted mb-4">{entry.description}</p>
                   )}
 
                   {entry.features.length > 0 && (
                     <div className="mb-4">
-                      <h4 className="text-sm font-medium text-green-400 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-medium text-ink-success mb-2 flex items-center gap-2">
                         <Tag size={14} />
                         Features
                       </h4>
                       <ul className="space-y-1">
                         {entry.features.map((feature, index) => (
-                          <li key={index} className="text-slate-300 text-sm flex items-start gap-2">
-                            <span className="text-green-400 mt-1">•</span>
+                          <li key={index} className="text-fg-muted text-sm flex items-start gap-2">
+                            <span className="text-ink-success mt-1">•</span>
                             {feature}
                           </li>
                         ))}
@@ -227,14 +227,14 @@ export default function AdminChangelog() {
 
                   {entry.fixes.length > 0 && (
                     <div className="mb-4">
-                      <h4 className="text-sm font-medium text-blue-400 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-medium text-ink-info mb-2 flex items-center gap-2">
                         <Tag size={14} />
                         Fixes
                       </h4>
                       <ul className="space-y-1">
                         {entry.fixes.map((fix, index) => (
-                          <li key={index} className="text-slate-300 text-sm flex items-start gap-2">
-                            <span className="text-blue-400 mt-1">•</span>
+                          <li key={index} className="text-fg-muted text-sm flex items-start gap-2">
+                            <span className="text-ink-info mt-1">•</span>
                             {fix}
                           </li>
                         ))}
@@ -244,14 +244,14 @@ export default function AdminChangelog() {
 
                   {entry.breaking_changes.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-medium text-red-400 mb-2 flex items-center gap-2">
+                      <h4 className="text-sm font-medium text-ink-danger mb-2 flex items-center gap-2">
                         <AlertCircle size={14} />
                         Breaking Changes
                       </h4>
                       <ul className="space-y-1">
                         {entry.breaking_changes.map((change, index) => (
-                          <li key={index} className="text-slate-300 text-sm flex items-start gap-2">
-                            <span className="text-red-400 mt-1">•</span>
+                          <li key={index} className="text-fg-muted text-sm flex items-start gap-2">
+                            <span className="text-ink-danger mt-1">•</span>
                             {change}
                           </li>
                         ))}
@@ -267,14 +267,14 @@ export default function AdminChangelog() {
 
       {isFormOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="changelog-entry-title" tabIndex={-1} className="bg-surface border border-white/10 rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="changelog-entry-title" tabIndex={-1} className="bg-surface border border-fg/10 rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 id="changelog-entry-title" className="text-xl font-bold text-white">
+              <h2 id="changelog-entry-title" className="text-xl font-bold text-fg">
                 {editingEntry ? 'Edit Entry' : 'New Changelog Entry'}
               </h2>
               <button
                 onClick={() => setIsFormOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-fg-subtle hover:text-fg"
                 aria-label="Close changelog form"
               >
                 <X size={20} />
@@ -283,7 +283,7 @@ export default function AdminChangelog() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="changelog-version" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-version" className="block text-sm font-medium text-fg-muted mb-2">
                   Version (e.g., 1.0.0)
                 </label>
                 <input
@@ -292,14 +292,14 @@ export default function AdminChangelog() {
                   type="text"
                   value={formData.version}
                   onChange={(e) => setFormData({ ...formData, version: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500"
                   placeholder="1.0.0"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="changelog-title" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-title" className="block text-sm font-medium text-fg-muted mb-2">
                   Title
                 </label>
                 <input
@@ -307,14 +307,14 @@ export default function AdminChangelog() {
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500"
                   placeholder="Major Release"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="changelog-description" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-description" className="block text-sm font-medium text-fg-muted mb-2">
                   Description
                 </label>
                 <textarea
@@ -322,13 +322,13 @@ export default function AdminChangelog() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
                   placeholder="Brief description of this release"
                 />
               </div>
 
               <div>
-                <label htmlFor="changelog-features" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-features" className="block text-sm font-medium text-fg-muted mb-2">
                   Features (one per line)
                 </label>
                 <textarea
@@ -336,13 +336,13 @@ export default function AdminChangelog() {
                   value={formData.features}
                   onChange={(e) => setFormData({ ...formData, features: e.target.value })}
                   rows={4}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
                   placeholder="• Added new feature&#10;• Improved performance"
                 />
               </div>
 
               <div>
-                <label htmlFor="changelog-fixes" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-fixes" className="block text-sm font-medium text-fg-muted mb-2">
                   Fixes (one per line)
                 </label>
                 <textarea
@@ -350,13 +350,13 @@ export default function AdminChangelog() {
                   value={formData.fixes}
                   onChange={(e) => setFormData({ ...formData, fixes: e.target.value })}
                   rows={4}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
                   placeholder="• Fixed bug in authentication&#10;• Resolved display issue"
                 />
               </div>
 
               <div>
-                <label htmlFor="changelog-breaking-changes" className="block text-sm font-medium text-slate-300 mb-2">
+                <label htmlFor="changelog-breaking-changes" className="block text-sm font-medium text-fg-muted mb-2">
                   Breaking Changes (one per line)
                 </label>
                 <textarea
@@ -364,17 +364,17 @@ export default function AdminChangelog() {
                   value={formData.breaking_changes}
                   onChange={(e) => setFormData({ ...formData, breaking_changes: e.target.value })}
                   rows={3}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  className="w-full bg-fg/5 border border-fg/10 rounded-lg px-4 py-2 text-fg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
                   placeholder="• Removed deprecated API&#10;• Changed default behavior"
                 />
               </div>
 
-              {formError && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{formError}</p>}
+              {formError && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 p-3 text-sm text-ink-danger">{formError}</p>}
               <div className="flex gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors"
+                  className="flex-1 px-4 py-2 bg-fg/5 hover:bg-fg/10 text-fg rounded-lg transition-colors"
                 >
                   Cancel
                 </button>

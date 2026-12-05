@@ -78,11 +78,11 @@ export default function AdminDashboard() {
   if (offline) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
-        <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4">
-          <WifiOff className="text-amber-300" size={28} aria-hidden="true" />
+        <div className="w-16 h-16 bg-fg/5 rounded-full flex items-center justify-center mb-4">
+          <WifiOff className="text-ink-warning" size={28} aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-semibold text-white mb-2">You&apos;re offline</h1>
-        <p className="text-slate-400 mb-4">Please check your internet connection and try again.</p>
+        <h1 className="text-xl font-semibold text-fg mb-2">You&apos;re offline</h1>
+        <p className="text-fg-subtle mb-4">Please check your internet connection and try again.</p>
         <button
           type="button"
           onClick={() => location.reload()}
@@ -97,24 +97,24 @@ export default function AdminDashboard() {
   const unavailable = '—';
   const metricValue = (value) => metricsUnavailable || value == null ? unavailable : value.toLocaleString();
   const statCards = [
-    ['Total users', metricValue(stats?.users), Users, 'text-blue-400', 'bg-blue-500/10', 'border-blue-500/20'],
-    ['Guest profiles', metricValue(stats?.guests), UserX, 'text-slate-400', 'bg-white/5', 'border-white/10'],
-    ['Active learners today', metricValue(stats?.activeToday), Activity, 'text-emerald-400', 'bg-emerald-500/10', 'border-emerald-500/20'],
-    ['Activity events (24h)', (stats?.activityEvents || 0).toLocaleString(), Activity, 'text-green-400', 'bg-green-500/10', 'border-green-500/20'],
-    ['Passages solved', metricValue(stats?.attempts), TrendingUp, 'text-purple-400', 'bg-purple-500/10', 'border-purple-500/20'],
-    ['Questions answered', metricValue(stats?.answered), CheckSquare, 'text-brand-400', 'bg-brand-500/10', 'border-brand-500/20'],
-    ['Average accuracy', metricsUnavailable || stats?.accuracy == null ? unavailable : `${stats.accuracy}%`, Target, 'text-green-400', 'bg-green-500/10', 'border-green-500/20'],
-    ['Average time per passage', metricsUnavailable || stats?.averageSeconds == null ? unavailable : formatAggregateTime(stats.averageSeconds), Clock, 'text-blue-400', 'bg-blue-500/10', 'border-blue-500/20'],
-    ['AI messages (all time)', (stats?.aiMessages || 0).toLocaleString(), Bot, 'text-yellow-400', 'bg-yellow-500/10', 'border-yellow-500/20'],
-    ['Support tickets', (stats?.supportTickets || 0).toLocaleString(), LifeBuoy, 'text-orange-400', 'bg-orange-500/10', 'border-orange-500/20'],
+    ['Total users', metricValue(stats?.users), Users, 'text-ink-info', 'bg-blue-500/10', 'border-blue-500/20'],
+    ['Guest profiles', metricValue(stats?.guests), UserX, 'text-fg-subtle', 'bg-fg/5', 'border-fg/10'],
+    ['Active learners today', metricValue(stats?.activeToday), Activity, 'text-ink-success', 'bg-emerald-500/10', 'border-emerald-500/20'],
+    ['Activity events (24h)', (stats?.activityEvents || 0).toLocaleString(), Activity, 'text-ink-success', 'bg-green-500/10', 'border-green-500/20'],
+    ['Passages solved', metricValue(stats?.attempts), TrendingUp, 'text-ink-violet', 'bg-purple-500/10', 'border-purple-500/20'],
+    ['Questions answered', metricValue(stats?.answered), CheckSquare, 'text-ink-brand', 'bg-brand-500/10', 'border-brand-500/20'],
+    ['Average accuracy', metricsUnavailable || stats?.accuracy == null ? unavailable : `${stats.accuracy}%`, Target, 'text-ink-success', 'bg-green-500/10', 'border-green-500/20'],
+    ['Average time per passage', metricsUnavailable || stats?.averageSeconds == null ? unavailable : formatAggregateTime(stats.averageSeconds), Clock, 'text-ink-info', 'bg-blue-500/10', 'border-blue-500/20'],
+    ['AI messages (all time)', (stats?.aiMessages || 0).toLocaleString(), Bot, 'text-ink-warning', 'bg-yellow-500/10', 'border-yellow-500/20'],
+    ['Support tickets', (stats?.supportTickets || 0).toLocaleString(), LifeBuoy, 'text-ink-orange', 'bg-orange-500/10', 'border-orange-500/20'],
   ];
 
   return (
     <div>
-      <h1 className="mb-2 text-3xl font-bold text-white">Dashboard</h1>
-      <p className="mb-6 max-w-3xl text-sm text-slate-400">Total users includes guest profiles; the Users page lists registered learners only. Activity events count analytics events, not people. Dates use Asia/Tashkent.</p>
+      <h1 className="mb-2 text-3xl font-extrabold text-fg font-display tracking-tight">Dashboard</h1>
+      <p className="mb-6 max-w-3xl text-sm text-fg-subtle">Total users includes guest profiles; the Users page lists registered learners only. Activity events count analytics events, not people. Dates use Asia/Tashkent.</p>
       {metricsUnavailable && (
-        <p role="status" className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-100">
+        <p role="status" className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-ink-warning">
           Reading metrics are unavailable right now, so some cards show “—”. Check that the latest database migrations are applied, then reload.
         </p>
       )}
@@ -122,7 +122,7 @@ export default function AdminDashboard() {
         {statCards.map(([name, value, Icon, color, bgColor, borderColor]) => (
           <div key={name} className={`rounded-xl border ${borderColor} ${bgColor} p-5`}>
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0"><p className="text-sm font-medium text-slate-400">{name}</p><p className="mt-2 text-2xl font-bold text-white">{value}</p></div>
+              <div className="min-w-0"><p className="text-sm font-medium text-fg-subtle">{name}</p><p className="mt-2 text-2xl font-bold text-fg">{value}</p></div>
               <div className={`shrink-0 rounded-lg p-2.5 ${bgColor}`}><Icon className={color} size={22} aria-hidden="true" /></div>
             </div>
           </div>

@@ -1,20 +1,45 @@
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 const config = {
+  darkMode: "class",
   content: ["./src/**/*.{js,jsx,mdx}"],
   theme: {
     extend: {
       colors: {
+        canvas: token("canvas"),
+        surface: {
+          DEFAULT: token("surface"),
+          2: token("surface-2"),
+          light: token("surface-2"),
+          card: token("surface"),
+        },
+        fg: {
+          DEFAULT: token("fg"),
+          muted: token("fg-muted"),
+          subtle: token("fg-subtle"),
+          faint: token("fg-faint"),
+        },
+        ink: {
+          brand: token("ink-brand"),
+          success: token("ink-success"),
+          warning: token("ink-warning"),
+          danger: token("ink-danger"),
+          info: token("ink-info"),
+          violet: token("ink-violet"),
+          orange: token("ink-orange"),
+        },
         brand: {
-          50: "#f0f9ff",
-          100: "#e0f2fe",
-          200: "#bae6fd",
-          300: "#7dd3fc",
-          400: "#38bdf8",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
-          800: "#075985",
-          900: "#0c4a6e",
-          950: "#082f49",
+          50: "#eef3ff",
+          100: "#dde6ff",
+          200: "#c2d1ff",
+          300: "#9db4ff",
+          400: "#6b8cff",
+          500: "#3d5cf5",
+          600: "#2f47db",
+          700: "#2838b0",
+          800: "#26328c",
+          900: "#232d6c",
+          950: "#151a3f",
         },
         accent: {
           50: "#fff7ed",
@@ -25,24 +50,19 @@ const config = {
           500: "#f97316",
           600: "#ea580c",
         },
-        surface: {
-          DEFAULT: "#0f172a",
-          light: "#1e293b",
-          card: "#1e293b",
-        },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        reading: ["var(--font-reading)"],
       },
-      animation: {
-        "fade-in": "fadeIn 0.5s ease-out",
-        "slide-up": "slideUp 0.5s ease-out",
-        "pulse-soft": "pulseSoft 2s ease-in-out infinite",
-        "float": "float 3s ease-in-out infinite",
-        "blink": "blink 1s step-end infinite",
-        "scale-in": "scaleIn 0.2s ease-out",
-        "slide-in-right": "slideInRight 0.3s ease-out",
+      boxShadow: {
+        card: "var(--shadow-card)",
+        lift: "var(--shadow-lift)",
+        glow: "0 10px 30px -8px rgb(61 92 245 / 0.55)",
+      },
+      borderRadius: {
+        "4xl": "2rem",
       },
       keyframes: {
         fadeIn: {
@@ -50,29 +70,37 @@ const config = {
           "100%": { opacity: "1" },
         },
         slideUp: {
-          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "0%": { opacity: "0", transform: "translateY(16px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        scaleIn: {
+          "0%": { transform: "scale(0.96)", opacity: "0" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        slideInRight: {
+          "0%": { transform: "translateX(16px)", opacity: "0" },
+          "100%": { transform: "translateX(0)", opacity: "1" },
         },
         pulseSoft: {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.7" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
+        shimmer: {
+          "100%": { transform: "translateX(100%)" },
         },
         blink: {
           "0%, 50%": { opacity: "1" },
           "51%, 100%": { opacity: "0" },
         },
-        scaleIn: {
-          "0%": { transform: "scale(0.95)", opacity: "0" },
-          "100%": { transform: "scale(1)", opacity: "1" },
-        },
-        slideInRight: {
-          "0%": { transform: "translateX(20px)", opacity: "0" },
-          "100%": { transform: "translateX(0)", opacity: "1" },
-        },
+      },
+      animation: {
+        "fade-in": "fadeIn 0.3s ease-out",
+        "slide-up": "slideUp 0.4s ease-out both",
+        "scale-in": "scaleIn 0.18s ease-out",
+        "slide-in-right": "slideInRight 0.25s ease-out",
+        "pulse-soft": "pulseSoft 2s ease-in-out infinite",
+        shimmer: "shimmer 1.6s infinite",
+        blink: "blink 1s step-end infinite",
       },
     },
   },

@@ -73,7 +73,7 @@ export default function ShareResultButton({ card, className = "btn-secondary", l
       </button>
       {open && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-black/80 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="share-result-title" className="flex max-h-full w-full max-w-sm flex-col rounded-2xl border border-white/10 p-4" style={{ background: "#0f172a", color: "#f1f5f9" }}>
+          <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="share-result-title" className="flex max-h-full w-full max-w-sm flex-col rounded-2xl border border-fg/10 p-4" style={{ background: "#0f172a", color: "#f1f5f9" }}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 id="share-result-title" className="text-lg font-bold" style={{ color: "#ffffff" }}>Share your result</h2>
               <button type="button" onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg" style={{ color: "#f1f5f9" }} aria-label="Close"><X size={18} aria-hidden="true" /></button>

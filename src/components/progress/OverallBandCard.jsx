@@ -16,11 +16,11 @@ export default function OverallBandCard() {
     <section aria-labelledby="overall-band-title" className="mb-8 rounded-2xl border border-brand-400/25 bg-brand-500/[0.07] p-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
         <div className="lg:w-64 lg:shrink-0">
-          <h2 id="overall-band-title" className="flex items-center gap-2 text-xl font-bold text-white">
-            <Award size={22} className="text-brand-400" aria-hidden="true" /> Estimated overall band
+          <h2 id="overall-band-title" className="flex items-center gap-2 text-xl font-bold text-fg">
+            <Award size={22} className="text-ink-brand" aria-hidden="true" /> Estimated overall band
           </h2>
-          <p className="mt-3 font-display text-6xl font-bold text-white">{estimate.overall == null ? "—" : formatBand(estimate.overall)}</p>
-          <p className="mt-2 text-xs leading-5 text-slate-400">
+          <p className="mt-3 font-display text-6xl font-bold text-fg">{estimate.overall == null ? "—" : formatBand(estimate.overall)}</p>
+          <p className="mt-2 text-xs leading-5 text-fg-subtle">
             {estimate.overall == null
               ? "Complete at least two of the three skills below to see an estimate."
               : `From your latest ${estimate.available.length === 3 ? "Reading, Listening and Writing" : estimate.available.map((skill) => skill.label).join(" and ")} results. Speaking isn't included. A practice estimate, not an official score.`}
@@ -29,17 +29,17 @@ export default function OverallBandCard() {
 
         <div className="grid flex-1 gap-3 sm:grid-cols-3">
           {estimate.skills.map((skill) => (
-            <div key={skill.id} className={`rounded-xl border p-4 ${estimate.weakest?.id === skill.id ? "border-amber-400/30 bg-amber-400/[0.06]" : "border-white/10 bg-white/5"}`}>
-              <p className="text-sm text-slate-400">{skill.label}</p>
+            <div key={skill.id} className={`rounded-xl border p-4 ${estimate.weakest?.id === skill.id ? "border-amber-400/30 bg-amber-400/[0.06]" : "border-fg/10 bg-fg/5"}`}>
+              <p className="text-sm text-fg-subtle">{skill.label}</p>
               {skill.result ? (
                 <>
-                  <p className="mt-1 text-3xl font-bold text-white">{formatBand(skill.result.band)}</p>
-                  <p className="mt-1 text-xs text-slate-400">Latest {skill.source}{skill.result.at ? ` · ${formatDate(skill.result.at)}` : ""}</p>
+                  <p className="mt-1 text-3xl font-bold text-fg">{formatBand(skill.result.band)}</p>
+                  <p className="mt-1 text-xs text-fg-subtle">Latest {skill.source}{skill.result.at ? ` · ${formatDate(skill.result.at)}` : ""}</p>
                 </>
               ) : (
                 <>
-                  <p className="mt-1 text-lg font-semibold text-slate-300">No result yet</p>
-                  <Link href={skill.href} className="mt-1 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-brand-300 hover:underline">
+                  <p className="mt-1 text-lg font-semibold text-fg-muted">No result yet</p>
+                  <Link href={skill.href} className="mt-1 inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-ink-brand hover:underline">
                     {skill.cta} <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </>
@@ -50,14 +50,14 @@ export default function OverallBandCard() {
       </div>
 
       {next && (
-        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-200">
-            <span className="font-semibold text-white">What to practise next: </span>
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-fg/10 bg-fg/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-fg">
+            <span className="font-semibold text-fg">What to practise next: </span>
             {estimate.missing.length > 0
               ? `add a ${next.label} result so the estimate covers more of the test.`
               : `${next.label} is your lowest band (${formatBand(next.result.band)}). Raising it lifts your overall band the most.`}
           </p>
-          <Link href={next.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-400">
+          <Link href={next.href} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600">
             Practise {next.label} <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>

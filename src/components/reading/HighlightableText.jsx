@@ -20,7 +20,7 @@ export default function HighlightableText({
     <span
       className={`${className || ""} ${fontSizeMap[fontSize]}`}
       style={{
-        fontFamily: "var(--font-display)",
+        fontFamily: "var(--font-reading)",
         lineHeight: 1.9,
         letterSpacing: "0.01em",
       }}

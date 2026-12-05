@@ -98,18 +98,18 @@ export default function ActivityFeed() {
   function getActivityIcon(item) {
     switch (item.event_type) {
       case 'passage_completed':
-        return <BookOpen className="text-green-400" size={16} />;
+        return <BookOpen className="text-ink-success" size={16} />;
       case 'question_answered':
-        return <Activity className="text-blue-400" size={16} />;
+        return <Activity className="text-ink-info" size={16} />;
       case 'ai_message_sent':
       case 'ai_coach_opened':
-        return <MessageSquare className="text-purple-400" size={16} />;
+        return <MessageSquare className="text-ink-violet" size={16} />;
       case 'bug_report_submitted':
-        return <AlertTriangle className="text-red-400" size={16} />;
+        return <AlertTriangle className="text-ink-danger" size={16} />;
       case 'user_registered':
-        return <UserPlus className="text-green-400" size={16} />;
+        return <UserPlus className="text-ink-success" size={16} />;
       default:
-        return <Activity className="text-slate-400" size={16} />;
+        return <Activity className="text-fg-subtle" size={16} />;
     }
   }
 
@@ -127,14 +127,14 @@ export default function ActivityFeed() {
       case 'user_registered':
         return 'bg-green-500/10 border-green-500/20';
       default:
-        return 'bg-white/5 border-white/10';
+        return 'bg-fg/5 border-fg/10';
     }
   }
 
   if (isLoading) {
     return (
-      <div className="border border-white/10 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Recent Site Events</h2>
+      <div className="border border-fg/10 rounded-xl p-6">
+        <h2 className="text-lg font-semibold text-fg mb-4">Recent Site Events</h2>
         <div className="flex items-center justify-center h-32">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500" />
         </div>
@@ -143,22 +143,22 @@ export default function ActivityFeed() {
   }
 
   return (
-    <div className="border border-white/10 rounded-xl p-6">
+    <div className="border border-fg/10 rounded-xl p-6">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-lg font-semibold text-white">Recent Site Events</h2>
-          <p className="mt-1 text-xs text-slate-400">
+          <h2 className="text-lg font-semibold text-fg">Recent Site Events</h2>
+          <p className="mt-1 text-xs text-fg-subtle">
             This feed uses analytics events. Saved reading attempts are tracked separately in Analytics.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+        <div className="flex shrink-0 items-center gap-2 text-xs text-fg-subtle">
           <Clock size={14} aria-hidden="true" />
           <span>Live</span>
         </div>
       </div>
 
       {activities.length === 0 ? (
-        <div className="text-center py-8 text-slate-400">
+        <div className="text-center py-8 text-fg-subtle">
           No recent activity
         </div>
       ) : (
@@ -172,8 +172,8 @@ export default function ActivityFeed() {
                 {getActivityIcon(item)}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-300">{getActivityMessage(item)}</p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-sm text-fg-muted">{getActivityMessage(item)}</p>
+                <p className="text-xs text-fg-faint mt-1">
                   {new Date(item.created_at).toLocaleString()}
                 </p>
               </div>

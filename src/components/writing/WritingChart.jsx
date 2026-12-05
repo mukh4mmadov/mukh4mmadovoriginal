@@ -169,11 +169,11 @@ function DataTable({ chart }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[320px] border-collapse text-sm">
-        {chart.kind === "table" && <caption className="mb-2 text-left text-xs text-slate-400">Figures in {chart.unit}</caption>}
+        {chart.kind === "table" && <caption className="mb-2 text-left text-xs text-fg-subtle">Figures in {chart.unit}</caption>}
         <thead>
           <tr>
             {columns.map((column, index) => (
-              <th key={`${column}-${index}`} scope="col" className={`border-b border-white/15 px-3 py-2 font-semibold text-slate-200 ${index ? "text-right" : "text-left"}`}>{column}</th>
+              <th key={`${column}-${index}`} scope="col" className={`border-b border-fg/15 px-3 py-2 font-semibold text-fg ${index ? "text-right" : "text-left"}`}>{column}</th>
             ))}
           </tr>
         </thead>
@@ -181,8 +181,8 @@ function DataTable({ chart }) {
           {rows.map((row) => (
             <tr key={row[0]}>
               {row.map((cell, index) => index === 0
-                ? <th key={index} scope="row" className="border-b border-white/10 px-3 py-2 text-left font-medium text-slate-200">{cell}</th>
-                : <td key={index} className="border-b border-white/10 px-3 py-2 text-right tabular-nums text-slate-300">{cell}</td>)}
+                ? <th key={index} scope="row" className="border-b border-fg/10 px-3 py-2 text-left font-medium text-fg">{cell}</th>
+                : <td key={index} className="border-b border-fg/10 px-3 py-2 text-right tabular-nums text-fg-muted">{cell}</td>)}
             </tr>
           ))}
         </tbody>
@@ -195,8 +195,8 @@ function ProcessDiagram({ chart }) {
   return (
     <ol className="grid gap-2 sm:grid-cols-2">
       {chart.steps.map((step, index) => (
-        <li key={step} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-sm text-slate-200">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: "var(--series-1)" }}>{index + 1}</span>
+        <li key={step} className="flex items-start gap-3 rounded-xl border border-fg/10 bg-fg/[0.04] p-3 text-sm text-fg">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-fg" style={{ background: "var(--series-1)" }}>{index + 1}</span>
           <span className="pt-1">{step}</span>
         </li>
       ))}
@@ -207,7 +207,7 @@ function ProcessDiagram({ chart }) {
 export default function WritingChart({ chart }) {
   if (!chart) return null;
   return (
-    <figure className="writing-chart rounded-2xl border border-white/10 p-4 sm:p-5">
+    <figure className="writing-chart rounded-2xl border border-fg/10 p-4 sm:p-5">
       {["bar", "line", "pie"].includes(chart.kind) && (
         <div className="-mx-1 overflow-x-auto px-1">
           {chart.kind === "bar" && <BarChart chart={chart} />}
@@ -219,7 +219,7 @@ export default function WritingChart({ chart }) {
       {chart.kind === "process" && <ProcessDiagram chart={chart} />}
       {["bar", "line", "pie"].includes(chart.kind) && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-medium text-brand-300">View the data as a table</summary>
+          <summary className="cursor-pointer text-sm font-medium text-ink-brand">View the data as a table</summary>
           <div className="mt-3"><DataTable chart={chart} /></div>
         </details>
       )}

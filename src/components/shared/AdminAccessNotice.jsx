@@ -28,7 +28,7 @@ export default function AdminAccessNotice() {
   if (!visible) return null;
 
   return (
-    <div role="status" aria-live="polite" className="fixed bottom-24 left-1/2 z-[80] -translate-x-1/2 rounded-xl border border-white/15 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <div role="status" aria-live="polite" className="fixed bottom-[calc(6rem+var(--mobile-nav-offset,0px))] left-1/2 z-[80] -translate-x-1/2 rounded-xl border border-fg/15 bg-surface px-4 py-3 text-sm font-medium text-fg shadow-xl">
       You do not have access to this page
     </div>
   );

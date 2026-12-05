@@ -19,7 +19,7 @@ function SentenceWithTerm({ sentence, term }) {
   return (
     <span>
       {sentence.slice(0, index)}
-      <strong className="font-semibold text-white">{sentence.slice(index, index + term.length)}</strong>
+      <strong className="font-semibold text-fg">{sentence.slice(index, index + term.length)}</strong>
       {sentence.slice(index + term.length)}
     </span>
   );
@@ -36,25 +36,25 @@ function WordCard({ item, onUpdate, onRemove }) {
   const [note, setNote] = useState(item.note || "");
   const known = item.status === "known";
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+    <article className="rounded-2xl border border-fg/10 bg-surface shadow-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="break-words font-display text-xl font-bold text-white">{item.term}</h2>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${known ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-400/10 text-amber-200"}`}>
+        <h2 className="break-words font-display text-xl font-bold text-fg">{item.term}</h2>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${known ? "bg-emerald-500/15 text-ink-success" : "bg-amber-400/10 text-ink-warning"}`}>
           {known ? "Known" : "Learning"}
         </span>
       </div>
       {item.sentence && (
-        <p className="mt-2 text-sm italic leading-6 text-slate-300">
+        <p className="mt-2 text-sm italic leading-6 text-fg-muted">
           “<SentenceWithTerm sentence={item.sentence} term={item.term} />”
         </p>
       )}
       {item.passageSlug && (
-        <Link href={`/reading/${item.passageSlug}`} className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-xs text-brand-300 hover:underline">
+        <Link href={`/reading/${item.passageSlug}`} className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-xs text-ink-brand hover:underline">
           <BookOpen size={13} aria-hidden="true" /> {item.passageTitle || "Open passage"}
         </Link>
       )}
       <label className="mt-3 block">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your meaning or translation</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Your meaning or translation</span>
         <textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -62,16 +62,16 @@ function WordCard({ item, onUpdate, onRemove }) {
           maxLength={500}
           rows={2}
           placeholder="e.g. a synonym, a translation, or your own example"
-          className="mt-1 w-full resize-y rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+          className="mt-1 w-full resize-y rounded-xl border border-fg/10 bg-fg/5 p-3 text-sm text-fg placeholder:text-fg-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
         />
       </label>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => onUpdate(item.id, known
           ? { status: "learning", box: 0, dueAt: new Date().toISOString() }
-          : { status: "known", box: 4, dueAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5">
+          : { status: "known", box: 4, dueAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() })} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5">
           {known ? <><RotateCcw size={15} aria-hidden="true" /> Learn again</> : <><Check size={15} aria-hidden="true" /> Mark as known</>}
         </button>
-        <button type="button" onClick={() => onRemove(item.id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm text-slate-400 hover:bg-white/5 hover:text-white">
+        <button type="button" onClick={() => onRemove(item.id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm text-fg-subtle hover:bg-fg/5 hover:text-fg">
           <Trash2 size={15} aria-hidden="true" /> Remove
         </button>
       </div>
@@ -103,8 +103,8 @@ function Review({ items, onUpdate, onQuiz }) {
     const upcoming = items.map((item) => item.dueAt).filter(Boolean).sort()[0];
     return (
       <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-8 text-center">
-        <p className="text-lg font-semibold text-white">{done > 0 ? `All caught up: you reviewed ${done} ${done === 1 ? "word" : "words"}.` : "No words are due right now."}</p>
-        <p className="mt-1 text-sm text-slate-300">{upcoming ? `Your next words are due ${inDays(upcoming)}.` : "Save new words while you read."}</p>
+        <p className="text-lg font-semibold text-fg">{done > 0 ? `All caught up: you reviewed ${done} ${done === 1 ? "word" : "words"}.` : "No words are due right now."}</p>
+        <p className="mt-1 text-sm text-fg-muted">{upcoming ? `Your next words are due ${inDays(upcoming)}.` : "Save new words while you read."}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <button type="button" onClick={() => { setDeck(items.map((item) => item.id)); setDone(0); }} className="btn-secondary">Practise all words anyway</button>
           <button type="button" onClick={onQuiz} className="btn-primary">Take a quiz</button>
@@ -116,13 +116,13 @@ function Review({ items, onUpdate, onQuiz }) {
   const preview = (value) => NEXT_LABEL[value] || inDays(reviewUpdate(current, value).dueAt);
   return (
     <div className="mx-auto max-w-xl">
-      <p className="mb-3 text-center text-sm text-slate-400" aria-live="polite">{done} reviewed · {deck.length} to go</p>
-      <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 text-center sm:p-10">
-        <p className="break-words font-display text-3xl font-bold text-white sm:text-4xl">{current.term}</p>
+      <p className="mb-3 text-center text-sm text-fg-subtle" aria-live="polite">{done} reviewed · {deck.length} to go</p>
+      <div className="rounded-3xl border border-fg/10 bg-surface shadow-card p-6 text-center sm:p-10">
+        <p className="break-words font-display text-3xl font-bold text-fg sm:text-4xl">{current.term}</p>
         {revealed ? (
           <div className="mt-5 space-y-3 text-left">
-            {current.sentence && <p className="text-sm italic leading-6 text-slate-300">“<SentenceWithTerm sentence={current.sentence} term={current.term} />”</p>}
-            {current.note ? <p className="rounded-xl bg-white/5 p-3 text-sm text-slate-200">{current.note}</p> : <p className="text-xs text-slate-400">No meaning written yet. Add one in the word list.</p>}
+            {current.sentence && <p className="text-sm italic leading-6 text-fg-muted">“<SentenceWithTerm sentence={current.sentence} term={current.term} />”</p>}
+            {current.note ? <p className="rounded-xl bg-fg/5 p-3 text-sm text-fg">{current.note}</p> : <p className="text-xs text-fg-subtle">No meaning written yet. Add one in the word list.</p>}
           </div>
         ) : (
           <button type="button" onClick={() => setRevealed(true)} className="btn-secondary mt-6">Show the sentence and meaning</button>
@@ -155,12 +155,12 @@ function Quiz({ items, onUpdate }) {
   const question = questions[index];
 
   if (questions.length === 0) {
-    return <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-300">The quiz needs at least 4 saved words, each with its sentence or your own meaning.</p>;
+    return <p className="rounded-2xl border border-dashed border-fg/10 p-6 text-center text-sm text-fg-muted">The quiz needs at least 4 saved words, each with its sentence or your own meaning.</p>;
   }
   if (!question) {
     return (
       <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-8 text-center">
-        <p className="text-lg font-semibold text-white">You scored {score} of {questions.length}.</p>
+        <p className="text-lg font-semibold text-fg">You scored {score} of {questions.length}.</p>
         <button type="button" onClick={() => { setRound((value) => value + 1); setIndex(0); setScore(0); setPicked(null); }} className="btn-primary mt-4">New quiz</button>
       </div>
     );
@@ -175,15 +175,15 @@ function Quiz({ items, onUpdate }) {
   };
   return (
     <div className="mx-auto max-w-xl">
-      <p className="mb-3 text-center text-sm text-slate-400" aria-live="polite">Question {index + 1} of {questions.length} · {score} correct</p>
-      <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-300">{question.kind === "gap" ? "Fill the gap" : "Which word means…"}</p>
-        <p className="text-lg leading-8 text-white">{question.kind === "gap" ? question.prompt : `“${question.prompt}”`}</p>
+      <p className="mb-3 text-center text-sm text-fg-subtle" aria-live="polite">Question {index + 1} of {questions.length} · {score} correct</p>
+      <div className="rounded-3xl border border-fg/10 bg-surface shadow-card p-6 sm:p-8">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-brand">{question.kind === "gap" ? "Fill the gap" : "Which word means…"}</p>
+        <p className="text-lg leading-8 text-fg">{question.kind === "gap" ? question.prompt : `“${question.prompt}”`}</p>
         <div className="mt-5 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answers">
           {question.options.map((option) => {
             const state = !picked ? "" : option === question.answer ? "border-emerald-400/60 bg-emerald-500/15" : option === picked ? "border-rose-400/60 bg-rose-500/15" : "opacity-60";
             return (
-              <button key={option} type="button" onClick={() => choose(option)} disabled={Boolean(picked)} className={`min-h-12 rounded-xl border border-white/10 px-4 text-left text-sm font-medium text-slate-100 ${state}`}>
+              <button key={option} type="button" onClick={() => choose(option)} disabled={Boolean(picked)} className={`min-h-12 rounded-xl border border-fg/10 px-4 text-left text-sm font-medium text-fg ${state}`}>
                 {option}
               </button>
             );
@@ -191,7 +191,7 @@ function Quiz({ items, onUpdate }) {
         </div>
         {picked && (
           <div className="mt-4 flex items-center justify-between gap-3">
-            <p role="status" className={`text-sm font-semibold ${picked === question.answer ? "text-emerald-300" : "text-rose-300"}`}>{picked === question.answer ? "Correct!" : `The answer is “${question.answer}”.`}</p>
+            <p role="status" className={`text-sm font-semibold ${picked === question.answer ? "text-ink-success" : "text-ink-danger"}`}>{picked === question.answer ? "Correct!" : `The answer is “${question.answer}”.`}</p>
             <button type="button" onClick={() => { setIndex((value) => value + 1); setPicked(null); }} className="btn-primary">{index + 1 < questions.length ? "Next" : "See score"}</button>
           </div>
         )}
@@ -222,19 +222,19 @@ export default function VocabularyPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.28em] text-brand-400">Study tools</p>
-      <h1 className="mb-3 flex items-center gap-3 text-3xl font-bold text-white">
-        <BookMarked size={28} className="text-brand-400" aria-hidden="true" /> Vocabulary notebook
+      <p className="mb-2 eyebrow">Study tools</p>
+      <h1 className="mb-3 flex items-center gap-3 text-3xl font-extrabold text-fg font-display tracking-tight">
+        <BookMarked size={28} className="text-ink-brand" aria-hidden="true" /> Vocabulary notebook
       </h1>
-      <p className="mb-8 max-w-2xl text-sm leading-6 text-slate-300">
+      <p className="mb-8 max-w-2xl text-sm leading-6 text-fg-muted">
         Words you saved from Reading passages, with the sentence you found them in. {syncText(syncState, accountUserId)}
       </p>
 
       {items.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-white/10 p-8 text-center">
-          <h2 className="text-lg font-semibold text-white">No words saved yet</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-300">
-            While you practise a passage, select or double-click a word you don&apos;t know, then press <strong className="text-white">Save word</strong> in the toolbar above the passage.
+        <section className="rounded-2xl border border-dashed border-fg/10 p-8 text-center">
+          <h2 className="text-lg font-semibold text-fg">No words saved yet</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-fg-muted">
+            While you practise a passage, select or double-click a word you don&apos;t know, then press <strong className="text-fg">Save word</strong> in the toolbar above the passage.
           </p>
           <Link href="/reading" className="btn-primary mt-5">Practise a passage</Link>
         </section>
@@ -247,12 +247,12 @@ export default function VocabularyPage() {
                 type="button"
                 aria-pressed={mode === id}
                 onClick={() => { setMode(id); if (id !== "list") setDeckKey((key) => key + 1); }}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition ${mode === id ? "border-brand-500/50 bg-brand-500/15 text-brand-200" : "border-white/10 text-slate-300 hover:bg-white/5"}`}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition ${mode === id ? "border-brand-500/50 bg-brand-500/15 text-ink-brand" : "border-fg/10 text-fg-muted hover:bg-fg/5"}`}
               >
                 <Icon size={16} aria-hidden="true" /> {label}
               </button>
             ))}
-            <span className="ml-auto text-sm text-slate-400">{counts.learning} learning · {counts.known} known</span>
+            <span className="ml-auto text-sm text-fg-subtle">{counts.learning} learning · {counts.known} known</span>
           </div>
 
           {mode === "cards" ? (
@@ -264,13 +264,13 @@ export default function VocabularyPage() {
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="relative flex-1">
                   <span className="sr-only">Search words</span>
-                  <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-faint" aria-hidden="true" />
                   <input
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search words or meanings"
-                    className="min-h-11 w-full rounded-xl border border-white/10 bg-white/5 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="min-h-11 w-full rounded-xl border border-fg/10 bg-fg/5 pl-9 pr-3 text-sm text-fg placeholder:text-fg-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </label>
                 <div role="group" aria-label="Filter words" className="flex flex-wrap gap-2">
@@ -280,7 +280,7 @@ export default function VocabularyPage() {
                       type="button"
                       aria-pressed={filter === item.id}
                       onClick={() => setFilter(item.id)}
-                      className={`min-h-10 rounded-full border px-4 text-sm font-medium transition ${filter === item.id ? "border-brand-500/50 bg-brand-500/15 text-brand-200" : "border-white/10 text-slate-300 hover:bg-white/5"}`}
+                      className={`min-h-10 rounded-full border px-4 text-sm font-medium transition ${filter === item.id ? "border-brand-500/50 bg-brand-500/15 text-ink-brand" : "border-fg/10 text-fg-muted hover:bg-fg/5"}`}
                     >
                       {item.label} ({counts[item.id]})
                     </button>
@@ -288,7 +288,7 @@ export default function VocabularyPage() {
                 </div>
               </div>
               {visible.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">No words match.</p>
+                <p className="rounded-2xl border border-dashed border-fg/10 p-6 text-center text-sm text-fg-subtle">No words match.</p>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
                   {visible.map((item) => (

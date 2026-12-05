@@ -6,12 +6,12 @@ export function cn(...inputs) {
 
 export function getCEFRColor(level) {
   const colors = {
-    A1: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
-    A2: "bg-green-500/20 text-green-400 border-green-500/30",
-    B1: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-    B2: "bg-orange-500/20 text-orange-400 border-orange-500/30",
-    C1: "bg-red-500/20 text-red-400 border-red-500/30",
-    C2: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+    A1: "bg-emerald-500/20 text-ink-success border-emerald-500/30",
+    A2: "bg-green-500/20 text-ink-success border-green-500/30",
+    B1: "bg-yellow-500/20 text-ink-warning border-yellow-500/30",
+    B2: "bg-orange-500/20 text-ink-orange border-orange-500/30",
+    C1: "bg-red-500/20 text-ink-danger border-red-500/30",
+    C2: "bg-purple-500/20 text-ink-violet border-purple-500/30",
   };
   return colors[level] || colors.A1;
 }

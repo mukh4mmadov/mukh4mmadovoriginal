@@ -34,10 +34,10 @@ function DrillParagraph({ item, showEvidence }) {
   const segments = showEvidence ? segmentParagraph(paragraph.text, location.ranges) : [{ text: paragraph.text, kind: "plain" }];
   return (
     <p
-      className={`break-words text-base leading-8 text-slate-200 ${showEvidence && location.kind === "paragraph" ? "evidence-paragraph rounded-xl p-3" : ""}`}
-      style={{ fontFamily: "var(--font-display)" }}
+      className={`break-words text-base leading-8 text-fg ${showEvidence && location.kind === "paragraph" ? "evidence-paragraph rounded-xl p-3" : ""}`}
+      style={{ fontFamily: "var(--font-reading)" }}
     >
-      {paragraph.label && <span className="mr-3 font-semibold uppercase tracking-[0.2em] text-brand-400/90">{paragraph.label}</span>}
+      {paragraph.label && <span className="mr-3 font-semibold uppercase tracking-[0.2em] text-ink-brand">{paragraph.label}</span>}
       {segments.map((segment, index) => (segment.kind === "plain"
         ? <span key={index}>{segment.text}</span>
         : <mark key={index} className={segment.kind === "match" ? "evidence-match" : "evidence-sentence"}>{segment.text}</mark>))}
@@ -90,23 +90,23 @@ export default function QuestionDrill({ type }) {
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link href="/reading/practice" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-slate-400 hover:text-white">
+      <Link href="/reading/practice" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle hover:text-fg">
         <ArrowLeft size={16} aria-hidden="true" /> All question types
       </Link>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.28em] text-brand-400">Question type drill</p>
-      <h1 className="text-3xl font-bold text-white">{drillType.label}</h1>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">{drillType.tip}</p>
+      <p className="mb-2 eyebrow">Question type drill</p>
+      <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">{drillType.label}</h1>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-fg-muted">{drillType.tip}</p>
 
       {!round ? (
-        <p className="mt-8 text-sm text-slate-400" role="status">Preparing your questions…</p>
+        <p className="mt-8 text-sm text-fg-subtle" role="status">Preparing your questions…</p>
       ) : pool.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">No questions of this type are available yet.</p>
+        <p className="mt-8 rounded-2xl border border-dashed border-fg/10 p-6 text-center text-sm text-fg-subtle">No questions of this type are available yet.</p>
       ) : finished ? (
         <section className="mt-8 space-y-5" aria-labelledby="drill-summary-title">
           <div className="rounded-2xl border border-brand-400/25 bg-brand-500/10 p-6 text-center">
-            <Target size={28} className="mx-auto text-brand-300" aria-hidden="true" />
-            <h2 id="drill-summary-title" className="mt-2 text-2xl font-bold text-white">{correctSoFar} of {results.length} correct</h2>
-            <p className="mt-1 text-sm text-slate-300">
+            <Target size={28} className="mx-auto text-ink-brand" aria-hidden="true" />
+            <h2 id="drill-summary-title" className="mt-2 text-2xl font-bold text-fg">{correctSoFar} of {results.length} correct</h2>
+            <p className="mt-1 text-sm text-fg-muted">
               {correctSoFar === results.length ? "Perfect round." : correctSoFar >= results.length * 0.7 ? "Strong work. Keep the streak going." : "Read each explanation below, then try another round."}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -116,15 +116,15 @@ export default function QuestionDrill({ type }) {
           </div>
           {results.some((result) => !result.correct) && (
             <div>
-              <h3 className="mb-3 font-semibold text-white">Questions to look at again</h3>
+              <h3 className="mb-3 font-semibold text-fg">Questions to look at again</h3>
               <ul className="space-y-2">
                 {results.filter((result) => !result.correct).map(({ item: missed, answer: given }) => (
-                  <li key={missed.key} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
-                    <p className="text-slate-200">{promptFor(missed.question)}</p>
-                    <p className="mt-1 text-slate-400">
-                      Your answer: {formatAnswer(missed.question, given, missed.passage)} · Correct: <span className="text-emerald-300">{formatAnswer(missed.question, missed.question.answer, missed.passage)}</span>
+                  <li key={missed.key} className="rounded-xl border border-fg/10 bg-fg/[0.03] p-4 text-sm">
+                    <p className="text-fg">{promptFor(missed.question)}</p>
+                    <p className="mt-1 text-fg-subtle">
+                      Your answer: {formatAnswer(missed.question, given, missed.passage)} · Correct: <span className="text-ink-success">{formatAnswer(missed.question, missed.question.answer, missed.passage)}</span>
                     </p>
-                    <Link href={`/reading/${missed.passage.slug}`} className="mt-1 inline-flex min-h-9 items-center text-xs text-brand-300 hover:underline">Practise “{missed.passage.title}” in full</Link>
+                    <Link href={`/reading/${missed.passage.slug}`} className="mt-1 inline-flex min-h-9 items-center text-xs text-ink-brand hover:underline">Practise “{missed.passage.title}” in full</Link>
                   </li>
                 ))}
               </ul>
@@ -133,31 +133,31 @@ export default function QuestionDrill({ type }) {
         </section>
       ) : (
         <>
-          <div className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-400" aria-live="polite">
+          <div className="mt-6 flex items-center justify-between gap-3 text-sm text-fg-subtle" aria-live="polite">
             <span>Question {index + 1} of {round.length}</span>
             <span>{correctSoFar} correct</span>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
             <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(index / round.length) * 100}%` }} />
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <section aria-label="Paragraph" className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">From “{item.passage.title}”</p>
+            <section aria-label="Paragraph" className="min-w-0 rounded-2xl border border-fg/10 bg-surface shadow-card p-5">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-fg-subtle">From “{item.passage.title}”</p>
               <DrillParagraph item={item} showEvidence={checked} />
             </section>
 
             <section aria-labelledby="drill-question" className="min-w-0 space-y-4">
-              <h2 id="drill-question" className="text-lg font-semibold leading-7 text-white">
+              <h2 id="drill-question" className="text-lg font-semibold leading-7 text-fg">
                 {item.question.type === "sentence-completion" ? "Complete the sentence." : promptFor(item.question)}
               </h2>
 
               {item.question.type === "sentence-completion" ? (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                     Use no more than {item.question.maxWords || 3} {item.question.maxWords === 1 ? "word" : "words"} from the paragraph
                   </p>
-                  <label className="mt-2 block text-base leading-8 text-slate-200">
+                  <label className="mt-2 block text-base leading-8 text-fg">
                     {item.question.before}{" "}
                     <input
                       type="text"
@@ -168,7 +168,7 @@ export default function QuestionDrill({ type }) {
                       autoComplete="off"
                       spellCheck={false}
                       aria-label="Your answer"
-                      className="mx-1 inline-block min-h-10 w-48 max-w-full rounded-lg border border-white/15 bg-white/5 px-3 text-base text-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                      className="mx-1 inline-block min-h-10 w-48 max-w-full rounded-lg border border-fg/15 bg-fg/5 px-3 text-base text-fg focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                     />{" "}
                     {item.question.after}
                   </label>
@@ -188,12 +188,12 @@ export default function QuestionDrill({ type }) {
                         onClick={() => setAnswer(choice.value)}
                         className={`flex min-h-11 w-full items-start gap-2 rounded-xl border px-4 py-2.5 text-left text-sm transition ${
                           isAnswer
-                            ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200"
+                            ? "border-emerald-500/60 bg-emerald-500/15 text-ink-success"
                             : checked && selected
-                              ? "border-rose-500/60 bg-rose-500/15 text-rose-200"
+                              ? "border-rose-500/60 bg-rose-500/15 text-ink-danger"
                               : selected
-                                ? "border-brand-500/60 bg-brand-500/15 text-white"
-                                : "border-white/10 bg-white/[0.03] text-slate-200 hover:bg-white/[0.06]"
+                                ? "border-brand-500/60 bg-brand-500/15 text-fg"
+                                : "border-fg/10 bg-fg/[0.03] text-fg hover:bg-fg/[0.06]"
                         }`}
                       >
                         {choice.label}
@@ -205,12 +205,12 @@ export default function QuestionDrill({ type }) {
 
               {checked && (
                 <div role="status" className={`rounded-xl border p-4 text-sm ${isCorrect ? "border-emerald-400/25 bg-emerald-500/[0.07]" : "border-rose-400/25 bg-rose-500/[0.07]"}`}>
-                  <p className={`flex items-center gap-2 font-semibold ${isCorrect ? "text-emerald-300" : "text-rose-300"}`}>
+                  <p className={`flex items-center gap-2 font-semibold ${isCorrect ? "text-ink-success" : "text-ink-danger"}`}>
                     {isCorrect ? <CheckCircle2 size={18} aria-hidden="true" /> : <XCircle size={18} aria-hidden="true" />}
                     {isCorrect ? "Correct" : `Not quite. The answer is ${formatAnswer(item.question, item.question.answer, item.passage)}.`}
                   </p>
-                  {item.question.explanation && <p className="mt-2 leading-6 text-slate-300">{item.question.explanation}</p>}
-                  <p className="mt-2 text-xs text-slate-400">
+                  {item.question.explanation && <p className="mt-2 leading-6 text-fg-muted">{item.question.explanation}</p>}
+                  <p className="mt-2 text-xs text-fg-subtle">
                     {item.location.kind === "exact" ? "The evidence is highlighted in the paragraph." : "The whole paragraph is the evidence."}
                   </p>
                 </div>
@@ -228,11 +228,11 @@ export default function QuestionDrill({ type }) {
         </>
       )}
 
-      <nav aria-label="Other question types" className="mt-12 border-t border-white/10 pt-6">
-        <p className="mb-3 text-sm font-semibold text-slate-300">Other question types</p>
+      <nav aria-label="Other question types" className="mt-12 border-t border-fg/10 pt-6">
+        <p className="mb-3 text-sm font-semibold text-fg-muted">Other question types</p>
         <div className="flex flex-wrap gap-2">
           {DRILL_TYPES.filter((entry) => entry.type !== type).map((entry) => (
-            <Link key={entry.type} href={`/reading/practice/${entry.type}`} className="inline-flex min-h-10 items-center rounded-full border border-white/10 px-4 text-sm text-slate-300 hover:bg-white/5">
+            <Link key={entry.type} href={`/reading/practice/${entry.type}`} className="inline-flex min-h-10 items-center rounded-full border border-fg/10 px-4 text-sm text-fg-muted hover:bg-fg/5">
               {entry.label}
             </Link>
           ))}

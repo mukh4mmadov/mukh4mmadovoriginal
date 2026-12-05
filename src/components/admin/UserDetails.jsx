@@ -32,7 +32,7 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
 
   if (loading) {
     return (
-      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="flex min-h-48 w-full max-w-4xl items-center justify-center rounded-2xl border border-white/10 bg-surface p-8">
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="flex min-h-48 w-full max-w-4xl items-center justify-center rounded-2xl border border-fg/10 bg-surface p-8">
         <h2 id="user-details-title" className="sr-only">User Details</h2>
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500" />
       </div>
@@ -41,13 +41,13 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
 
   if (error) {
     return (
-      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="w-full max-w-4xl rounded-2xl border border-white/10 bg-surface p-8 text-center">
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="w-full max-w-4xl rounded-2xl border border-fg/10 bg-surface p-8 text-center">
         <h2 id="user-details-title" className="sr-only">User Details</h2>
         <div role="alert">
-          <p className="text-red-300">Could not load this user’s details. Please try again.</p>
+          <p className="text-ink-danger">Could not load this user’s details. Please try again.</p>
           <div className="mt-4 flex justify-center gap-3">
             <button onClick={loadUserData} className="rounded-lg bg-brand-500 px-4 py-2 text-sm text-white">Try again</button>
-            <button onClick={onClose} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300">Close</button>
+            <button onClick={onClose} className="rounded-lg border border-fg/10 px-4 py-2 text-sm text-fg-muted">Close</button>
           </div>
         </div>
       </div>
@@ -56,10 +56,10 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
 
   if (!userData) {
     return (
-      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="w-full max-w-4xl rounded-2xl border border-white/10 bg-surface p-8 text-center text-slate-400">
+      <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="w-full max-w-4xl rounded-2xl border border-fg/10 bg-surface p-8 text-center text-fg-subtle">
         <h2 id="user-details-title" className="sr-only">User Details</h2>
         <p>User not found</p>
-        <button onClick={onClose} className="mt-4 rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300">Close</button>
+        <button onClick={onClose} className="mt-4 rounded-lg border border-fg/10 px-4 py-2 text-sm text-fg-muted">Close</button>
       </div>
     );
   }
@@ -75,13 +75,13 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
   ];
 
   return (
-    <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface">
-      <div className="flex shrink-0 items-center justify-between border-b border-white/10 p-4 sm:p-6">
-        <h2 id="user-details-title" className="text-xl font-bold text-white">User Details</h2>
+    <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="user-details-title" tabIndex={-1} className="flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-fg/10 bg-surface">
+      <div className="flex shrink-0 items-center justify-between border-b border-fg/10 p-4 sm:p-6">
+        <h2 id="user-details-title" className="text-xl font-bold text-fg">User Details</h2>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white transition-colors"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg transition-colors"
           aria-label="Close user details"
         >
           <X size={20} aria-hidden="true" />
@@ -89,16 +89,16 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
-        <div className="w-full shrink-0 border-b border-white/10 p-3 md:w-64 md:border-b-0 md:border-r md:p-4">
+        <div className="w-full shrink-0 border-b border-fg/10 p-3 md:w-64 md:border-b-0 md:border-r md:p-4">
           <div className="mb-3 flex min-w-0 items-center gap-3 md:mb-6 md:block">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500/20 md:mb-3 md:h-16 md:w-16">
-              <User size={32} className="text-brand-400" />
+              <User size={32} className="text-ink-brand" />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-semibold text-white">{profile?.full_name || 'Unknown'}</h3>
-              <p className="break-all text-xs text-slate-400 md:text-sm">{profile?.email}</p>
+              <h3 className="truncate font-semibold text-fg">{profile?.full_name || 'Unknown'}</h3>
+              <p className="break-all text-xs text-fg-subtle md:text-sm">{profile?.email}</p>
             {profile?.username && (
-                <p className="text-xs text-slate-500">@{profile.username}</p>
+                <p className="text-xs text-fg-faint">@{profile.username}</p>
             )}
             </div>
           </div>
@@ -114,8 +114,8 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
                   aria-current={activeTab === tab.id ? 'true' : undefined}
                   className={`flex w-auto shrink-0 items-center gap-2 rounded-lg px-3 py-2 transition-colors md:w-full md:gap-3 ${
                     activeTab === tab.id
-                      ? 'bg-brand-500/10 text-brand-400'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                      ? 'bg-brand-500/10 text-ink-brand'
+                      : 'text-fg-subtle hover:text-fg hover:bg-fg/5'
                   }`}
                 >
                   <Icon size={18} aria-hidden="true" />
@@ -130,56 +130,56 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold text-white mb-4">Profile Information</h3>
+                <h3 className="text-lg font-semibold text-fg mb-4">Profile Information</h3>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="bg-white/5 rounded-lg p-4">
-                    <p className="text-xs text-slate-400 mb-1">Full Name</p>
-                    <p className="text-white">{profile?.full_name || 'Not set'}</p>
+                  <div className="bg-fg/5 rounded-lg p-4">
+                    <p className="text-xs text-fg-subtle mb-1">Full Name</p>
+                    <p className="text-fg">{profile?.full_name || 'Not set'}</p>
                   </div>
-                  <div className="bg-white/5 rounded-lg p-4">
-                    <p className="text-xs text-slate-400 mb-1">Username</p>
-                    <p className="text-white">{profile?.username || 'Not set'}</p>
+                  <div className="bg-fg/5 rounded-lg p-4">
+                    <p className="text-xs text-fg-subtle mb-1">Username</p>
+                    <p className="text-fg">{profile?.username || 'Not set'}</p>
                   </div>
-                  <div className="bg-white/5 rounded-lg p-4">
-                    <p className="text-xs text-slate-400 mb-1">Email</p>
-                    <p className="break-all text-white">{profile?.email}</p>
+                  <div className="bg-fg/5 rounded-lg p-4">
+                    <p className="text-xs text-fg-subtle mb-1">Email</p>
+                    <p className="break-all text-fg">{profile?.email}</p>
                   </div>
-                  <div className="bg-white/5 rounded-lg p-4">
-                    <p className="text-xs text-slate-400 mb-1">Country</p>
-                    <p className="text-white">{profile?.country || 'Not set'}</p>
+                  <div className="bg-fg/5 rounded-lg p-4">
+                    <p className="text-xs text-fg-subtle mb-1">Country</p>
+                    <p className="text-fg">{profile?.country || 'Not set'}</p>
                   </div>
                 </div>
               </div>
 
               {stats && (
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">Statistics</h3>
+                  <h3 className="text-lg font-semibold text-fg mb-4">Statistics</h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <BookOpen className="text-brand-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">{stats.passages_completed ?? 0}</p>
-                      <p className="text-xs text-slate-400">Passages Completed</p>
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <BookOpen className="text-ink-brand mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">{stats.passages_completed ?? 0}</p>
+                      <p className="text-xs text-fg-subtle">Passages Completed</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <Target className="text-green-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <Target className="text-ink-success mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">
                         {stats.average_score != null ? `${Math.round(stats.average_score)}%` : 'N/A'}
                       </p>
-                      <p className="text-xs text-slate-400">Average Score</p>
+                      <p className="text-xs text-fg-subtle">Average Score</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <TrendingUp className="text-orange-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <TrendingUp className="text-ink-orange mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">
                         {stats.highest_score != null ? `${Math.round(stats.highest_score)}%` : 'N/A'}
                       </p>
-                      <p className="text-xs text-slate-400">Highest Score</p>
+                      <p className="text-xs text-fg-subtle">Highest Score</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <Clock className="text-purple-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <Clock className="text-ink-violet mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">
                         {formatAggregateTime(stats.total_time_spent)}
                       </p>
-                      <p className="text-xs text-slate-400">Time Spent</p>
+                      <p className="text-xs text-fg-subtle">Time Spent</p>
                     </div>
                   </div>
                 </div>
@@ -187,23 +187,23 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
 
               {aiSummary && (
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">AI Usage</h3>
+                  <h3 className="text-lg font-semibold text-fg mb-4">AI Usage</h3>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <Bot className="text-blue-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">{aiSummary.total_ai_messages || 0}</p>
-                      <p className="text-xs text-slate-400">Total AI Messages</p>
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <Bot className="text-ink-info mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">{aiSummary.total_ai_messages || 0}</p>
+                      <p className="text-xs text-fg-subtle">Total AI Messages</p>
                     </div>
-                    <div className="bg-white/5 rounded-lg p-4">
-                      <BookOpen className="text-brand-400 mb-2" size={20} />
-                      <p className="text-2xl font-bold text-white">{aiSummary.passages_with_ai_help || 0}</p>
-                      <p className="text-xs text-slate-400">Passages with AI Help</p>
+                    <div className="bg-fg/5 rounded-lg p-4">
+                      <BookOpen className="text-ink-brand mb-2" size={20} />
+                      <p className="text-2xl font-bold text-fg">{aiSummary.passages_with_ai_help || 0}</p>
+                      <p className="text-xs text-fg-subtle">Passages with AI Help</p>
                     </div>
                   </div>
                   {aiSummary.last_ai_interaction && (
-                    <div className="mt-4 bg-white/5 rounded-lg p-4">
-                      <Calendar className="text-slate-400 mb-2" size={16} />
-                      <p className="text-sm text-slate-400">
+                    <div className="mt-4 bg-fg/5 rounded-lg p-4">
+                      <Calendar className="text-fg-subtle mb-2" size={16} />
+                      <p className="text-sm text-fg-subtle">
                         Last AI Interaction: {new Date(aiSummary.last_ai_interaction).toLocaleString()}
                       </p>
                     </div>
@@ -212,8 +212,8 @@ export default function UserDetails({ userId, onClose, returnFocusRef }) {
               )}
 
               {stats?.last_activity && (
-                <div className="bg-white/5 rounded-lg p-4">
-                  <p className="text-sm text-slate-400">
+                <div className="bg-fg/5 rounded-lg p-4">
+                  <p className="text-sm text-fg-subtle">
                     Last Activity: {stats.last_activity ? new Date(stats.last_activity).toLocaleString() : 'Never'}
                   </p>
                 </div>
@@ -266,40 +266,40 @@ function UserProgress({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center text-slate-400 py-8">Loading...</div>;
+    return <div className="text-center text-fg-subtle py-8">Loading...</div>;
   }
 
   if (error) {
-    return <div role="alert" className="py-8 text-center text-slate-300"><p>Reading progress could not be loaded.</p><button onClick={loadProgress} className="mt-3 rounded-lg border border-white/10 px-4 py-2 text-sm">Try again</button></div>;
+    return <div role="alert" className="py-8 text-center text-fg-muted"><p>Reading progress could not be loaded.</p><button onClick={loadProgress} className="mt-3 rounded-lg border border-fg/10 px-4 py-2 text-sm">Try again</button></div>;
   }
 
   if (progress.length === 0) {
-    return <div className="text-center text-slate-400 py-8">No reading progress yet</div>;
+    return <div className="text-center text-fg-subtle py-8">No reading progress yet</div>;
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-white">Reading Progress</h3>
+      <h3 className="text-lg font-semibold text-fg">Reading Progress</h3>
       {progress.map((item) => (
-        <div key={item.id} className="bg-white/5 rounded-lg p-4">
+        <div key={item.id} className="bg-fg/5 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="min-w-0 break-words font-medium text-white first-letter:uppercase">{String(item.slug || '').replace(/-/g, ' ')}</span>
-            <span className={`text-sm ${item.completed ? 'text-green-400' : 'text-slate-400'}`}>
+            <span className="min-w-0 break-words font-medium text-fg first-letter:uppercase">{String(item.slug || '').replace(/-/g, ' ')}</span>
+            <span className={`text-sm ${item.completed ? 'text-ink-success' : 'text-fg-subtle'}`}>
               {item.completed ? 'Completed' : 'In Progress'}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-slate-400">Score</p>
-              <p className="text-white">{item.best_score != null ? `${Math.round(item.best_score)}%` : 'N/A'}</p>
+              <p className="text-fg-subtle">Score</p>
+              <p className="text-fg">{item.best_score != null ? `${Math.round(item.best_score)}%` : 'N/A'}</p>
             </div>
             <div>
-              <p className="text-slate-400">Time (last attempt)</p>
-              <p className="text-white">{formatAggregateTime(item.total_time)}</p>
+              <p className="text-fg-subtle">Time (last attempt)</p>
+              <p className="text-fg">{formatAggregateTime(item.total_time)}</p>
             </div>
             <div>
-              <p className="text-slate-400">Last Updated</p>
-              <p className="text-white">{new Date(item.updated_at).toLocaleDateString()}</p>
+              <p className="text-fg-subtle">Last Updated</p>
+              <p className="text-fg">{new Date(item.updated_at).toLocaleDateString()}</p>
             </div>
           </div>
         </div>
@@ -332,32 +332,32 @@ function UserAIChatHistory({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center text-slate-400 py-8">Loading...</div>;
+    return <div className="text-center text-fg-subtle py-8">Loading...</div>;
   }
 
   if (error) {
-    return <div role="alert" className="py-8 text-center text-slate-300"><p>AI chat history could not be loaded.</p><button onClick={loadChatHistory} className="mt-3 rounded-lg border border-white/10 px-4 py-2 text-sm">Try again</button></div>;
+    return <div role="alert" className="py-8 text-center text-fg-muted"><p>AI chat history could not be loaded.</p><button onClick={loadChatHistory} className="mt-3 rounded-lg border border-fg/10 px-4 py-2 text-sm">Try again</button></div>;
   }
 
   if (chatHistory.length === 0) {
-    return <div className="text-center text-slate-400 py-8">No AI chat history yet</div>;
+    return <div className="text-center text-fg-subtle py-8">No AI chat history yet</div>;
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-white">AI Chat History</h3>
+      <h3 className="text-lg font-semibold text-fg">AI Chat History</h3>
       {chatHistory.map((chat) => (
-        <div key={chat.id} className={`bg-white/5 rounded-lg p-4 ${chat.role === 'assistant' ? 'border-l-4 border-brand-500' : ''}`}>
+        <div key={chat.id} className={`bg-fg/5 rounded-lg p-4 ${chat.role === 'assistant' ? 'border-l-4 border-brand-500' : ''}`}>
           <div className="flex items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${chat.role === 'assistant' ? 'text-brand-400' : 'text-slate-400'}`}>
+            <span className={`text-sm font-medium ${chat.role === 'assistant' ? 'text-ink-brand' : 'text-fg-subtle'}`}>
               {chat.role === 'assistant' ? 'AI' : 'User'}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-fg-faint">
               {new Date(chat.created_at).toLocaleString()}
             </span>
           </div>
-          <p className="text-sm text-white mb-2">{chat.message}</p>
-          <div className="flex gap-2 text-xs text-slate-400">
+          <p className="text-sm text-fg mb-2">{chat.message}</p>
+          <div className="flex gap-2 text-xs text-fg-subtle">
             <span>{chat.passage_slug}</span>
             {chat.personality && <span>• {chat.personality}</span>}
           </div>
@@ -391,30 +391,30 @@ function UserFeedbackHistory({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center text-slate-400 py-8">Loading...</div>;
+    return <div className="text-center text-fg-subtle py-8">Loading...</div>;
   }
 
   if (error) {
-    return <div role="alert" className="py-8 text-center text-slate-300"><p>Feedback history could not be loaded.</p><button onClick={loadFeedback} className="mt-3 rounded-lg border border-white/10 px-4 py-2 text-sm">Try again</button></div>;
+    return <div role="alert" className="py-8 text-center text-fg-muted"><p>Feedback history could not be loaded.</p><button onClick={loadFeedback} className="mt-3 rounded-lg border border-fg/10 px-4 py-2 text-sm">Try again</button></div>;
   }
 
   if (feedback.length === 0) {
-    return <div className="text-center text-slate-400 py-8">No feedback history yet</div>;
+    return <div className="text-center text-fg-subtle py-8">No feedback history yet</div>;
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-white">Feedback History</h3>
+      <h3 className="text-lg font-semibold text-fg">Feedback History</h3>
       {feedback.map((item) => (
-        <div key={item.id} className="bg-white/5 rounded-lg p-4">
+        <div key={item.id} className="bg-fg/5 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-brand-400">{item.category}</span>
-            <span className="text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</span>
+            <span className="text-sm font-medium text-ink-brand">{item.category}</span>
+            <span className="text-xs text-fg-faint">{new Date(item.created_at).toLocaleString()}</span>
           </div>
-          <p className="text-sm text-white font-medium mb-1">{item.subject}</p>
-          <p className="text-sm text-slate-400">{item.messages?.[0]?.body}</p>
+          <p className="text-sm text-fg font-medium mb-1">{item.subject}</p>
+          <p className="text-sm text-fg-subtle">{item.messages?.[0]?.body}</p>
           {item.status && (
-            <span className="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-white/10 text-slate-300">
+            <span className="inline-block mt-2 text-xs px-2 py-1 rounded-full bg-fg/10 text-fg-muted">
               {item.status}
             </span>
           )}
@@ -448,29 +448,29 @@ function UserSupportMessages({ userId }) {
   };
 
   if (loading) {
-    return <div className="text-center text-slate-400 py-8">Loading...</div>;
+    return <div className="text-center text-fg-subtle py-8">Loading...</div>;
   }
 
   if (error) {
-    return <div role="alert" className="py-8 text-center text-slate-300"><p>Support messages could not be loaded.</p><button onClick={loadMessages} className="mt-3 rounded-lg border border-white/10 px-4 py-2 text-sm">Try again</button></div>;
+    return <div role="alert" className="py-8 text-center text-fg-muted"><p>Support messages could not be loaded.</p><button onClick={loadMessages} className="mt-3 rounded-lg border border-fg/10 px-4 py-2 text-sm">Try again</button></div>;
   }
 
   if (messages.length === 0) {
-    return <div className="text-center text-slate-400 py-8">No support messages yet</div>;
+    return <div className="text-center text-fg-subtle py-8">No support messages yet</div>;
   }
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-white">Support Messages</h3>
+      <h3 className="text-lg font-semibold text-fg">Support Messages</h3>
       {messages.map((msg) => (
-        <div key={msg.id} className={`bg-white/5 rounded-lg p-4 ${msg.sender_type === 'admin' ? 'border-l-4 border-brand-500' : ''}`}>
+        <div key={msg.id} className={`bg-fg/5 rounded-lg p-4 ${msg.sender_type === 'admin' ? 'border-l-4 border-brand-500' : ''}`}>
           <div className="flex items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${msg.sender_type === 'admin' ? 'text-brand-400' : 'text-slate-400'}`}>
+            <span className={`text-sm font-medium ${msg.sender_type === 'admin' ? 'text-ink-brand' : 'text-fg-subtle'}`}>
               {msg.sender_type === 'admin' ? 'Support team' : 'User'}
             </span>
-            <span className="text-xs text-slate-500">{new Date(msg.created_at).toLocaleString()}</span>
+            <span className="text-xs text-fg-faint">{new Date(msg.created_at).toLocaleString()}</span>
           </div>
-          <p className="whitespace-pre-wrap text-sm text-white">{msg.body}</p>
+          <p className="whitespace-pre-wrap text-sm text-fg">{msg.body}</p>
         </div>
       ))}
     </div>

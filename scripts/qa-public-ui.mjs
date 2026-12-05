@@ -237,10 +237,14 @@ try {
   }
 
   await navigate('/reading/the-science-of-sleep', 390, 844, 'dark');
+  const examDeadline = Date.now() + 15000;
+  while (Date.now() < examDeadline && !(await evaluate('Boolean(document.querySelector(".exam-root .exam-question"))'))) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
   const answerResult = await evaluate(`(() => {
-    const shell = document.querySelector('#reading-shell');
-    const question = [...(shell?.querySelectorAll('[tabindex="-1"]') || [])]
-      .find((item) => item.querySelector('input, button'));
+    const shell = document.querySelector('.exam-root');
+    const question = [...(shell?.querySelectorAll('.exam-question') || [])]
+      .find((item) => item.querySelector('input, .exam-option'));
     if (!shell || !question) return { selected: false, shell: Boolean(shell), question: Boolean(question) };
     const input = question.querySelector('input');
     if (input) {
@@ -251,13 +255,15 @@ try {
       input.dispatchEvent(new Event('change', { bubbles: true }));
       return { selected: true, control: 'input' };
     }
-    const answerButton = question.querySelector('button');
+    const answerButton = question.querySelector('.exam-option');
     if (!answerButton) return { selected: false, shell: true, question: true, buttons: question.querySelectorAll('button').length };
     answerButton.click();
     return { selected: true, control: 'button' };
   })()`);
   if (!answerResult?.selected) throw new Error(`Guest reading flow did not expose an answer control: ${JSON.stringify(answerResult)}`);
-  await evaluate(`[...document.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === 'Open AI Coach')?.click()`);
+  await evaluate(`document.querySelector('button[aria-label="Practice tools"]')?.click()`);
+  await evaluate(`[...document.querySelectorAll('[role="menuitem"]')].find((button) => button.innerText.trim() === 'AI Coach')?.click()`);
+  await new Promise((resolve) => setTimeout(resolve, 400));
   const aiCoachReady = await evaluate(`(() => ({
     title: document.querySelector('#ai-reading-coach-title-mobile')?.innerText || document.querySelector('#ai-reading-coach-title')?.innerText || '',
     input: Boolean(document.querySelector('textarea[aria-label="Ask the AI Reading Coach about this passage"]')),
@@ -293,6 +299,10 @@ try {
       return { count: messages.length, loading: Boolean(input?.disabled), error };
     })()`);
     if (aiOutcome.error && !aiOutcome.loading) {
+      if (aiOutcome.error.includes('Sign in to chat with the AI Coach')) {
+        guestAICoachStatus = 'sign-in required shown to guest';
+        break;
+      }
       if (aiOutcome.error.includes('AI service is not configured on the server')) {
         guestAICoachStatus = 'NOT TESTED - Gemini server configuration is missing';
         break;
@@ -302,8 +312,8 @@ try {
     if (aiOutcome.count >= 2 && !aiOutcome.loading) break;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  if (guestAICoachStatus === 'reply received' && (aiOutcome?.count < 2 || aiOutcome.loading)) {
-    throw new Error('Guest AI Coach did not return a reply within 45 seconds');
+  if (guestAICoachStatus === 'reply received') {
+    throw new Error('Guest AI Coach answered a guest instead of asking them to sign in');
   }
   await evaluate(`[...document.querySelectorAll('button[aria-label="Close chat"]')].find((button) => button.getClientRects().length > 0)?.click()`);
   const savedDraft = await evaluate(`(() => {
@@ -321,15 +331,19 @@ try {
   }
   await command('Page.reload', { ignoreCache: true });
   await waitForPage();
+  const noticeDeadline = Date.now() + 10000;
+  while (Date.now() < noticeDeadline && !(await evaluate(`document.body.innerText.includes('Draft saved on this device')`))) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
   const restoredDraft = await evaluate(`(() => {
     const raw = localStorage.getItem('ielts-reading-the-science-of-sleep');
     const draft = raw ? JSON.parse(raw) : null;
-    const question = [...(document.querySelectorAll('#reading-shell [tabindex="-1"]') || [])]
-      .find((item) => item.querySelector('input, button'));
+    const question = [...(document.querySelectorAll('.exam-root .exam-question') || [])]
+      .find((item) => item.querySelector('input, .exam-option'));
     const input = question?.querySelector('input');
-    const buttons = [...(question?.querySelectorAll('button') || [])];
+    const buttons = [...(question?.querySelectorAll('.exam-option') || [])];
     return {
-      answerRestored: input ? input.value === 'practice' : buttons.some((button) => String(button.className).includes('bg-brand-500/20')),
+      answerRestored: input ? input.value === 'practice' : buttons.some((button) => button.getAttribute('aria-pressed') === 'true'),
       timerRestored: draft?.timerVersion === 2 && draft.timerRunning === true && draft.remainingMilliseconds > 0,
       notice: document.body.innerText.includes('Draft saved on this device'),
     };
@@ -338,9 +352,9 @@ try {
     throw new Error(`Guest draft did not restore its answer and timer: ${JSON.stringify(restoredDraft)}`);
   }
   await evaluate(`[...document.querySelectorAll('button')].find((button) => button.innerText.trim() === 'Submit')?.click()`);
-  const submitDialogOpened = await evaluate(`Boolean(document.querySelector('[aria-labelledby="submit-dialog-title"]'))`);
+  const submitDialogOpened = await evaluate(`Boolean(document.querySelector('[aria-labelledby="exam-review-title"]'))`);
   if (!submitDialogOpened) throw new Error('Guest reading flow did not open the incomplete-answer confirmation');
-  await evaluate(`[...document.querySelectorAll('button')].find((button) => button.innerText.includes('Submit Anyway'))?.click()`);
+  await evaluate(`[...document.querySelectorAll('[aria-labelledby="exam-review-title"] button')].find((button) => button.innerText.trim() === 'Submit test')?.click()`);
   const resultsDeadline = Date.now() + 10000;
   let guestAttempt;
   while (Date.now() < resultsDeadline) {

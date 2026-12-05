@@ -44,48 +44,48 @@ export default function RoadmapPage() {
     completed: {
       label: "Completed",
       icon: CheckCircle,
-      color: "text-green-400",
+      color: "text-ink-success",
       bg: "bg-green-500/10",
       border: "border-green-500/20",
     },
     in_progress: {
       label: "In Progress",
       icon: Clock,
-      color: "text-yellow-400",
+      color: "text-ink-warning",
       bg: "bg-yellow-500/10",
       border: "border-yellow-500/20",
     },
     planned: {
       label: "Planned",
       icon: Circle,
-      color: "text-slate-400",
+      color: "text-fg-subtle",
       bg: "bg-slate-500/10",
       border: "border-slate-500/20",
     },
   };
 
   const priorityConfig = {
-    low: { label: "Low", color: "text-slate-400", bg: "bg-slate-500/10" },
+    low: { label: "Low", color: "text-fg-subtle", bg: "bg-slate-500/10" },
     medium: {
       label: "Medium",
-      color: "text-yellow-400",
+      color: "text-ink-warning",
       bg: "bg-yellow-500/10",
     },
-    high: { label: "High", color: "text-red-400", bg: "bg-red-500/10" },
+    high: { label: "High", color: "text-ink-danger", bg: "bg-red-500/10" },
   };
 
   const categoryConfig = {
     feature: {
       label: "Feature",
-      color: "text-brand-400",
+      color: "text-ink-brand",
       bg: "bg-brand-500/10",
     },
     improvement: {
       label: "Improvement",
-      color: "text-green-400",
+      color: "text-ink-success",
       bg: "bg-green-500/10",
     },
-    bug_fix: { label: "Bug Fix", color: "text-red-400", bg: "bg-red-500/10" },
+    bug_fix: { label: "Bug Fix", color: "text-ink-danger", bg: "bg-red-500/10" },
   };
 
   function getPublicRoadmapCopy(item) {
@@ -117,21 +117,21 @@ export default function RoadmapPage() {
     <main className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-white mb-4">
+          <h1 className="text-4xl font-extrabold text-fg mb-4 font-display tracking-tight">
             Product Roadmap
           </h1>
-          <p className="text-slate-400 text-lg">
+          <p className="text-fg-subtle text-lg">
             See what we're working on and what's coming next
           </p>
         </div>
 
         {loadError && (
           <div className="mb-8 rounded-xl border border-amber-300/20 bg-amber-300/10 p-5 text-center" role="status">
-            <p className="text-sm text-amber-100">The roadmap is temporarily unavailable.</p>
+            <p className="text-sm text-ink-warning">The roadmap is temporarily unavailable.</p>
             <button
               type="button"
               onClick={loadRoadmap}
-              className="mt-3 min-h-11 rounded-lg border border-amber-200/30 px-4 text-sm font-semibold text-amber-50 hover:bg-amber-200/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+              className="mt-3 min-h-11 rounded-lg border border-amber-200/30 px-4 text-sm font-semibold text-ink-warning hover:bg-amber-200/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
             >
               Try again
             </button>
@@ -155,10 +155,10 @@ export default function RoadmapPage() {
                     <StatusIcon className={config.color} size={28} />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold text-white">
+                    <h2 className="text-2xl font-bold text-fg">
                       {config.label}
                     </h2>
-                    <span className="text-slate-400">
+                    <span className="text-fg-subtle">
                       {sectionItems.length} items
                     </span>
                   </div>
@@ -170,7 +170,7 @@ export default function RoadmapPage() {
                     return (
                     <div
                       key={item.id}
-                      className="border border-white/10 rounded-xl p-6 hover:border-white/20 transition-all hover:scale-105"
+                      className="border border-fg/10 rounded-xl p-6 hover:border-fg/20 transition-all hover:scale-105"
                     >
                       <div className="flex items-start justify-between mb-4">
                         <span
@@ -185,10 +185,10 @@ export default function RoadmapPage() {
                         </span>
                       </div>
 
-                      <h3 className="text-xl font-semibold text-white mb-3">
+                      <h3 className="text-xl font-semibold text-fg mb-3">
                         {publicCopy.title}
                       </h3>
-                      <p className="text-slate-400 text-sm mb-6">
+                      <p className="text-fg-subtle text-sm mb-6">
                         {publicCopy.description}
                       </p>
 
@@ -196,12 +196,12 @@ export default function RoadmapPage() {
                         {item.status === "in_progress" && (
                           <div>
                           <div className="flex items-center justify-between text-sm mb-2">
-                            <span className="text-slate-400">Progress</span>
-                            <span className="text-white font-medium">
+                            <span className="text-fg-subtle">Progress</span>
+                            <span className="text-fg font-medium">
                               {item.progress}%
                             </span>
                           </div>
-                          <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                          <div className="h-2 bg-fg/10 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-gradient-to-r from-brand-500 to-brand-400 transition-all duration-500"
                               style={{ width: `${item.progress}%` }}
@@ -211,7 +211,7 @@ export default function RoadmapPage() {
                         )}
 
                         {item.target_date && (
-                          <div className="flex items-center gap-2 text-sm text-slate-400">
+                          <div className="flex items-center gap-2 text-sm text-fg-subtle">
                             <Calendar size={14} />
                             <span>
                               Target:{" "}
@@ -231,7 +231,7 @@ export default function RoadmapPage() {
         </div>
 
         {!loadError && items.length === 0 && (
-          <div className="text-center py-12 text-slate-400">
+          <div className="text-center py-12 text-fg-subtle">
             <TrendingUp size={48} className="mx-auto mb-4 opacity-50" />
             <p>No roadmap items are available yet.</p>
           </div>

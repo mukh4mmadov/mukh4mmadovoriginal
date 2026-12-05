@@ -280,7 +280,7 @@ export default function StatisticsPage() {
   if (isLoading || loading) { return <DataLoadingStatus label="Statistics" onRetry={() => setLoadAttempt((attempt) => attempt + 1)} />; }
 
   if (loadError) {
-    return <main className="mx-auto min-h-[70vh] max-w-2xl px-4 py-16 text-center"><h1 className="text-3xl font-bold text-white">Statistics are unavailable</h1><p role="alert" className="mt-3 text-slate-300">{loadError}</p><button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="mt-6 min-h-11 rounded-lg bg-brand-500 px-5 font-semibold text-white">Retry</button></main>;
+    return <main className="mx-auto min-h-[70vh] max-w-2xl px-4 py-16 text-center"><h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">Statistics are unavailable</h1><p role="alert" className="mt-3 text-fg-muted">{loadError}</p><button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="mt-6 min-h-11 rounded-lg bg-brand-500 px-5 font-semibold text-white">Retry</button></main>;
   }
 
   const daysUntilExam = (() => {
@@ -294,91 +294,91 @@ export default function StatisticsPage() {
   const plannedStudyDays = Number(goal.study_days_per_week);
 
   return (
-    <main className="min-h-screen bg-slate-950">
+    <main className="min-h-screen bg-canvas">
       <div className="max-w-6xl mx-auto px-4 py-8">
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
+          className="flex items-center gap-2 text-fg-subtle hover:text-fg mb-6 transition-colors"
         >
           <ArrowLeft size={20} />
           Back
         </button>
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Your Statistics</h1>
-          <p className="text-slate-400">{stats?.source === 'server' ? 'All-time totals from saved reading attempts.' : stats?.source === 'local-older' ? 'Older results are not saved to your account yet.' : stats?.source === 'guest-local' ? 'Guest progress is stored in this browser and is not synced across devices.' : 'All-time local summary; server attempt metrics are unavailable.'}</p>
-          {stats?.source === 'local-older' && <button type="button" onClick={requestOpenMigrationPrompt} className="mt-2 text-sm text-brand-300 underline underline-offset-2 hover:text-white">Save older results to your account</button>}
+          <h1 className="text-3xl font-extrabold text-fg mb-2 font-display tracking-tight">Your Statistics</h1>
+          <p className="text-fg-subtle">{stats?.source === 'server' ? 'All-time totals from saved reading attempts.' : stats?.source === 'local-older' ? 'Older results are not saved to your account yet.' : stats?.source === 'guest-local' ? 'Guest progress is stored in this browser and is not synced across devices.' : 'All-time local summary; server attempt metrics are unavailable.'}</p>
+          {stats?.source === 'local-older' && <button type="button" onClick={requestOpenMigrationPrompt} className="mt-2 text-sm text-ink-brand underline underline-offset-2 hover:text-fg">Save older results to your account</button>}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-2">
-              <BookOpen className="w-5 h-5 text-blue-400" />
-              <p className="text-slate-400 text-sm">Tests Completed</p>
+              <BookOpen className="w-5 h-5 text-ink-info" />
+              <p className="text-fg-subtle text-sm">Tests Completed</p>
             </div>
-            <p className="text-3xl font-bold text-white">{stats?.total_passages_completed || 0}</p>
+            <p className="text-3xl font-bold text-fg">{stats?.total_passages_completed || 0}</p>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-2">
-              <Clock className="w-5 h-5 text-purple-400" />
-              <p className="text-slate-400 text-sm">Time Spent</p>
+              <Clock className="w-5 h-5 text-ink-violet" />
+              <p className="text-fg-subtle text-sm">Time Spent</p>
             </div>
-            <p className="text-3xl font-bold text-white">{formatAggregateTime(stats?.total_time_spent_seconds || 0)}</p>
+            <p className="text-3xl font-bold text-fg">{formatAggregateTime(stats?.total_time_spent_seconds || 0)}</p>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-2">
-              <Target className="w-5 h-5 text-green-400" />
-              <p className="text-slate-400 text-sm">Question Exposures</p>
+              <Target className="w-5 h-5 text-ink-success" />
+              <p className="text-fg-subtle text-sm">Question Exposures</p>
             </div>
-            <p className="text-3xl font-bold text-white">{stats?.total_questions_answered || 0}</p>
+            <p className="text-3xl font-bold text-fg">{stats?.total_questions_answered || 0}</p>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-2">
-              <CalendarDays className="w-5 h-5 text-amber-400" />
-              <p className="text-slate-400 text-sm">Highlights</p>
+              <CalendarDays className="w-5 h-5 text-ink-warning" />
+              <p className="text-fg-subtle text-sm">Highlights</p>
             </div>
-            <p className="text-3xl font-bold text-white">{stats?.highlights_count == null ? 'Not tracked' : stats.highlights_count}</p>
+            <p className="text-3xl font-bold text-fg">{stats?.highlights_count == null ? 'Not tracked' : stats.highlights_count}</p>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
             <div className="flex items-center gap-3 mb-2">
-              <TrendingUp className="w-5 h-5 text-orange-400" />
-              <p className="text-slate-400 text-sm">Accuracy Rate</p>
+              <TrendingUp className="w-5 h-5 text-ink-orange" />
+              <p className="text-fg-subtle text-sm">Accuracy Rate</p>
             </div>
-            <p className="text-3xl font-bold text-white">{stats?.total_questions_answered ? `${stats.accuracy_rate}%` : '—'}</p>
+            <p className="text-3xl font-bold text-fg">{stats?.total_questions_answered ? `${stats.accuracy_rate}%` : '—'}</p>
           </div>
         </div>
 
         <OverallBandCard />
 
-        <section aria-labelledby="question-progress-title" className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+        <section aria-labelledby="question-progress-title" className="mb-8 rounded-2xl border border-fg/10 bg-surface shadow-card p-6">
           <div className="mb-5">
-            <h2 id="question-progress-title" className="text-xl font-bold text-white">Question learning progress</h2>
-            <p className="mt-1 text-sm text-slate-400">Detailed question tracking starts with submissions made after this update. Older results did not save individual answers.</p>
+            <h2 id="question-progress-title" className="text-xl font-bold text-fg">Question learning progress</h2>
+            <p className="mt-1 text-sm text-fg-subtle">Detailed question tracking starts with submissions made after this update. Older results did not save individual answers.</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <p className="text-sm text-slate-400">Answers submitted</p>
-              <p className="mt-2 text-2xl font-bold text-white">{stats?.question_attempts || 0}</p>
-              <p className="mt-1 text-xs text-slate-500">Answered questions across saved test attempts</p>
+            <div className="rounded-xl border border-fg/10 bg-fg/5 p-4">
+              <p className="text-sm text-fg-subtle">Answers submitted</p>
+              <p className="mt-2 text-2xl font-bold text-fg">{stats?.question_attempts || 0}</p>
+              <p className="mt-1 text-xs text-fg-faint">Answered questions across saved test attempts</p>
             </div>
             <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
-              <p className="text-sm text-slate-400">Correct responses</p>
-              <p className="mt-2 text-2xl font-bold text-emerald-200">{stats?.correct_responses || 0}</p>
-              <p className="mt-1 text-xs text-slate-500">Correct answers across those attempts</p>
+              <p className="text-sm text-fg-subtle">Correct responses</p>
+              <p className="mt-2 text-2xl font-bold text-ink-success">{stats?.correct_responses || 0}</p>
+              <p className="mt-1 text-xs text-fg-faint">Correct answers across those attempts</p>
             </div>
             <div className="rounded-xl border border-brand-400/20 bg-brand-400/5 p-4">
-              <p className="text-sm text-slate-400">Mistakes reviewed</p>
-              <p className="mt-2 text-2xl font-bold text-brand-200">{stats?.reviewed_questions || 0}</p>
-              <p className="mt-1 text-xs text-slate-500">Distinct questions marked reviewed in this browser</p>
+              <p className="text-sm text-fg-subtle">Mistakes reviewed</p>
+              <p className="mt-2 text-2xl font-bold text-ink-brand">{stats?.reviewed_questions || 0}</p>
+              <p className="mt-1 text-xs text-fg-faint">Distinct questions marked reviewed in this browser</p>
             </div>
             <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
-              <p className="text-sm text-slate-400">Mastered questions</p>
-              <p className="mt-2 text-2xl font-bold text-amber-200">{stats?.mastered_questions || 0}</p>
-              <p className="mt-1 text-xs text-slate-500">Answered correctly on at least 3 submitted attempts</p>
+              <p className="text-sm text-fg-subtle">Mastered questions</p>
+              <p className="mt-2 text-2xl font-bold text-ink-warning">{stats?.mastered_questions || 0}</p>
+              <p className="mt-1 text-xs text-fg-faint">Answered correctly on at least 3 submitted attempts</p>
             </div>
           </div>
         </section>
@@ -387,45 +387,45 @@ export default function StatisticsPage() {
 
         <section aria-labelledby="study-plan-title" className="mb-8 rounded-2xl border border-brand-400/25 bg-brand-500/10 p-6">
           <div className="mb-5 flex items-center gap-3">
-            <CalendarDays className="text-brand-300" size={22} aria-hidden="true" />
+            <CalendarDays className="text-ink-brand" size={22} aria-hidden="true" />
             <div>
-              <h2 id="study-plan-title" className="text-xl font-bold text-white">Your study plan</h2>
-              <p className="text-sm text-slate-300">Set your target, exam date, and weekly reading routine.</p>
+              <h2 id="study-plan-title" className="text-xl font-bold text-fg">Your study plan</h2>
+              <p className="text-sm text-fg-muted">Set your target, exam date, and weekly reading routine.</p>
             </div>
           </div>
 
           <form onSubmit={saveGoal} className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
             <div>
-              <label htmlFor="target-band" className="mb-2 block text-sm font-medium text-slate-200">Target IELTS band</label>
+              <label htmlFor="target-band" className="mb-2 block text-sm font-medium text-fg">Target IELTS band</label>
               <select
                 id="target-band"
                 value={goal.target_band}
                 onChange={(event) => setGoal((current) => ({ ...current, target_band: event.target.value }))}
-                className="theme-form-control w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2 text-white"
+                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
                 disabled={goalLoading || goalSaving}
               >
                 {Array.from({ length: 11 }, (_, index) => (4 + index * 0.5).toFixed(1)).map((band) => <option key={band} value={band}>{band}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="exam-date" className="mb-2 block text-sm font-medium text-slate-200">Exam date (optional)</label>
+              <label htmlFor="exam-date" className="mb-2 block text-sm font-medium text-fg">Exam date (optional)</label>
               <input
                 id="exam-date"
                 type="date"
                 min={new Date().toISOString().slice(0, 10)}
                 value={goal.exam_date}
                 onChange={(event) => setGoal((current) => ({ ...current, exam_date: event.target.value }))}
-                className="theme-form-control w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2 text-white"
+                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
                 disabled={goalLoading || goalSaving}
               />
             </div>
             <div>
-              <label htmlFor="study-days" className="mb-2 block text-sm font-medium text-slate-200">Study days per week</label>
+              <label htmlFor="study-days" className="mb-2 block text-sm font-medium text-fg">Study days per week</label>
               <select
                 id="study-days"
                 value={goal.study_days_per_week}
                 onChange={(event) => setGoal((current) => ({ ...current, study_days_per_week: Number(event.target.value) }))}
-                className="theme-form-control w-full rounded-lg border border-white/10 bg-slate-900 px-3 py-2 text-white"
+                className="theme-form-control w-full rounded-lg border border-fg/10 bg-surface px-3 py-2 text-fg"
                 disabled={goalLoading || goalSaving}
               >
                 {[2, 3, 4, 5, 6, 7].map((days) => <option key={days} value={days}>{days} days</option>)}
@@ -434,72 +434,72 @@ export default function StatisticsPage() {
             <button
               type="submit"
               disabled={goalLoading || goalSaving}
-              className="min-h-11 rounded-xl bg-brand-500 px-4 py-2 font-semibold text-white transition hover:bg-brand-400 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start"
+              className="min-h-11 rounded-xl bg-brand-500 px-4 py-2 font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start"
             >
               {goalSaving ? 'Saving…' : 'Save study plan'}
             </button>
           </form>
 
-          <p className="mb-6 text-xs text-slate-400">
+          <p className="mb-6 text-xs text-fg-subtle">
             {userId ? 'Your plan is saved to your account.' : 'You can use this for free without an account. Your plan stays in this browser on this device.'}
           </p>
 
-          {goalMessage && <p role="status" className="mb-4 text-sm text-slate-200">{goalMessage}</p>}
+          {goalMessage && <p role="status" className="mb-4 text-sm text-fg">{goalMessage}</p>}
 
           {goalLoading ? (
-            <p role="status" className="text-sm text-slate-300">Loading your saved study goal…</p>
+            <p role="status" className="text-sm text-fg-muted">Loading your saved study goal…</p>
           ) : daysUntilExam !== null && daysUntilExam < 0 ? (
-            <p role="status" className="text-sm text-amber-200">That exam date has passed. Choose a future date to get a countdown.</p>
+            <p role="status" className="text-sm text-ink-warning">That exam date has passed. Choose a future date to get a countdown.</p>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
-              <p className="text-sm leading-6 text-slate-300">
+            <div className="rounded-xl border border-fg/10 bg-canvas/40 p-4">
+              <p className="text-sm leading-6 text-fg-muted">
                 Work toward band {goal.target_band}. Aim for {plannedStudyDays} reading practice {plannedStudyDays === 1 ? 'session' : 'sessions'} each week. For each session, complete one timed passage, then review the answers and explanations. {daysUntilExam !== null ? `Your exam is in ${daysUntilExam} days.` : 'Add an exam date to see your countdown.'}
                 {daysUntilExam !== null && daysUntilExam > 0 && daysUntilExam <= 14 ? ' With less than two weeks left, consider adding practice days if your schedule allows.' : ''}
               </p>
-              <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="mb-3 text-sm text-slate-300">Share a summary with a teacher or tutor when you choose. Nothing is shared until you press the button.</p>
+              <div className="mt-5 border-t border-fg/10 pt-4">
+                <p className="mb-3 text-sm text-fg-muted">Share a summary with a teacher or tutor when you choose. Nothing is shared until you press the button.</p>
                 <button
                   type="button"
                   onClick={shareProgress}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-fg/15 bg-fg/5 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"
                 >
                   <Share2 size={16} aria-hidden="true" />
                   Share progress report
                 </button>
-                {shareMessage && <p role="status" className="mt-3 text-sm text-slate-300">{shareMessage}</p>}
+                {shareMessage && <p role="status" className="mt-3 text-sm text-fg-muted">{shareMessage}</p>}
               </div>
             </div>
           )}
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
+            <h3 className="text-lg font-semibold text-fg mb-4 flex items-center gap-2">
               <BarChart3 size={20} />
               Performance Overview
             </h3>
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Question Exposures</span>
-                <span className="text-white font-medium">{stats?.total_questions_answered || 0}</span>
+                <span className="text-fg-subtle">Question Exposures</span>
+                <span className="text-fg font-medium">{stats?.total_questions_answered || 0}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Correct Answers</span>
-                <span className="text-green-400 font-medium">{stats?.correct_answers || 0}</span>
+                <span className="text-fg-subtle">Correct Answers</span>
+                <span className="text-ink-success font-medium">{stats?.correct_answers || 0}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-400">Accuracy Rate</span>
-                <span className="text-white font-medium">{stats?.total_questions_answered ? `${stats.accuracy_rate}%` : '—'}</span>
+                <span className="text-fg-subtle">Accuracy Rate</span>
+                <span className="text-fg font-medium">{stats?.total_questions_answered ? `${stats.accuracy_rate}%` : '—'}</span>
               </div>
             </div>
           </div>
 
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-xl p-6">
+            <h3 className="text-lg font-semibold text-fg mb-4 flex items-center gap-2">
               <Target size={20} />
               How your statistics are counted
             </h3>
-            <p className="text-sm leading-6 text-slate-400">
+            <p className="text-sm leading-6 text-fg-subtle">
               Exact attempt metrics include every question in each saved attempt, including skipped questions. Accuracy is total correct answers divided by total question exposures, rounded once. Answered-question totals count selected answers. Detailed mastery and review counts remain local to this browser.
             </p>
           </div>

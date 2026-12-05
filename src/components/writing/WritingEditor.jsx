@@ -79,15 +79,15 @@ export default function WritingEditor({ task }) {
   if (status === "done" && result) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <Link href="/writing" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-slate-400 hover:text-white">
+        <Link href="/writing" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle hover:text-fg">
           <ArrowLeft size={16} aria-hidden="true" /> All writing tasks
         </Link>
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand-300">Writing Task {task.task} · {task.type}</p>
-        <h1 className="mb-6 mt-1 font-display text-2xl font-bold text-white sm:text-3xl">{task.title}</h1>
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-brand">Writing Task {task.task} · {task.type}</p>
+        <h1 className="mb-6 mt-1 font-display text-2xl font-bold text-fg sm:text-3xl">{task.title}</h1>
         <WritingFeedback feedback={result.feedback} taskNumber={task.task} wordCount={result.wordCount} />
-        <details className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-          <summary className="cursor-pointer text-sm font-medium text-brand-300">Show your answer ({result.wordCount} words)</summary>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-300">{result.essay}</p>
+        <details className="mt-6 rounded-xl border border-fg/10 bg-fg/[0.03] p-4">
+          <summary className="cursor-pointer text-sm font-medium text-ink-brand">Show your answer ({result.wordCount} words)</summary>
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-fg-muted">{result.essay}</p>
         </details>
         <div className="mt-6 flex flex-wrap gap-3">
           <ShareResultButton card={{ kind: `IELTS Writing Task ${task.task}`, band: result.overall, bandLabel: "Writing band", detail: task.title }} />
@@ -96,7 +96,7 @@ export default function WritingEditor({ task }) {
           <Link href="/writing/test" className="btn-primary">Try a full Writing test</Link>
         </div>
         {result.remainingToday != null && (
-          <p className="mt-3 text-xs text-slate-400">{result.remainingToday} feedback {result.remainingToday === 1 ? "request" : "requests"} left today.</p>
+          <p className="mt-3 text-xs text-fg-subtle">{result.remainingToday} feedback {result.remainingToday === 1 ? "request" : "requests"} left today.</p>
         )}
       </main>
     );

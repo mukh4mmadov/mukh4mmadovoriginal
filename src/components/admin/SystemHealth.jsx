@@ -21,10 +21,10 @@ async function timed(check) {
 }
 
 function latencyColor(latency) {
-  if (latency == null) return "text-slate-400";
-  if (latency < 300) return "text-green-400";
-  if (latency < 800) return "text-yellow-400";
-  return "text-red-400";
+  if (latency == null) return "text-fg-subtle";
+  if (latency < 300) return "text-ink-success";
+  if (latency < 800) return "text-ink-warning";
+  return "text-ink-danger";
 }
 
 export default function SystemHealth() {
@@ -59,14 +59,14 @@ export default function SystemHealth() {
   }, [checkHealth]);
 
   return (
-    <section className="rounded-xl border border-white/10 p-6" aria-labelledby="system-health-title">
+    <section className="rounded-xl border border-fg/10 p-6" aria-labelledby="system-health-title">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 id="system-health-title" className="text-lg font-semibold text-white">System health</h2>
+        <h2 id="system-health-title" className="text-lg font-semibold text-fg">System health</h2>
         <button
           type="button"
           onClick={checkHealth}
           disabled={isChecking}
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-50"
+          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-fg/10 px-3 text-xs text-fg-muted hover:bg-fg/5 disabled:opacity-50"
         >
           <RefreshCw size={14} className={isChecking ? "animate-spin" : ""} aria-hidden="true" />
           Check now
@@ -88,25 +88,25 @@ export default function SystemHealth() {
                 className={`flex items-center justify-between gap-3 rounded-lg border p-4 ${online ? "border-green-500/20 bg-green-500/10" : "border-red-500/20 bg-red-500/10"}`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Icon className={online ? "text-green-400" : "text-red-400"} size={20} aria-hidden="true" />
+                  <Icon className={online ? "text-ink-success" : "text-ink-danger"} size={20} aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-white">{label}</p>
-                    <p className="truncate text-xs text-slate-400">{detail}</p>
+                    <p className="text-sm font-medium text-fg">{label}</p>
+                    <p className="truncate text-xs text-fg-subtle">{detail}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <div className="text-right">
                     <p className={`text-sm font-medium ${latencyColor(latency)}`}>{latency == null ? "—" : `${latency} ms`}</p>
-                    <p className="text-xs text-slate-400">Response</p>
+                    <p className="text-xs text-fg-subtle">Response</p>
                   </div>
                   {online
-                    ? <CheckCircle className="text-green-400" size={20} aria-label="Online" />
-                    : <XCircle className="text-red-400" size={20} aria-label="Not responding" />}
+                    ? <CheckCircle className="text-ink-success" size={20} aria-label="Online" />
+                    : <XCircle className="text-ink-danger" size={20} aria-label="Not responding" />}
                 </div>
               </div>
             );
           })}
-          <p className="flex items-center gap-2 pt-1 text-xs text-slate-400">
+          <p className="flex items-center gap-2 pt-1 text-xs text-fg-subtle">
             <Clock size={12} aria-hidden="true" />
             Last checked {checkedAt ? checkedAt.toLocaleTimeString() : "—"} · refreshes every 30 seconds
           </p>

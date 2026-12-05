@@ -195,57 +195,57 @@ export default function SettingsPage() {
 
   if (isLoading || !user) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-950" aria-busy="true">
+      <main className="min-h-screen flex items-center justify-center bg-canvas" aria-busy="true">
         <div role="status" aria-label="Loading settings">
           <span className="sr-only">Loading settings</span>
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-white/30 border-t-white" aria-hidden="true" />
+          <div className="animate-spin rounded-full h-12 w-12 border-2 border-fg/30 border-t-white" aria-hidden="true" />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-slate-950">
+    <main className="min-h-screen bg-canvas">
       <div className="max-w-3xl mx-auto px-4 py-8">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors"
+          className="flex items-center gap-2 text-fg-subtle hover:text-fg mb-6 transition-colors"
         >
           <ArrowLeft size={20} />
           Back
         </button>
 
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+        <div className="bg-surface shadow-card backdrop-blur-xl border border-fg/10 rounded-2xl p-8">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-              <Settings className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center">
+              <Settings className="w-6 h-6 text-fg" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Settings</h1>
-              <p className="text-slate-400">Manage your preferences</p>
+              <h1 className="text-2xl font-extrabold text-fg font-display tracking-tight">Settings</h1>
+              <p className="text-fg-subtle">Manage your preferences</p>
             </div>
           </div>
 
           {error && (
             <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg" role="alert">
-              <p className="text-sm text-red-400">{error}</p>
+              <p className="text-sm text-ink-danger">{error}</p>
             </div>
           )}
 
           {success && (
             <div className="mb-6 p-4 bg-green-500/10 border border-green-500/20 rounded-lg" role="status">
-              <p className="text-sm text-green-400">{success}</p>
+              <p className="text-sm text-ink-success">{success}</p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-8">
             <div>
-              <h3 className="text-lg font-semibold text-white mb-4">Privacy</h3>
-              <div className="flex items-center justify-between gap-4 rounded-lg bg-white/5 p-4">
+              <h3 className="text-lg font-semibold text-fg mb-4">Privacy</h3>
+              <div className="flex items-center justify-between gap-4 rounded-lg bg-fg/5 p-4">
                 <div>
-                  <label htmlFor="analytics-consent" className="font-medium text-white">Share usage analytics</label>
-                  <p id="analytics-consent-description" className="mt-1 max-w-xl text-sm text-slate-400">
+                  <label htmlFor="analytics-consent" className="font-medium text-fg">Share usage analytics</label>
+                  <p id="analytics-consent-description" className="mt-1 max-w-xl text-sm text-fg-subtle">
                     Optional. Helps improve the site through basic feature usage counts. Prompts, answers, and full page URLs are not included.
                   </p>
                 </div>
@@ -263,10 +263,10 @@ export default function SettingsPage() {
                   className="h-5 w-5 shrink-0 accent-blue-500"
                 />
               </div>
-              <div className="mt-3 flex flex-col gap-3 rounded-lg bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-3 flex flex-col gap-3 rounded-lg bg-fg/5 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-medium text-white">AI data sharing</p>
-                  <p className="mt-1 max-w-xl text-sm text-slate-400">Your first AI request shows what context is sent to Google Gemini and how conversations are saved. You can reset that choice here.</p>
+                  <p className="font-medium text-fg">AI data sharing</p>
+                  <p className="mt-1 max-w-xl text-sm text-fg-subtle">Your first AI request shows what context is sent to Google Gemini and how conversations are saved. You can reset that choice here.</p>
                 </div>
                 <button
                   type="button"
@@ -276,7 +276,7 @@ export default function SettingsPage() {
                     setAiDataConsent(false);
                     setSuccess('AI data-sharing notice will appear before your next AI request.');
                   }}
-                  className="min-h-10 shrink-0 rounded-lg border border-white/15 px-3 text-sm font-medium text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-10 shrink-0 rounded-lg border border-fg/15 px-3 text-sm font-medium text-fg hover:bg-fg/10 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {aiDataConsent ? 'Reset AI consent' : 'Consent not given'}
                 </button>
@@ -284,22 +284,22 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-fg mb-4 flex items-center gap-2">
                 <Moon size={18} aria-hidden="true" />
                 Appearance
               </h3>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-fg/5 rounded-lg">
                   <div>
-                    <label htmlFor="theme" className="text-white font-medium">Theme</label>
-                    <p id="theme-description" className="text-sm text-slate-400">Choose your preferred theme</p>
+                    <label htmlFor="theme" className="text-fg font-medium">Theme</label>
+                    <p id="theme-description" className="text-sm text-fg-subtle">Choose your preferred theme</p>
                   </div>
                   <select
                     id="theme"
                     value={formData.theme}
                     onChange={(e) => setFormData({ ...formData, theme: e.target.value })}
                     aria-describedby="theme-description"
-                    className="px-4 py-2 bg-white/10 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-4 py-2 bg-fg/10 border border-fg/10 rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     disabled={isSubmitting}
                   >
                     <option value="dark">Dark</option>
@@ -311,15 +311,15 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-fg mb-4 flex items-center gap-2">
                 <Bell size={18} aria-hidden="true" />
                 Notifications
               </h3>
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between p-4 bg-fg/5 rounded-lg">
                   <div>
-                    <p className="text-white font-medium">Study reminders</p>
-                    <p id="notifications-description" className="max-w-xl text-sm text-slate-400">
+                    <p className="text-fg font-medium">Study reminders</p>
+                    <p id="notifications-description" className="max-w-xl text-sm text-fg-subtle">
                       If you opt in, the site checks once daily whether you have been away for at least 24 hours and may send one browser reminder. You can turn reminders off here anytime.
                     </p>
                   </div>
@@ -328,23 +328,23 @@ export default function SettingsPage() {
                     onClick={handlePushToggle}
                     disabled={pushBusy || !pushSupported}
                     aria-describedby="notifications-description"
-                    className="shrink-0 rounded-xl border border-blue-400/40 bg-blue-500/15 px-4 py-2 text-sm font-semibold text-blue-200 transition hover:bg-blue-500/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="shrink-0 rounded-xl border border-blue-400/40 bg-blue-500/15 px-4 py-2 text-sm font-semibold text-ink-info transition hover:bg-blue-500/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {pushBusy ? 'Please wait…' : pushEnabled ? 'Turn off' : 'Turn on'}
                   </button>
                 </div>
                 {pushSupported === false && (
-                  <p className="text-sm text-amber-300" role="status">
+                  <p className="text-sm text-ink-warning" role="status">
                     This browser does not support push notifications. Try a supported browser or install the site as an app on your device.
                   </p>
                 )}
                 {pushSupported && Notification.permission === 'denied' && (
-                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-200" role="status">
+                  <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-sm text-ink-warning" role="status">
                     Notifications are blocked for this site. To enable reminders, open this site&apos;s browser permissions, allow notifications, reload this page, and press Turn on again.
                   </p>
                 )}
                 {pushSupported && notificationPermission !== 'denied' && (
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm text-fg-subtle">
                     Daily check: around 13:00 UTC{localReminderTime ? ` (about ${localReminderTime} on this device)` : ''}. Delivery depends on the 24-hour inactivity check and the browser&apos;s push service, so the time can vary.
                   </p>
                 )}
@@ -353,7 +353,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={handleTestNotification}
                     disabled={pushBusy}
-                    className="min-h-11 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 rounded-xl border border-fg/15 bg-fg/5 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/10 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {pushBusy ? 'Please wait…' : 'Show test notification'}
                   </button>
@@ -362,21 +362,21 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-fg mb-4 flex items-center gap-2">
                 <BookOpen size={18} aria-hidden="true" />
                 Reading
               </h3>
-              <div className="flex flex-col gap-3 p-4 bg-white/5 rounded-lg sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 p-4 bg-fg/5 rounded-lg sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <label htmlFor="reading-font-size" className="text-white font-medium">Default text size</label>
-                  <p id="reading-font-size-description" className="text-sm text-slate-400">Used for passages and questions when you open a reading test. Drafts and results are always saved on this device automatically.</p>
+                  <label htmlFor="reading-font-size" className="text-fg font-medium">Default text size</label>
+                  <p id="reading-font-size-description" className="text-sm text-fg-subtle">Used for passages and questions when you open a reading test. Drafts and results are always saved on this device automatically.</p>
                 </div>
                 <select
                   id="reading-font-size"
                   value={formData.reading_font_size}
                   onChange={(e) => setFormData({ ...formData, reading_font_size: e.target.value })}
                   aria-describedby="reading-font-size-description"
-                  className="px-4 py-2 bg-white/10 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-4 py-2 bg-fg/10 border border-fg/10 rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   disabled={isSubmitting}
                 >
                   <option value="small">Small</option>
@@ -389,11 +389,11 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-medium rounded-lg hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-brand-500 text-white font-semibold rounded-xl shadow-glow hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-canvas transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-fg/30 border-t-white rounded-full animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (

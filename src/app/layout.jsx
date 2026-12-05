@@ -1,4 +1,5 @@
 import "./globals.css";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import Navbar from "@/components/shared/Navbar";
 import SiteAnnouncement from "@/components/shared/SiteAnnouncement";
@@ -10,6 +11,12 @@ import OfflineNotice from "@/components/shared/OfflineNotice";
 import PushActivityTracker from "@/components/shared/PushActivityTracker";
 import AdminAccessNotice from "@/components/shared/AdminAccessNotice";
 import ReadingAttemptOutboxSync from "@/components/shared/ReadingAttemptOutboxSync";
+import MobileTabBar from "@/components/shared/MobileTabBar";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { MotionProvider } from "@/components/motion/Motion";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", weight: ["600", "700", "800"], display: "swap" });
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mukh4mmadovoriginal.vercel.app"),
@@ -52,21 +59,26 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#020617",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f6fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b16" },
+  ],
 };
 
 export default function RootLayout({
   children,
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <body>
         <Script id="offline-navigation-guard" strategy="beforeInteractive">
           {'if (navigator.onLine === false && location.pathname !== "/offline.html") location.replace("/offline.html");'}
         </Script>
         <Script id="theme-preference" strategy="beforeInteractive">
-          {'try { var p=localStorage.getItem("themePreference"); var d=p==="dark"||(p==="system"?matchMedia("(prefers-color-scheme: dark)").matches:p===null&&(localStorage.getItem("darkMode")==="true"||matchMedia("(prefers-color-scheme: dark)").matches)); document.documentElement.classList.toggle("dark",d); document.documentElement.style.colorScheme=d?"dark":"light"; } catch(e) {}'}
+          {'try { var p=localStorage.getItem("themePreference"), l=localStorage.getItem("darkMode"), s=matchMedia("(prefers-color-scheme: dark)").matches; var d=p==="dark"||(p==="system"&&s)||(p!=="light"&&p!=="system"&&p!=="dark"&&(l!==null?l==="true":s)); document.documentElement.classList.toggle("dark",d); document.documentElement.style.colorScheme=d?"dark":"light"; } catch(e) {}'}
         </Script>
+        <ThemeProvider>
+        <MotionProvider>
         <AuthProvider>
           <ReadingAttemptOutboxSync />
           <PushActivityTracker />
@@ -86,7 +98,10 @@ export default function RootLayout({
           <Footer />
           <AdminAccessNotice />
           <ReportIssueButton />
+          <MobileTabBar />
         </AuthProvider>
+        </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

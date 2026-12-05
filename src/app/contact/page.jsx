@@ -21,7 +21,7 @@ export default function ContactPage() {
             <>
               For urgent or serious matters, contact us on{" "}
               <a
-                className="text-brand-300 underline"
+                className="text-ink-brand underline"
                 href="https://t.me/mukh4mmadov"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -29,7 +29,7 @@ export default function ContactPage() {
                 Telegram: @mukh4mmadov
               </a>. Email: {" "}
               <a
-                className="text-brand-300 underline"
+                className="text-ink-brand underline"
                 href="mailto:omuhammadov467@gmail.com"
               >
                 omuhammadov467@gmail.com
@@ -43,11 +43,11 @@ export default function ContactPage() {
           body: [
             <>
               The Privacy Policy explains how personal information is handled:{" "}
-              <Link className="text-brand-300 underline" href="/privacy">
+              <Link className="text-ink-brand underline" href="/privacy">
                 Privacy Policy
               </Link>
               . Read the rules for using the service here:{" "}
-              <Link className="text-brand-300 underline" href="/terms">
+              <Link className="text-ink-brand underline" href="/terms">
                 Terms of Use
               </Link>
               .

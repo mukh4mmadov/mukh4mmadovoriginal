@@ -22,6 +22,14 @@ export async function middleware(request) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
+  if (request.nextUrl.pathname === "/" && user && !user.is_anonymous) {
+    const home = request.nextUrl.clone();
+    home.pathname = "/home";
+    const redirect = NextResponse.redirect(home);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  }
+
   if (request.nextUrl.pathname.startsWith("/admin")) {
     if (!user || user.is_anonymous) {
       const login = request.nextUrl.clone();

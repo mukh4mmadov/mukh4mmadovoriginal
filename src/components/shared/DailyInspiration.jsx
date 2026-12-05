@@ -40,16 +40,16 @@ export default function DailyInspiration({ compact = false }) {
 
   if (compact) {
     return (
-      <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-between">
+      <div className="bg-fg/5 border border-fg/10 rounded-xl p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <BookOpen className="text-brand-400" size={20} aria-hidden="true" />
-          <p className="text-sm text-slate-300 flex-1">{currentQuote}</p>
+          <BookOpen className="text-ink-brand" size={20} aria-hidden="true" />
+          <p className="text-sm text-fg-muted flex-1">{currentQuote}</p>
         </div>
         <button
           type="button"
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-fg/10 hover:text-fg disabled:opacity-50"
           aria-label="Show another quote"
         >
           <RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} aria-hidden="true" />
@@ -59,23 +59,23 @@ export default function DailyInspiration({ compact = false }) {
   }
 
   return (
-    <div className="bg-white/5 border border-white/10 rounded-xl p-6">
+    <div className="h-full rounded-[var(--radius-card)] border border-fg/10 bg-gradient-to-br from-brand-500/10 via-surface to-surface p-6 shadow-card">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <BookOpen className="text-brand-400" size={24} aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-white">Daily inspiration</h2>
+          <BookOpen className="text-ink-brand" size={24} aria-hidden="true" />
+          <h2 className="text-lg font-semibold text-fg">Daily inspiration</h2>
         </div>
         <button
           type="button"
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-fg/10 hover:text-fg disabled:opacity-50"
           aria-label="Show another quote"
         >
           <RefreshCw size={20} className={isRefreshing ? "animate-spin" : ""} aria-hidden="true" />
         </button>
       </div>
-      <p className="text-slate-300 leading-relaxed" aria-live="polite">{currentQuote}</p>
+      <p className="text-fg-muted leading-relaxed" aria-live="polite">{currentQuote}</p>
     </div>
   );
 }

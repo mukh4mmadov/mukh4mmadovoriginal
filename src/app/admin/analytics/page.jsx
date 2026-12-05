@@ -40,9 +40,9 @@ export default function AdminAnalytics() {
 
   return (
     <div>
-      <h1 className="mb-3 text-3xl font-bold text-white">Analytics</h1>
-      <p className="mb-8 text-sm text-slate-400">Reading and registration dates use Asia/Tashkent. Analytics events are used only for AI usage here.</p>
-      {metricsUnavailable && <p role="status" className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-100">Reading metrics unavailable. Check the database migration and try again.</p>}
+      <h1 className="mb-3 text-3xl font-extrabold text-fg font-display tracking-tight">Analytics</h1>
+      <p className="mb-8 text-sm text-fg-subtle">Reading and registration dates use Asia/Tashkent. Analytics events are used only for AI usage here.</p>
+      {metricsUnavailable && <p role="status" className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-ink-warning">Reading metrics unavailable. Check the database migration and try again.</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartPanel icon={TrendingUp} title="Attempts per Tashkent Day" color="brand"><SimpleChart data={data.attempts} color="brand" /></ChartPanel>
         <ChartPanel icon={Clock} title="Reading Time per Tashkent Day" color="green"><SimpleChart data={data.readingTime} color="green" /></ChartPanel>
@@ -57,7 +57,7 @@ export default function AdminAnalytics() {
 }
 
 function ChartPanel({ icon: Icon, title, children }) {
-  return <section className="rounded-xl border border-white/10 p-6"><div className="mb-4 flex items-center gap-2"><Icon className="text-brand-400" size={20} aria-hidden="true" /><h2 className="text-lg font-semibold text-white">{title}</h2></div>{children}</section>;
+  return <section className="rounded-xl border border-fg/10 p-6"><div className="mb-4 flex items-center gap-2"><Icon className="text-ink-brand" size={20} aria-hidden="true" /><h2 className="text-lg font-semibold text-fg">{title}</h2></div>{children}</section>;
 }
 
 function SimpleChart({ data, color }) {
@@ -72,12 +72,12 @@ function SimpleChart({ data, color }) {
           ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
           : item.type || 'Unknown';
         return <div key={`${label}-${index}`} className="flex items-center gap-2">
-          <span className="w-28 shrink-0 truncate text-xs text-slate-400 sm:w-40" title={label}>{label}</span>
-          <div className="h-6 min-w-0 flex-1 overflow-hidden rounded bg-white/5"><div className={`h-full ${colors[color]} transition-all`} style={{ width: `${(value / maxValue) * 100}%` }} /></div>
-          <span className="w-14 shrink-0 text-right text-xs text-slate-300">{item.timeValue ? formatAggregateTime(value) : value}</span>
+          <span className="w-28 shrink-0 truncate text-xs text-fg-subtle sm:w-40" title={label}>{label}</span>
+          <div className="h-6 min-w-0 flex-1 overflow-hidden rounded bg-fg/5"><div className={`h-full ${colors[color]} transition-all`} style={{ width: `${(value / maxValue) * 100}%` }} /></div>
+          <span className="w-14 shrink-0 text-right text-xs text-fg-muted">{item.timeValue ? formatAggregateTime(value) : value}</span>
         </div>;
       })}
-      {!data.length && <p className="text-sm text-slate-500">No data for this period.</p>}
+      {!data.length && <p className="text-sm text-fg-faint">No data for this period.</p>}
     </div>
   );
 }

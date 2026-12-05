@@ -266,7 +266,7 @@ export default function ReadingTestResults({
     <main className="mx-auto max-w-7xl px-4 py-8">
       <Link
         href="/reading"
-        className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-slate-400 transition-colors hover:text-white"
+        className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-fg-subtle transition-colors hover:text-fg"
       >
         <ArrowLeft size={16} aria-hidden="true" />
         All passages
@@ -274,7 +274,7 @@ export default function ReadingTestResults({
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-1 text-sm text-brand-400">
+          <p className="mb-1 text-sm text-ink-brand">
             {passage.subtitle}
           </p>
           <h1 className="min-w-0 break-words font-display text-2xl font-bold [overflow-wrap:anywhere] sm:text-3xl">{passage.title}</h1>
@@ -285,114 +285,114 @@ export default function ReadingTestResults({
             setSelectedQuestionId(null);
             setAiChatOpen(true);
           }}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-sm font-medium text-brand-300 transition-colors hover:bg-brand-500/20 sm:self-auto"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-brand-500/30 bg-brand-500/10 px-4 py-2 text-sm font-medium text-ink-brand transition-colors hover:bg-brand-500/20 sm:self-auto"
         >
           <Bot size={16} aria-hidden="true" />
           Ask the AI Coach
         </button>
       </div>
 
-      <div className="premium-results-card mb-8 overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-900/80 to-brand-950/70 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.28)]">
+      <div className="mb-8 overflow-hidden rounded-3xl border border-fg/10 bg-gradient-to-br from-surface via-surface to-brand-500/10 p-6 shadow-card">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="premium-text-brand mb-2 text-[11px] font-semibold uppercase tracking-[0.28em]">
+            <p className="text-ink-brand mb-2 text-[11px] font-semibold uppercase tracking-[0.28em]">
               Practice Results
             </p>
-            <h2 className="premium-text-primary font-display text-3xl font-semibold">
+            <h2 className="text-fg font-display text-3xl font-semibold">
               Your results
             </h2>
-            <p className="premium-text-muted mt-2 text-sm">Practice result only. This is not an official IELTS score or band.</p>
+            <p className="text-fg-muted mt-2 text-sm">Practice result only. This is not an official IELTS score or band.</p>
           </div>
           <ShareResultButton card={{ kind: "IELTS Reading practice", headline: `${correctCount}/${questions.length}`, progress: questions.length ? correctCount / questions.length : 0, bandLabel: "correct answers", detail: passage.title }} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="premium-text-muted text-[11px] uppercase tracking-[0.24em]">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 p-4">
+            <p className="text-fg-muted text-[11px] uppercase tracking-[0.24em]">
               Overall Score
             </p>
-            <p className="premium-text-primary mt-2 text-3xl font-semibold">
+            <p className="text-fg mt-2 text-3xl font-semibold">
               {correctCount} / {questions.length}
             </p>
           </div>
           <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-            <p className="premium-text-correct text-[11px] uppercase tracking-[0.24em]">
+            <p className="text-ink-success text-[11px] uppercase tracking-[0.24em]">
               Correct Answers
             </p>
-            <p className="premium-text-correct mt-2 text-3xl font-semibold">
+            <p className="text-ink-success mt-2 text-3xl font-semibold">
               {correctCount}
             </p>
           </div>
           <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4">
-            <p className="premium-text-incorrect text-[11px] uppercase tracking-[0.24em]">
+            <p className="text-ink-danger text-[11px] uppercase tracking-[0.24em]">
               Incorrect Answers
             </p>
-            <p className="premium-text-incorrect mt-2 text-3xl font-semibold">
+            <p className="text-ink-danger mt-2 text-3xl font-semibold">
               {incorrectCount}
             </p>
           </div>
           <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4">
-            <p className="premium-text-skipped text-[11px] uppercase tracking-[0.24em]">
+            <p className="text-ink-warning text-[11px] uppercase tracking-[0.24em]">
               Skipped Questions
             </p>
-            <p className="premium-text-skipped mt-2 text-3xl font-semibold">
+            <p className="text-ink-warning mt-2 text-3xl font-semibold">
               {skippedCount}
             </p>
           </div>
         </div>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <div className="premium-text-brand flex items-center gap-2">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 p-4">
+            <div className="text-ink-brand flex items-center gap-2">
               <Target size={16} />
               <p className="text-sm font-semibold">Accuracy Percentage</p>
             </div>
-            <p className="premium-text-primary mt-3 text-4xl font-semibold">
+            <p className="text-fg mt-3 text-4xl font-semibold">
               {percentage.toFixed(0)}%
             </p>
-            <p className="premium-text-muted mt-2 text-sm">{resultSummary}</p>
+            <p className="text-fg-muted mt-2 text-sm">{resultSummary}</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <div className="premium-text-brand flex items-center gap-2">
+          <div className="rounded-2xl border border-fg/10 bg-fg/5 p-4">
+            <div className="text-ink-brand flex items-center gap-2">
               <Clock size={16} />
               <p className="text-sm font-semibold">Time Spent</p>
             </div>
-            <p className="premium-text-primary mt-3 text-4xl font-semibold">
+            <p className="text-fg mt-3 text-4xl font-semibold">
               {formatTime(timeSpent)}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div className="mt-6 rounded-2xl border border-fg/10 bg-surface shadow-card p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-brand-500/20">
-              <Target size={20} className="text-brand-400" />
+              <Target size={20} className="text-ink-brand" />
             </div>
             <div>
-              <h3 className="font-semibold text-white">Performance Analytics</h3>
-              <p className="text-sm text-slate-400">Breakdown by question type</p>
+              <h3 className="font-semibold text-fg">Performance Analytics</h3>
+              <p className="text-sm text-fg-subtle">Breakdown by question type</p>
             </div>
           </div>
           
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {analyticsByType.length === 0 && (
-              <p className="text-sm text-slate-300">Answer some questions to see a question-type breakdown.</p>
+              <p className="text-sm text-fg-muted">Answer some questions to see a question-type breakdown.</p>
             )}
             {analyticsByType.map((stat) => (
-              <div key={stat.type} className="rounded-xl border border-white/10 bg-surface/50 p-4">
+              <div key={stat.type} className="rounded-xl border border-fg/10 bg-surface/50 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                     {stat.type.replace(/-/g, ' ')}
                   </p>
-                  <p className="text-lg font-bold text-white">{stat.accuracy.toFixed(0)}%</p>
+                  <p className="text-lg font-bold text-fg">{stat.accuracy.toFixed(0)}%</p>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="h-2 overflow-hidden rounded-full bg-fg/10">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-brand-500 to-cyan-400 transition-all duration-500"
                     style={{ width: `${stat.accuracy}%` }}
                   />
                 </div>
-                <p className="mt-2 text-xs text-slate-300">
+                <p className="mt-2 text-xs text-fg-muted">
                   {stat.count} question{stat.count !== 1 ? 's' : ''}
                 </p>
               </div>
@@ -401,35 +401,35 @@ export default function ReadingTestResults({
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-success mb-1">
                 Strongest Skill
               </p>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-fg">
                 {strongestSkill?.type.replace(/-/g, ' ') || 'Not enough answers yet'}
               </p>
-              <p className="text-xs text-emerald-300 mt-1">
+              <p className="text-xs text-ink-success mt-1">
                 {strongestSkill ? `${strongestSkill.accuracy.toFixed(0)}% accuracy` : 'Answer more questions to see a pattern'}
               </p>
             </div>
             <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-rose-400 mb-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-danger mb-1">
                 Weakest Skill
               </p>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-fg">
                 {weakestSkill?.type.replace(/-/g, ' ') || (strongestSkill ? 'Only one question type answered' : 'Not enough answers yet')}
               </p>
-              <p className="text-xs text-rose-300 mt-1">
+              <p className="text-xs text-ink-danger mt-1">
                 {weakestSkill ? `${weakestSkill.accuracy.toFixed(0)}% accuracy` : 'Answer more questions to see a pattern'}
               </p>
             </div>
             <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-warning mb-1">
                 Avg Time/Answered Question
               </p>
-              <p className="text-sm font-medium text-white">
+              <p className="text-sm font-medium text-fg">
                 {answeredCount ? `${Math.round(avgTimePerQuestion)}s` : '—'}
               </p>
-              <p className="text-xs text-amber-300 mt-1">
+              <p className="text-xs text-ink-warning mt-1">
                 {hasUsefulPaceEstimate
                   ? avgTimePerQuestion < 90 ? 'Good pace' : 'Improve speed'
                   : 'Not enough answers to assess pace'}
@@ -438,10 +438,10 @@ export default function ReadingTestResults({
           </div>
 
           <div className="mt-6 rounded-xl border border-brand-500/20 bg-brand-500/10 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-400 mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-brand mb-2">
               💡 Suggested Next Practice
             </p>
-            <p className="text-sm text-white">
+            <p className="text-sm text-fg">
               {skippedCount > questions.length / 2
                 ? 'You skipped most questions, so there is not enough information to recommend a question type. Try answering more questions next time.'
                 : !weakestSkill
@@ -454,10 +454,10 @@ export default function ReadingTestResults({
         </div>
       </div>
 
-      <div className="mb-8 flex flex-wrap gap-3 rounded-3xl border border-white/10 bg-white/5 p-4">
+      <div className="mb-8 flex flex-wrap gap-3 rounded-3xl border border-fg/10 bg-fg/5 p-4">
         <button
           onClick={onRestartAll ?? onRetry}
-          className="rounded-2xl border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:bg-white/20"
+          className="rounded-2xl border border-fg/10 bg-fg/10 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/20"
         >
           <span className="mr-2 inline-flex">↺</span>
           Restart entire test
@@ -465,7 +465,7 @@ export default function ReadingTestResults({
         {onRestartIncorrect && (
           <button
             onClick={onRestartIncorrect}
-            className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20"
+            className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-ink-warning transition hover:bg-amber-500/20"
           >
             <RotateCcw size={15} className="mr-2 inline" />
             Retry incorrect answers
@@ -475,7 +475,7 @@ export default function ReadingTestResults({
           onClick={() =>
             setReviewMode(reviewMode === "all" ? "incorrect" : "all")
           }
-          className="rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-brand-200 transition hover:bg-brand-500/20"
+          className="rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-ink-brand transition hover:bg-brand-500/20"
         >
           <Eye size={15} className="mr-2 inline" />
           {reviewMode === "incorrect"
@@ -487,33 +487,33 @@ export default function ReadingTestResults({
             type="button"
             onClick={saveMissedQuestions}
             disabled={missedQuestionsSaved}
-            className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20"
+            className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-ink-warning transition hover:bg-amber-500/20"
           >
             <RefreshCcw size={15} className="mr-2 inline" />
             {missedQuestionsSaved ? "Saved to review queue" : `Save ${missedCount} for later review`}
           </button>
         )}
         {reviewQueueCount > 0 && (
-          <Link href="/review" className="rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-brand-200 transition hover:bg-brand-500/20">
+          <Link href="/review" className="rounded-2xl border border-brand-500/20 bg-brand-500/10 px-4 py-2 text-sm font-semibold text-ink-brand transition hover:bg-brand-500/20">
             Open review queue ({reviewQueueCount})
           </Link>
         )}
-        <button type="button" onClick={shareResult} className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">
+        <button type="button" onClick={shareResult} className="inline-flex items-center gap-2 rounded-2xl border border-fg/10 bg-fg/5 px-4 py-2 text-sm font-semibold text-fg transition hover:bg-fg/10">
           <Share2 size={15} aria-hidden="true" /> Share this result
         </button>
-        {shareMessage && <p className="w-full text-sm text-slate-300" role="status">{shareMessage}</p>}
-        {reviewQueueMessage && <p className="w-full text-sm text-slate-300" role="status">{reviewQueueMessage}</p>}
+        {shareMessage && <p className="w-full text-sm text-fg-muted" role="status">{shareMessage}</p>}
+        {reviewQueueMessage && <p className="w-full text-sm text-fg-muted" role="status">{reviewQueueMessage}</p>}
       </div>
 
       {events.length > 0 && (
-        <div className="mb-8 rounded-3xl border border-white/10 bg-white/5 p-6">
+        <div className="mb-8 rounded-3xl border border-fg/10 bg-surface shadow-card p-6">
           <div className="mb-4 flex items-center gap-3">
-            <History size={20} className="text-brand-400" />
+            <History size={20} className="text-ink-brand" />
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-400">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-ink-brand">
                 Reading Replay
               </p>
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-fg-subtle">
                 Review your test timeline and reading behavior
               </p>
             </div>
@@ -522,12 +522,12 @@ export default function ReadingTestResults({
             {events.map((event, index) => (
               <div
                 key={index}
-                className="flex items-center gap-4 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 transition hover:bg-white/[0.05]"
+                className="flex items-center gap-4 rounded-xl border border-fg/5 bg-fg/[0.02] px-4 py-3 transition hover:bg-fg/[0.05]"
               >
-                <span className="shrink-0 text-xs font-mono text-slate-300 w-16">
+                <span className="shrink-0 text-xs font-mono text-fg-muted w-16">
                   {formatEventTime(event.timestamp)}
                 </span>
-                <span className="text-sm text-slate-300">
+                <span className="text-sm text-fg-muted">
                   {getEventDescription(event)}
                 </span>
               </div>
@@ -539,18 +539,18 @@ export default function ReadingTestResults({
       <div className="space-y-8">
         {passage.questionGroups.map((group, gi) => (
           <div key={gi} className="glass-card">
-            <p className="mb-4 text-sm text-slate-400">{renumberInstructions(group.instructions, questionNumbers.get(group.questions[0]?.id))}</p>
+            <p className="mb-4 text-sm text-fg-subtle">{renumberInstructions(group.instructions, questionNumbers.get(group.questions[0]?.id))}</p>
 
             {group.questions[0].type === "matching-headings" &&
               passage.headingBank?.length > 0 && (
-                <div className="mb-4 rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent-400">
+                <div className="mb-4 rounded-xl border border-fg/10 bg-fg/5 p-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink-orange">
                     List of headings
                   </p>
-                  <ul className="space-y-1 text-sm text-slate-300">
+                  <ul className="space-y-1 text-sm text-fg-muted">
                     {passage.headingBank.map((h) => (
                       <li key={h.id}>
-                        <span className="mr-2 font-semibold text-slate-100">
+                        <span className="mr-2 font-semibold text-fg">
                           {h.id}.
                         </span>
                         {h.text}
@@ -588,25 +588,25 @@ export default function ReadingTestResults({
                           ? "border-emerald-500/30 bg-emerald-500/5"
                           : wrong
                             ? "border-rose-500/30 bg-rose-500/5"
-                            : "border-white/10 bg-white/5"
+                            : "border-fg/10 bg-fg/5"
                       } ${shouldAnimate ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
                     >
                       <div className="mb-3 flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-fg/10 text-xs font-bold">
                           {localQuestionNumber}
                         </span>
 
                         <div className="flex-1">
-                          <p className="text-sm text-slate-200 mb-2">
+                          <p className="text-sm text-fg mb-2">
                             {q.type === "matching-headings" && passage.headingBank?.length > 0
                               ? q.paragraphLabel
                               : q.prompt}
                           </p>
 
                           {q.type === "sentence-completion" && (
-                            <p className="text-sm text-slate-200">
+                            <p className="text-sm text-fg">
                               {q.before}{" "}
-                              <span className="font-semibold text-white">
+                              <span className="font-semibold text-fg">
                                 {given ? formatAnswer(q, given, passage) : "[No answer]"}
                               </span>{" "}
                               {q.after}
@@ -614,13 +614,13 @@ export default function ReadingTestResults({
                           )}
 
                           {(q.type === "true-false-not-given" || q.type === "yes-no-not-given") && given && (
-                            <span className="inline-block rounded-lg border px-3 py-1.5 text-xs font-semibold bg-white/10 border-white/20 text-slate-300">
+                            <span className="inline-block rounded-lg border px-3 py-1.5 text-xs font-semibold bg-fg/10 border-fg/20 text-fg-muted">
                               {given}
                             </span>
                           )}
 
                           {q.type === "matching-headings" && given && (
-                            <span className="inline-block rounded-lg border px-3 py-1.5 text-xs font-semibold bg-white/10 border-white/20 text-slate-300">
+                            <span className="inline-block rounded-lg border px-3 py-1.5 text-xs font-semibold bg-fg/10 border-fg/20 text-fg-muted">
                               {given}
                             </span>
                           )}
@@ -633,11 +633,11 @@ export default function ReadingTestResults({
                                   className={`rounded-lg border px-3 py-1.5 text-xs ${
                                     given === opt.key
                                       ? correct
-                                        ? "border-emerald-500 bg-emerald-500/20 text-emerald-300"
-                                        : "border-rose-500 bg-rose-500/20 text-rose-300"
+                                        ? "border-emerald-500 bg-emerald-500/20 text-ink-success"
+                                        : "border-rose-500 bg-rose-500/20 text-ink-danger"
                                       : opt.key === q.answer
-                                        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
-                                        : "border-white/15 text-slate-400"
+                                        ? "border-emerald-500/50 bg-emerald-500/10 text-ink-success"
+                                        : "border-fg/15 text-fg-subtle"
                                   }`}
                                 >
                                   <span className="mr-1 font-semibold">
@@ -654,21 +654,21 @@ export default function ReadingTestResults({
                           {correct ? (
                             <CheckCircle2
                               size={20}
-                              className="text-emerald-400"
+                              className="text-ink-success"
                             />
                           ) : wrong ? (
-                            <XCircle size={20} className="text-rose-400" />
+                            <XCircle size={20} className="text-ink-danger" />
                           ) : (
-                            <XCircle size={20} className="text-slate-500" />
+                            <XCircle size={20} className="text-fg-faint" />
                           )}
                         </div>
                       </div>
 
                       {(wrong || unanswered) && (
                         <div className="ml-9 mb-3">
-                          <p className="text-xs text-emerald-400 font-semibold">
+                          <p className="text-xs text-ink-success font-semibold">
                             ✓ Correct answer:{" "}
-                            <span className="text-white">
+                            <span className="text-fg">
                               {formatAnswer(q, q.answer, passage)}
                             </span>
                           </p>
@@ -682,10 +682,10 @@ export default function ReadingTestResults({
                               onClick={() => toggleExplanation(q.id)}
                               className={`flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-300 ${
                                 expandedExplanation === q.id
-                                  ? "bg-brand-500/20 border border-brand-500/50 text-brand-300"
+                                  ? "bg-brand-500/20 border border-brand-500/50 text-ink-brand"
                                   : wrong
-                                    ? "bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500/20"
-                                    : "bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10"
+                                    ? "bg-rose-500/10 border border-rose-500/30 text-ink-danger hover:bg-rose-500/20"
+                                    : "bg-fg/5 border border-fg/10 text-fg-subtle hover:bg-fg/10"
                               }`}
                             >
                               <Lightbulb
@@ -709,7 +709,7 @@ export default function ReadingTestResults({
                                 setSelectedQuestionId(q.id);
                                 setAiChatOpen(true);
                               }}
-                              className="flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-300 bg-brand-500/10 border border-brand-500/30 text-brand-300 hover:bg-brand-500/20"
+                              className="flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-300 bg-brand-500/10 border border-brand-500/30 text-ink-brand hover:bg-brand-500/20"
                             >
                               <Bot size={14} />
                               Ask AI Coach
@@ -718,7 +718,7 @@ export default function ReadingTestResults({
                               <button
                                 type="button"
                                 onClick={() => setEvidenceQuestionId(q.id)}
-                                className="flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-300 bg-amber-400/10 border border-amber-400/30 text-amber-200 hover:bg-amber-400/20"
+                                className="flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-300 bg-amber-400/10 border border-amber-400/30 text-ink-warning hover:bg-amber-400/20"
                               >
                                 <MapPin size={14} aria-hidden="true" />
                                 Show me where
@@ -730,14 +730,14 @@ export default function ReadingTestResults({
                             <div className="mt-3 rounded-xl border border-brand-500/30 bg-gradient-to-br from-brand-500/10 to-brand-500/5 p-4 animate-fade-in relative overflow-hidden">
                               <div className="absolute top-0 right-0 w-20 h-20 bg-brand-500/10 rounded-full blur-2xl" />
                               <div className="relative z-10">
-                                <p className="mb-2 text-xs font-semibold text-brand-300 uppercase tracking-wider">
+                                <p className="mb-2 text-xs font-semibold text-ink-brand uppercase tracking-wider">
                                   {q.type.replace(/-/g, " ")} · Explanation
                                 </p>
-                                <p className="text-sm text-slate-200 leading-relaxed mb-3">
+                                <p className="text-sm text-fg leading-relaxed mb-3">
                                   {q.explanation}
                                 </p>
                                 {wrong && (
-                                  <div className="mb-3 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-200">
+                                  <div className="mb-3 rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-ink-danger">
                                     Your selection does not match the evidence
                                     in the passage closely enough. Re-read the
                                     relevant sentence and compare the wording
@@ -745,11 +745,11 @@ export default function ReadingTestResults({
                                   </div>
                                 )}
                                 {q.evidence && (
-                                  <div className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3">
-                                    <p className="mb-1 text-xs font-semibold text-emerald-400 uppercase tracking-wider">
+                                  <div className="mt-3 rounded-lg border border-fg/10 bg-fg/5 p-3">
+                                    <p className="mb-1 text-xs font-semibold text-ink-success uppercase tracking-wider">
                                       Evidence from passage
                                     </p>
-                                    <p className="text-xs text-slate-300 italic leading-relaxed">
+                                    <p className="text-xs text-fg-muted italic leading-relaxed">
                                       "{q.evidence}"
                                     </p>
                                   </div>

@@ -59,25 +59,25 @@ const TABS = [
 const fmtDate = (value) => (value ? new Date(value).toLocaleString() : "—");
 const fmtBand = (value) => (value == null || value === "" ? "—" : Number(value).toFixed(1));
 const fmtTime = (seconds) => (seconds == null ? "—" : `${Math.floor(seconds / 60)}m ${String(Math.round(seconds % 60)).padStart(2, "0")}s`);
-const buttonClass = "inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5 disabled:opacity-40";
+const buttonClass = "inline-flex min-h-10 items-center gap-2 rounded-lg border border-fg/10 px-3 text-sm text-fg hover:bg-fg/5 disabled:opacity-40";
 
 function Section({ title, count, error, children }) {
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-      <h3 className="mb-3 font-semibold text-white">{title}{count != null && <span className="ml-2 text-sm font-normal text-slate-400">{count}</span>}</h3>
-      {error ? <p className="text-sm text-amber-300">Could not load: {error}</p> : children}
+    <section className="rounded-xl border border-fg/10 bg-fg/[0.03] p-4">
+      <h3 className="mb-3 font-semibold text-fg">{title}{count != null && <span className="ml-2 text-sm font-normal text-fg-subtle">{count}</span>}</h3>
+      {error ? <p className="text-sm text-ink-warning">Could not load: {error}</p> : children}
     </section>
   );
 }
 
 function Table({ rows, columns, empty = "Nothing saved.", expand, onDelete }) {
   const [open, setOpen] = useState(null);
-  if (!rows?.length) return <p className="text-sm text-slate-400">{empty}</p>;
+  if (!rows?.length) return <p className="text-sm text-fg-subtle">{empty}</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
-          <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-slate-400">
+          <tr className="border-b border-fg/10 text-left text-xs uppercase tracking-wide text-fg-subtle">
             {columns.map((column) => <th key={column.label} className="p-2">{column.label}</th>)}
             {(expand || onDelete) && <th className="p-2 text-right">Actions</th>}
           </tr>
@@ -85,12 +85,12 @@ function Table({ rows, columns, empty = "Nothing saved.", expand, onDelete }) {
         <tbody>
           {rows.map((row, index) => (
             <Fragment key={row.id || row.item_id || index}>
-              <tr className="border-b border-white/5 text-slate-200">
+              <tr className="border-b border-fg/5 text-fg">
                 {columns.map((column) => <td key={column.label} className="p-2 align-top">{column.value(row)}</td>)}
                 {(expand || onDelete) && (
                   <td className="whitespace-nowrap p-2 text-right">
-                    {expand && <button type="button" className="mr-2 text-brand-300 underline" onClick={() => setOpen(open === index ? null : index)}>{open === index ? "Hide" : "View"}</button>}
-                    {onDelete && <button type="button" className="text-rose-300 underline" onClick={() => onDelete(row)}>Delete</button>}
+                    {expand && <button type="button" className="mr-2 text-ink-brand underline" onClick={() => setOpen(open === index ? null : index)}>{open === index ? "Hide" : "View"}</button>}
+                    {onDelete && <button type="button" className="text-ink-danger underline" onClick={() => onDelete(row)}>Delete</button>}
                   </td>
                 )}
               </tr>
@@ -103,7 +103,7 @@ function Table({ rows, columns, empty = "Nothing saved.", expand, onDelete }) {
   );
 }
 
-const Json = ({ value }) => <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/30 p-3 text-xs text-slate-300">{JSON.stringify(value, null, 2)}</pre>;
+const Json = ({ value }) => <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/30 p-3 text-xs text-fg-muted">{JSON.stringify(value, null, 2)}</pre>;
 
 export default function AdminUserPage() {
   const { id } = useParams();
@@ -195,15 +195,15 @@ export default function AdminUserPage() {
 
   return (
     <div>
-      <Link href="/admin/users" className="mb-4 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft size={16} aria-hidden="true" /> All users</Link>
+      <Link href="/admin/users" className="mb-4 inline-flex items-center gap-2 text-sm text-fg-subtle hover:text-fg"><ArrowLeft size={16} aria-hidden="true" /> All users</Link>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-white">{profile.full_name || profile.username || "Unnamed learner"}</h1>
-          <p className="mt-1 text-sm text-slate-400">{profile.email} · joined {fmtDate(profile.created_at)}</p>
+          <h1 className="text-3xl font-extrabold text-fg font-display tracking-tight">{profile.full_name || profile.username || "Unnamed learner"}</h1>
+          <p className="mt-1 text-sm text-fg-subtle">{profile.email} · joined {fmtDate(profile.created_at)}</p>
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            {profile.is_admin && <span className="rounded-full bg-brand-500/20 px-2 py-1 font-semibold text-brand-200">Admin</span>}
-            {profile.is_guest && <span className="rounded-full bg-white/10 px-2 py-1 text-slate-300">Guest</span>}
-            <span className="rounded-full bg-white/10 px-2 py-1 font-mono text-slate-400">{id}</span>
+            {profile.is_admin && <span className="rounded-full bg-brand-500/20 px-2 py-1 font-semibold text-ink-brand">Admin</span>}
+            {profile.is_guest && <span className="rounded-full bg-fg/10 px-2 py-1 text-fg-muted">Guest</span>}
+            <span className="rounded-full bg-fg/10 px-2 py-1 font-mono text-fg-subtle">{id}</span>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -211,16 +211,16 @@ export default function AdminUserPage() {
           <button type="button" className={buttonClass} onClick={exportAll}><Download size={15} aria-hidden="true" />Export all data</button>
           <button type="button" className={buttonClass} onClick={() => setEditing({ ...profile })} disabled={busy}><UserCog size={15} aria-hidden="true" />Edit profile</button>
           {!isMe && <button type="button" className={buttonClass} onClick={toggleAdmin} disabled={busy}>{profile.is_admin ? <ShieldOff size={15} aria-hidden="true" /> : <Shield size={15} aria-hidden="true" />}{profile.is_admin ? "Remove admin" : "Make admin"}</button>}
-          {!isMe && <button type="button" className={`${buttonClass} border-rose-400/30 text-rose-200`} onClick={deleteAccount} disabled={busy}><Trash2 size={15} aria-hidden="true" />Delete account</button>}
+          {!isMe && <button type="button" className={`${buttonClass} border-rose-400/30 text-ink-danger`} onClick={deleteAccount} disabled={busy}><Trash2 size={15} aria-hidden="true" />Delete account</button>}
         </div>
       </div>
-      {message && <p role="status" className="mb-4 rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-200">{message}</p>}
+      {message && <p role="status" className="mb-4 rounded-lg border border-fg/10 bg-fg/5 p-3 text-sm text-fg">{message}</p>}
 
       {editing && (
         <section className="mb-4 grid gap-3 rounded-xl border border-brand-400/30 bg-brand-500/5 p-4 sm:grid-cols-2">
           {[["full_name", "Full name"], ["username", "Username"], ["country", "Country"], ["bio", "Bio"]].map(([key, label]) => (
-            <label key={key} className="text-sm text-slate-300">{label}
-              <input value={editing[key] || ""} onChange={(event) => setEditing((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-white" />
+            <label key={key} className="text-sm text-fg-muted">{label}
+              <input value={editing[key] || ""} onChange={(event) => setEditing((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-fg/10 bg-black/20 px-3 text-fg" />
             </label>
           ))}
           <div className="flex gap-2 sm:col-span-2">
@@ -234,7 +234,7 @@ export default function AdminUserPage() {
         {TABS.map((item) => {
           const total = (item.keys || []).reduce((sum, key) => sum + (counts[key] || 0), 0);
           return (
-            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`${buttonClass} ${tab === item.id ? "border-brand-400 bg-brand-500/15 text-white" : ""}`}>
+            <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`${buttonClass} ${tab === item.id ? "border-brand-400 bg-brand-500/15 text-fg" : ""}`}>
               {item.label}{item.keys ? ` (${total})` : ""}
             </button>
           );
@@ -255,16 +255,16 @@ export default function AdminUserPage() {
                 ["Streak", data.streak ? `${data.streak.current_streak} days (best ${data.streak.longest_streak})` : "—"],
                 ["XP", data.xp ? `${data.xp.total_xp} · level ${data.xp.level}` : "—"],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <p className="text-xs uppercase tracking-wide text-slate-400">{label}</p>
-                  <p className="mt-1 text-xl font-bold text-white">{value ?? 0}</p>
+                <div key={label} className="rounded-xl border border-fg/10 bg-fg/[0.03] p-4">
+                  <p className="text-xs uppercase tracking-wide text-fg-subtle">{label}</p>
+                  <p className="mt-1 text-xl font-bold text-fg">{value ?? 0}</p>
                 </div>
               ))}
             </div>
             <Section title="Profile"><Json value={profile} /></Section>
-            <Section title="Study goal" error={errors.goal}>{data.goal ? <Json value={data.goal} /> : <p className="text-sm text-slate-400">No goal set.</p>}</Section>
-            <Section title="Reading statistics" error={errors.stats}>{data.stats ? <Json value={data.stats} /> : <p className="text-sm text-slate-400">None.</p>}</Section>
-            <Section title="Settings" error={errors.settings}>{data.settings ? <Json value={data.settings} /> : <p className="text-sm text-slate-400">Defaults.</p>}</Section>
+            <Section title="Study goal" error={errors.goal}>{data.goal ? <Json value={data.goal} /> : <p className="text-sm text-fg-subtle">No goal set.</p>}</Section>
+            <Section title="Reading statistics" error={errors.stats}>{data.stats ? <Json value={data.stats} /> : <p className="text-sm text-fg-subtle">None.</p>}</Section>
+            <Section title="Settings" error={errors.settings}>{data.settings ? <Json value={data.settings} /> : <p className="text-sm text-fg-subtle">Defaults.</p>}</Section>
           </>
         )}
 
@@ -328,7 +328,7 @@ export default function AdminUserPage() {
             <Section title="AI Writing feedback" count={counts.writing} error={errors.writing}>
               <Table rows={data.writing} onDelete={(row) => deleteRow("writing_submissions", row)} expand={(row) => (
                 <div className="space-y-3">
-                  <p className="whitespace-pre-wrap rounded-lg bg-white/[0.04] p-3 text-sm leading-6 text-slate-300">{row.essay}</p>
+                  <p className="whitespace-pre-wrap rounded-lg bg-fg/[0.04] p-3 text-sm leading-6 text-fg-muted">{row.essay}</p>
                   <WritingFeedback feedback={row.feedback} taskNumber={row.task_number} wordCount={row.word_count} headingId={`admin-user-writing-${row.id}`} />
                 </div>
               )} columns={[
@@ -434,7 +434,7 @@ export default function AdminUserPage() {
                 { label: "Status", value: (row) => row.status },
                 { label: "Created", value: (row) => fmtDate(row.created_at) },
               ]} />
-              <Link href="/admin/support" className="mt-3 inline-block text-sm text-brand-300 underline">Open support inbox</Link>
+              <Link href="/admin/support" className="mt-3 inline-block text-sm text-ink-brand underline">Open support inbox</Link>
             </Section>
             <Section title="Older feedback messages" count={counts.feedback} error={errors.feedback}>
               <Table rows={data.feedback} expand={(row) => <Json value={row} />} columns={[

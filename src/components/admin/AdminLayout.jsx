@@ -130,7 +130,7 @@ export default function AdminLayout({ children }) {
   if (isOffline) {
     return (
       <div className="min-h-screen bg-surface p-4 pt-16">
-        <div className="mx-auto max-w-xl rounded-xl border border-amber-300/30 bg-amber-300/10 p-6 text-center text-amber-100">
+        <div className="mx-auto max-w-xl rounded-xl border border-amber-300/30 bg-amber-300/10 p-6 text-center text-ink-warning">
           <h1 className="text-lg font-semibold">Admin is unavailable offline</h1>
           <p className="mt-2 text-sm">Reconnect to verify administrator access and load current admin data.</p>
           <button
@@ -208,20 +208,20 @@ export default function AdminLayout({ children }) {
 
       <aside
         id="admin-navigation"
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-surface border-r border-white/10 transition-transform duration-300 lg:visible lg:translate-x-0 lg:z-40 ${
+        className={`fixed top-0 left-0 z-50 h-full w-64 bg-surface border-r border-fg/10 transition-transform duration-300 lg:visible lg:translate-x-0 lg:z-40 ${
           isSidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between gap-2 p-4 border-b border-white/10">
-            <Link href="/admin" className="flex items-center gap-2 text-lg font-bold text-white">
+          <div className="flex items-center justify-between gap-2 p-4 border-b border-fg/10">
+            <Link href="/admin" className="flex items-center gap-2 text-lg font-bold text-fg">
               <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7" />
               Admin
             </Link>
             <button
               type="button"
               onClick={() => setIsSidebarOpen(false)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
               aria-label="Close admin navigation"
             >
               <X size={20} aria-hidden="true" />
@@ -239,8 +239,8 @@ export default function AdminLayout({ children }) {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
                     isActive
-                      ? 'admin-nav-active bg-brand-500/10 text-brand-700 dark:text-brand-300'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                      ? 'bg-brand-500/10 text-ink-brand'
+                      : 'text-fg-subtle hover:text-fg hover:bg-fg/5'
                   }`}
                   onClick={() => setIsSidebarOpen(false)}
                 >
@@ -251,10 +251,10 @@ export default function AdminLayout({ children }) {
             })}
           </nav>
 
-          <div className="space-y-1 p-4 border-t border-white/10">
+          <div className="space-y-1 p-4 border-t border-fg/10">
             <Link
               href="/home"
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-fg-subtle hover:text-fg hover:bg-fg/5 transition-colors"
             >
               <ExternalLink size={20} aria-hidden="true" />
               <span className="font-medium">View site</span>
@@ -262,7 +262,7 @@ export default function AdminLayout({ children }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-fg-subtle hover:text-fg hover:bg-fg/5 transition-colors"
             >
               <LogOut size={20} aria-hidden="true" />
               <span className="font-medium">Sign out</span>
@@ -272,12 +272,12 @@ export default function AdminLayout({ children }) {
       </aside>
 
       <div className="min-w-0 lg:ml-64">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-surface/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-fg/10 bg-surface/80 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <button
               type="button"
               onClick={() => setIsSidebarOpen((open) => !open)}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-fg-subtle hover:bg-fg/5 hover:text-fg lg:hidden"
               aria-label={isSidebarOpen ? 'Close admin navigation' : 'Open admin navigation'}
               aria-expanded={isSidebarOpen}
               aria-controls="admin-navigation"
@@ -285,7 +285,7 @@ export default function AdminLayout({ children }) {
               {isSidebarOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
             </button>
             <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-              <p className="hidden min-w-0 truncate text-sm text-slate-400 sm:block" title={user?.email}>
+              <p className="hidden min-w-0 truncate text-sm text-fg-subtle sm:block" title={user?.email}>
                 {user?.email}
               </p>
               <AdminNotifications />
@@ -304,7 +304,7 @@ export default function AdminLayout({ children }) {
 
         <main className="p-4 lg:p-8">
           {isOffline && (
-            <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100 sm:flex-row sm:items-center sm:justify-between" role="status">
+            <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-ink-warning sm:flex-row sm:items-center sm:justify-between" role="status">
               <p className="text-sm">You are offline. Admin data and changes require an internet connection; nothing can be saved until you reconnect.</p>
               <button
                 type="button"
